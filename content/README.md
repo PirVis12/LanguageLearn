@@ -12,5 +12,7 @@ Run `./scripts/approve.sh`, answer yes or no for each word, and restart the app.
 
 ## Photo credits
 
-- Rice: "Bap (cooked rice) 2" by plusstory1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized. The source is in `themes/food.json`.
-- The other photos are public domain or CC0. Their authors and sources are in the same file.
+- Rice: "Bap (cooked rice) 2" by plusstory1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
+- Coconut: photo by Vinnie Cartabiano, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.
+- Egg: photo by Thomas Bresson, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
+- The other photos are public domain or CC0. The authors and sources of all photos are in `themes/food.json`.
