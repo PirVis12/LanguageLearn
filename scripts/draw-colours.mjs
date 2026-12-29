@@ -1,11 +1,7 @@
 // Draws the pictures for the Colours theme: the same paint splash in every colour.
 // Change something here and run: node scripts/draw-colours.mjs
 // A changed picture must be approved again.
-import { writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const out = join(dirname(fileURLToPath(import.meta.url)), '../content/pictures')
+import { save } from './drawing.mjs'
 
 // The lessons in content/themes/colours.json keep colours apart that look alike with colour
 // blindness, such as green and orange, blue and purple, or red and green.
@@ -23,7 +19,7 @@ const colours = {
 }
 
 /** A grey background, so that white stands out and no colour is favoured. */
-const BACKGROUND = '#cfd6d4'
+const background = '<path d="M0 0h400v400H0z" fill="#cfd6d4"/>'
 
 const splash = (colour) =>
   `<g fill="${colour}" stroke="#23302b" stroke-width="8" stroke-linejoin="round">` +
@@ -32,14 +28,7 @@ const splash = (colour) =>
   // A shine that shows that the paint is wet, and that black is not a hole.
   '<path d="M150 150q14-28 46-30" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".55"/>'
 
-function save(name, content) {
-  writeFileSync(
-    join(out, `${name}.svg`),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><path d="M0 0h400v400H0z" fill="${BACKGROUND}"/>${content}</svg>\n`,
-  )
-}
-
-for (const [name, colour] of Object.entries(colours)) save(name, splash(colour))
+for (const [name, colour] of Object.entries(colours)) save(name, background + splash(colour))
 
 // The picture on the home screen, where the top and bottom are cropped.
 const small = Object.values(colours).map((colour, index) => {
@@ -47,4 +36,4 @@ const small = Object.values(colours).map((colour, index) => {
   const y = 54 + Math.floor(index / 4) * 98
   return `<g transform="translate(${x} ${y}) scale(.245)">${splash(colour)}</g>`
 })
-save('colours', small.join(''))
+save('colours', background + small.join(''))
