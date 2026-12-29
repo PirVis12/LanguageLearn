@@ -15,4 +15,6 @@ Run `./scripts/approve.sh`, answer yes or no for each word, and restart the app.
 - Rice: "Bap (cooked rice) 2" by plusstory1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
 - Coconut: photo by Vinnie Cartabiano, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.
 - Egg: photo by Thomas Bresson, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
-- The other photos are public domain or CC0. The authors and sources of all photos are in `themes/food.json`.
+- Elephant: photo by ZiemowitJ, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
+- Crow: photo by shankar s., [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.
+- The other photos are public domain or CC0. The authors and sources of all photos are in the files in `themes/`.

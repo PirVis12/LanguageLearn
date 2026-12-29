@@ -1,0 +1,171 @@
+{
+  "id": "animals",
+  "position": 2,
+  "name": {
+    "nb": "Dyr",
+    "en": "Animals"
+  },
+  "picture": "elephant.jpg",
+  "lessons": [
+    {
+      "id": "animals-1",
+      "words": [
+        {
+          "id": "elephant",
+          "tamil": "யானை",
+          "latin": "yaanai",
+          "meaning": {
+            "nb": "elefant",
+            "en": "elephant"
+          },
+          "picture": {
+            "file": "elephant.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:S%C5%82oni%C4%85tko1.jpg",
+            "author": "ZiemowitJ",
+            "licence": "CC BY 4.0"
+          }
+        },
+        {
+          "id": "dog",
+          "tamil": "நாய்",
+          "latin": "naai",
+          "meaning": {
+            "nb": "hund",
+            "en": "dog"
+          },
+          "picture": {
+            "file": "dog.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Ottawa_dog_(Unsplash).jpg",
+            "author": "Anita Peeples anitapeeples",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "cat",
+          "tamil": "பூனை",
+          "latin": "poonai",
+          "meaning": {
+            "nb": "katt",
+            "en": "cat"
+          },
+          "picture": {
+            "file": "cat.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Cat_(Unsplash).jpg",
+            "author": "Marko Blažević kerber",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "cow",
+          "tamil": "மாடு",
+          "latin": "maadu",
+          "meaning": {
+            "nb": "ku",
+            "en": "cow"
+          },
+          "picture": {
+            "file": "cow.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Cow_In_The_Pasture_(Unsplash).jpg",
+            "author": "mike anderson goodvybesdaily",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "goat",
+          "tamil": "ஆடு",
+          "latin": "aadu",
+          "meaning": {
+            "nb": "geit",
+            "en": "goat"
+          },
+          "picture": {
+            "file": "goat.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Wild_Mountain_Goat_(Unsplash).jpg",
+            "author": "andrew welch andrewwelch3",
+            "licence": "CC0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "animals-2",
+      "words": [
+        {
+          "id": "hen",
+          "tamil": "கோழி",
+          "latin": "kozhi",
+          "meaning": {
+            "nb": "høne",
+            "en": "hen"
+          },
+          "picture": {
+            "file": "hen.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Crymych_chicken_(Unsplash).jpg",
+            "author": "Sophie Higginbottom shmoopoo",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "monkey",
+          "tamil": "குரங்கு",
+          "latin": "kurangu",
+          "meaning": {
+            "nb": "ape",
+            "en": "monkey"
+          },
+          "picture": {
+            "file": "monkey.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Watchful_monkey_(Unsplash).jpg",
+            "author": "Valentino Funghi iampatrickpilz",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "peacock",
+          "tamil": "மயில்",
+          "latin": "mayil",
+          "meaning": {
+            "nb": "påfugl",
+            "en": "peacock"
+          },
+          "picture": {
+            "file": "peacock.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Proud_Peacock_(Unsplash).jpg",
+            "author": "Tj Holowaychuk tjholowaychuk",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "crow",
+          "tamil": "காகம்",
+          "latin": "kaagam",
+          "meaning": {
+            "nb": "kråke",
+            "en": "crow"
+          },
+          "picture": {
+            "file": "crow.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:The_humble_crow_(7591194878).jpg",
+            "author": "shankar s. from Dubai, united arab emirates",
+            "licence": "CC BY 2.0"
+          }
+        },
+        {
+          "id": "snake",
+          "tamil": "பாம்பு",
+          "latin": "paambu",
+          "meaning": {
+            "nb": "slange",
+            "en": "snake"
+          },
+          "picture": {
+            "file": "snake.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:A_green_snake_coiling_a_leaf_(Unsplash).jpg",
+            "author": "Alfonso Castro acastrophotocr",
+            "licence": "CC0"
+          }
+        }
+      ]
+    }
+  ]
+}
