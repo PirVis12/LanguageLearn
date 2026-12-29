@@ -12,7 +12,9 @@
   width: 100%;
   /* Leaves room for the main button on a laptop screen. */
   height: min(17rem, 32vh);
-  object-fit: cover;
+  /* The whole picture, because a drawing can lose a head if it is cropped. */
+  object-fit: contain;
+  background: var(--sand);
 }
 
 .tamil {
