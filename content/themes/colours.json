@@ -1,0 +1,171 @@
+{
+  "id": "colours",
+  "position": 4,
+  "name": {
+    "nb": "Farger",
+    "en": "Colours"
+  },
+  "picture": "colours.svg",
+  "lessons": [
+    {
+      "id": "colours-1",
+      "words": [
+        {
+          "id": "red",
+          "tamil": "சிவப்பு",
+          "latin": "sivappu",
+          "meaning": {
+            "nb": "rød",
+            "en": "red"
+          },
+          "picture": {
+            "file": "red.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "blue",
+          "tamil": "நீலம்",
+          "latin": "neelam",
+          "meaning": {
+            "nb": "blå",
+            "en": "blue"
+          },
+          "picture": {
+            "file": "blue.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "yellow",
+          "tamil": "மஞ்சள்",
+          "latin": "manjal",
+          "meaning": {
+            "nb": "gul",
+            "en": "yellow"
+          },
+          "picture": {
+            "file": "yellow.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "orange",
+          "tamil": "செம்மஞ்சள்",
+          "latin": "semmanjal",
+          "meaning": {
+            "nb": "oransje",
+            "en": "orange"
+          },
+          "picture": {
+            "file": "orange.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "white",
+          "tamil": "வெள்ளை",
+          "latin": "vellai",
+          "meaning": {
+            "nb": "hvit",
+            "en": "white"
+          },
+          "picture": {
+            "file": "white.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "colours-2",
+      "words": [
+        {
+          "id": "green",
+          "tamil": "பச்சை",
+          "latin": "pachai",
+          "meaning": {
+            "nb": "grønn",
+            "en": "green"
+          },
+          "picture": {
+            "file": "green.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "pink",
+          "tamil": "இளஞ்சிவப்பு",
+          "latin": "ilanchivappu",
+          "meaning": {
+            "nb": "rosa",
+            "en": "pink"
+          },
+          "picture": {
+            "file": "pink.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "purple",
+          "tamil": "ஊதா",
+          "latin": "oothaa",
+          "meaning": {
+            "nb": "lilla",
+            "en": "purple"
+          },
+          "picture": {
+            "file": "purple.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "brown",
+          "tamil": "மண்ணிறம்",
+          "latin": "manniram",
+          "meaning": {
+            "nb": "brun",
+            "en": "brown"
+          },
+          "picture": {
+            "file": "brown.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "black",
+          "tamil": "கறுப்பு",
+          "latin": "karuppu",
+          "meaning": {
+            "nb": "svart",
+            "en": "black"
+          },
+          "picture": {
+            "file": "black.svg",
+            "source": "scripts/draw-colours.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    }
+  ]
+}
