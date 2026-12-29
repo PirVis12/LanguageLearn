@@ -7,9 +7,21 @@
     "date" : "2026-12-30",
     "fingerprint" : "868846290523eaf932c94f231e05222d661bee8850841996344277ac7458433f"
   },
+  "black" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "bbe0d2cfb94e040e3c5b346761f5033867e6e4e40212f7e1c022fd8763c40ec9"
+  },
+  "blue" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6138a15e1a863e8390226ac0740cb443f35f69459bb5d937e48373e488552305"
+  },
   "bread" : {
     "date" : "2026-12-30",
     "fingerprint" : "e7f58eab4c71c03675029c5f7d5c1ae63a6a8ef5c1a42c9ddfe2ac1037302196"
+  },
+  "brown" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f9a82d994271d681eb73fb97f4341dca434f4e3ebc58a39c02de503d93199ee1"
   },
   "cat" : {
     "date" : "2026-12-30",
@@ -59,6 +71,10 @@
     "date" : "2026-12-30",
     "fingerprint" : "bf53f8d39dee647af3603d4604a5fdc9427a00ee2bc7a0693dc471380a1c7872"
   },
+  "green" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "2d90509eca600c134ba37d946ee4f44e040600fd1bf4891cb528186c1e2125e0"
+  },
   "hen" : {
     "date" : "2026-12-30",
     "fingerprint" : "fc4684789db8e240ecd6b083312d0718ff3d482d28bfc717f5de6640243bfcb8"
@@ -87,9 +103,25 @@
     "date" : "2026-12-30",
     "fingerprint" : "2f326caf38769981bc99ad0b1364c5f1e6697f388de392bdc94c29ebf97b82b3"
   },
+  "orange" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "b57b63d1e54ac28fc3c34cc88ab7b4fde19869f15d5eb475690e2d63821ef358"
+  },
   "peacock" : {
     "date" : "2026-12-30",
     "fingerprint" : "343a5cd7360792339b28248838b1f1e790f13613fe6aa91252e9bad667331f28"
+  },
+  "pink" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "3819209a5d3bb9a6e8d0ddfa70f59984b57dcd97b96774099feabffcc29f6342"
+  },
+  "purple" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8846d4f21a2040a11325bab210dcf09d3987e7a4ef4d37b3a2a7796e0f19a646"
+  },
+  "red" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6f28faafe5f5764bc6b171845ff0928364b64c9ada4f7dbed274d1c9268678f5"
   },
   "rice" : {
     "date" : "2026-12-30",
@@ -107,9 +139,17 @@
     "date" : "2026-12-30",
     "fingerprint" : "ad231005c3c050b297677effc7b53ea70162224372d7bef85e43a0078cc2f0da"
   },
+  "white" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "41e41fb45c7b0bbedd06d8036e362c0462544bf3ac80adbcd810826557a4f3f9"
+  },
   "whole-family" : {
     "date" : "2026-12-30",
     "fingerprint" : "08106cce46ab810d15a96a5243aa45dd67b6fe93da37251909a25f627e2b4698"
+  },
+  "yellow" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "2777a819237568739a50e4399bd264056de1c7ee028fe68220b1959a9eaf357e"
   },
   "younger-brother" : {
     "date" : "2026-12-30",
