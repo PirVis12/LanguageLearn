@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  color: var(--ink);
+  font-size: var(--text-m);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-3);
+}

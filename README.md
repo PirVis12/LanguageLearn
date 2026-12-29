@@ -1,0 +1,20 @@
+# LanguageLearn
+
+An app where children aged 6-10 learn everyday Sri Lankan Tamil with pictures and sound. It runs on your own computer, is free, and stores nothing about the child anywhere else.
+
+## Start
+
+You need Docker, Java 25 or newer, and Node 24.
+
+```sh
+./scripts/start.sh        # what children see: only approved words
+./scripts/start.sh --dev  # also shows words that are not approved, clearly marked
+```
+
+Then open http://127.0.0.1:5173.
+
+## More
+
+- Add or approve words: [content/README.md](content/README.md)
+- What we are building: [docs/SPEC.md](docs/SPEC.md)
+- Check that everything works: `./scripts/check.sh`

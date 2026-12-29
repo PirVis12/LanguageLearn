@@ -1,0 +1,30 @@
+.main,
+.quiet {
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-5);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-button);
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.main {
+  background: var(--mango);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.main:active {
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.main:disabled {
+  border-color: var(--muted);
+  background: var(--sand);
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.quiet {
+  background: var(--white);
+}

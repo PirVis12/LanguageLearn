@@ -1,0 +1,49 @@
+import type { Language } from './texts'
+
+export type Text = Record<Language, string>
+
+export interface Theme {
+  id: string
+  name: Text
+  pictureUrl: string
+  lessonIds: string[]
+}
+
+export interface Word {
+  id: string
+  tamil: string
+  latin: string
+  meaning: Text
+  pictureUrl: string
+  /** Null only in development, when the word has no sound yet. */
+  audioUrl: string | null
+  approved: boolean
+}
+
+export interface Lesson {
+  id: string
+  words: Word[]
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number) {
+    super(`The API answered with status ${status}`)
+    this.status = status
+  }
+}
+
+async function getJson(path: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(path, { signal })
+  if (!response.ok) throw new ApiError(response.status)
+  return response.json()
+}
+
+export function getThemes(signal: AbortSignal) {
+  return getJson('/api/themes', signal) as Promise<Theme[]>
+}
+
+export function getLesson(id: string, signal: AbortSignal) {
+  return getJson(`/api/lessons/${encodeURIComponent(id)}`, signal) as Promise<Lesson>
+}

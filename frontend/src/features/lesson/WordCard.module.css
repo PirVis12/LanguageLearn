@@ -1,0 +1,48 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 17rem);
+  padding-bottom: var(--space-2);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.card img {
+  width: 100%;
+  /* Leaves room for the main button on a laptop screen. */
+  height: min(17rem, 32vh);
+  object-fit: cover;
+}
+
+.tamil {
+  padding: var(--space-2) var(--space-2) 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.latin {
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+.meaning {
+  font-size: var(--text-m);
+}
+
+.notApproved {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--space-2);
+  background: var(--hibiscus);
+  color: var(--white);
+}
+
+@media (max-height: 780px) {
+  .card img {
+    height: 23vh;
+  }
+}

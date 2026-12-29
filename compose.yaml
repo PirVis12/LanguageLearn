@@ -1,0 +1,18 @@
+name: languagelearn
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-languagelearn}
+      MYSQL_USER: ${MYSQL_USER:-languagelearn}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-only}
+    ports:
+      - '127.0.0.1:${MYSQL_PORT:-3307}:3306'
+    # No volume: the content folder is the source, and is loaded again at every start.
+    healthcheck:
+      # Over TCP, because MySQL's temporary setup server only answers on the socket.
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
+      interval: 2s
+      timeout: 5s
+      retries: 60

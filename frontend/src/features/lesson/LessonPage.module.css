@@ -1,0 +1,46 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 34rem;
+  margin: 0 auto var(--space-3);
+}
+
+.leave {
+  width: var(--touch);
+  height: var(--touch);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.leave svg {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.top progress {
+  flex: 1;
+  height: 1.25rem;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  appearance: none;
+}
+
+.top progress::-webkit-progress-bar {
+  background: var(--white);
+}
+
+.top progress::-webkit-progress-value {
+  background: var(--palm);
+}
+
+.top progress::-moz-progress-bar {
+  background: var(--palm);
+}

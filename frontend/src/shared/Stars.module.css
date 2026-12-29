@@ -1,0 +1,28 @@
+.stars,
+.large {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.stars svg {
+  width: 1.75rem;
+}
+
+.large svg {
+  width: 4.5rem;
+}
+
+.stars path,
+.large path {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.earned {
+  fill: var(--mango);
+}
+
+.empty {
+  fill: var(--white);
+}

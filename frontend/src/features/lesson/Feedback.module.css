@@ -1,0 +1,16 @@
+.right,
+.wrong {
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-button);
+  color: var(--white);
+  font-size: var(--text-m);
+}
+
+.right {
+  background: var(--palm);
+}
+
+.wrong {
+  background: var(--hibiscus);
+}

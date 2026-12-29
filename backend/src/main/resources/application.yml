@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: languagelearn
+  datasource:
+    url: jdbc:mysql://127.0.0.1:${MYSQL_PORT:3307}/${MYSQL_DATABASE:languagelearn}
+    username: ${MYSQL_USER:languagelearn}
+    password: ${MYSQL_PASSWORD:local-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+server:
+  # Only this computer can reach the app.
+  address: 127.0.0.1
+  port: ${BACKEND_PORT:8080}
+
+content:
+  dir: ${CONTENT_DIR:../content}
+  # Never turn this on where children use the app: it shows Tamil nobody has checked.
+  show-unapproved: false

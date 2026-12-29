@@ -1,0 +1,91 @@
+{
+  "id": "food",
+  "position": 1,
+  "name": {
+    "nb": "Mat",
+    "en": "Food"
+  },
+  "picture": "mango.jpg",
+  "lessons": [
+    {
+      "id": "food-1",
+      "words": [
+        {
+          "id": "rice",
+          "tamil": "சோறு",
+          "latin": "soru",
+          "meaning": {
+            "nb": "ris",
+            "en": "rice"
+          },
+          "picture": {
+            "file": "rice.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Bap_(cooked_rice)_2.jpg",
+            "author": "plusstory1",
+            "licence": "CC BY 4.0"
+          }
+        },
+        {
+          "id": "water",
+          "tamil": "தண்ணி",
+          "latin": "thanni",
+          "meaning": {
+            "nb": "vann",
+            "en": "water"
+          },
+          "picture": {
+            "file": "water.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Glass_of_Water_(50838445027).jpg",
+            "author": "Alabama Extension",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "milk",
+          "tamil": "பால்",
+          "latin": "paal",
+          "meaning": {
+            "nb": "melk",
+            "en": "milk"
+          },
+          "picture": {
+            "file": "milk.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Milk_2.jpg",
+            "author": "Daria-Yakovleva",
+            "licence": "CC0"
+          }
+        },
+        {
+          "id": "banana",
+          "tamil": "வாழைப்பழம்",
+          "latin": "vaazhaippazham",
+          "meaning": {
+            "nb": "banan",
+            "en": "banana"
+          },
+          "picture": {
+            "file": "banana.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Bananas_on_countertop.JPG",
+            "author": "N734LQ",
+            "licence": "Public domain"
+          }
+        },
+        {
+          "id": "mango",
+          "tamil": "மாம்பழம்",
+          "latin": "maambazham",
+          "meaning": {
+            "nb": "mango",
+            "en": "mango"
+          },
+          "picture": {
+            "file": "mango.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:A_ripe_yellow_mango_2025.jpg",
+            "author": "Saidismailanik",
+            "licence": "CC0"
+          }
+        }
+      ]
+    }
+  ]
+}
