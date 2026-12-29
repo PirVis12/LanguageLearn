@@ -1,0 +1,171 @@
+{
+  "id": "body",
+  "position": 5,
+  "name": {
+    "nb": "Kroppen",
+    "en": "Body"
+  },
+  "picture": "body.svg",
+  "lessons": [
+    {
+      "id": "body-1",
+      "words": [
+        {
+          "id": "head",
+          "tamil": "தலை",
+          "latin": "thalai",
+          "meaning": {
+            "nb": "hode",
+            "en": "head"
+          },
+          "picture": {
+            "file": "head.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "eye",
+          "tamil": "கண்",
+          "latin": "kan",
+          "meaning": {
+            "nb": "øye",
+            "en": "eye"
+          },
+          "picture": {
+            "file": "eye.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "ear",
+          "tamil": "காது",
+          "latin": "kaathu",
+          "meaning": {
+            "nb": "øre",
+            "en": "ear"
+          },
+          "picture": {
+            "file": "ear.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "mouth",
+          "tamil": "வாய்",
+          "latin": "vaai",
+          "meaning": {
+            "nb": "munn",
+            "en": "mouth"
+          },
+          "picture": {
+            "file": "mouth.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "hand",
+          "tamil": "கை",
+          "latin": "kai",
+          "meaning": {
+            "nb": "hånd",
+            "en": "hand"
+          },
+          "picture": {
+            "file": "hand.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body-2",
+      "words": [
+        {
+          "id": "hair",
+          "tamil": "முடி",
+          "latin": "mudi",
+          "meaning": {
+            "nb": "hår",
+            "en": "hair"
+          },
+          "picture": {
+            "file": "hair.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "nose",
+          "tamil": "மூக்கு",
+          "latin": "mookku",
+          "meaning": {
+            "nb": "nese",
+            "en": "nose"
+          },
+          "picture": {
+            "file": "nose.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "tooth",
+          "tamil": "பல்",
+          "latin": "pal",
+          "meaning": {
+            "nb": "tann",
+            "en": "tooth"
+          },
+          "picture": {
+            "file": "tooth.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "leg",
+          "tamil": "கால்",
+          "latin": "kaal",
+          "meaning": {
+            "nb": "bein",
+            "en": "leg"
+          },
+          "picture": {
+            "file": "leg.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "stomach",
+          "tamil": "வயிறு",
+          "latin": "vayiru",
+          "meaning": {
+            "nb": "mage",
+            "en": "stomach"
+          },
+          "picture": {
+            "file": "stomach.svg",
+            "source": "scripts/draw-body.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    }
+  ]
+}

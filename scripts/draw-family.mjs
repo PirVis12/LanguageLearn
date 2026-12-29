@@ -1,21 +1,10 @@
 // Draws the pictures for the Family theme, so that the family looks the same in all of them.
 // Change something here and run: node scripts/draw-family.mjs
 // A changed picture must be approved again.
-import { writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { circle, faded, HAIR, INK, limb, line, saveScene as save, shape, SKIN, spotlight } from './drawing.mjs'
 
-const out = join(dirname(fileURLToPath(import.meta.url)), '../content/pictures')
-const INK = '#23302b'
-const SKIN = '#b87a50'
-const HAIR = '#2e1f1b'
 const GREY = '#d5d3cf'
 
-const line = (d, width, colour = INK) =>
-  `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}"/>`
-const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`
-const circle = (x, y, r, fill, extra = '') =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${extra}/>`
 const star = (x, y, r) => {
   const points = Array.from({ length: 10 }, (_, i) => {
     const angle = (i * Math.PI) / 5 - Math.PI / 2
@@ -24,9 +13,6 @@ const star = (x, y, r) => {
   })
   return `<polygon points="${points.join(' ')}" fill="#fff8e7" stroke-width="3"/>`
 }
-
-/** A limb is a thick line in the outline colour with a thinner one in its own colour on top. */
-const limb = (d, width, colour) => line(d, width + 9) + line(d, width, colour)
 
 /**
  * One person, drawn around x = 0 with the feet at y = 0. Children have a large head for their
@@ -147,17 +133,6 @@ const people = {
 
 const at = (name, x, y, scale = 1) =>
   `<g transform="translate(${x} ${y}) scale(${scale})">${people[name]}</g>`
-const faded = (content) => `<g opacity=".38">${content}</g>`
-const spotlight = (x, y, rx, ry) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ffe29a" stroke="none"/>`
-
-function save(name, content) {
-  writeFileSync(
-    join(out, `${name}.svg`),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><path d="M0 0h400v400H0z" fill="#dcefe9"/><path d="M0 330h400v70H0z" fill="#b9dccb"/><g stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>\n`,
-  )
-}
-
 const FLOOR = 365
 save('mother', faded(at('father', 78, FLOOR) + at('me', 330, FLOOR)) + spotlight(205, 215, 92, 172) + at('mother', 205, FLOOR, 1.12))
 save('father', faded(at('mother', 78, FLOOR) + at('me', 330, FLOOR)) + spotlight(205, 210, 98, 178) + at('father', 205, FLOOR, 1.1))
