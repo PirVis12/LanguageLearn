@@ -4,6 +4,7 @@ Everything here is loaded into the database when the app starts.
 
 - `themes/`: one file per theme, with its lessons and words. Write `latin` with plain letters, such as `paal`: children read it easily, and the font misplaces marks like the one in `pāl`.
 - `pictures/`: free photos (public domain, CC0 or CC BY), square. Write down source, author and licence in the theme file. All photos here are cropped and resized from the originals.
+- Drawings for the Family theme are made by `scripts/draw-family.mjs`. Change them there, not in the SVG files.
 - `approvals.json`: written by `./scripts/approve.sh`. Do not edit it by hand.
 
 ## Approve words
@@ -17,4 +18,5 @@ Run `./scripts/approve.sh`, answer yes or no for each word, and restart the app.
 - Egg: photo by Thomas Bresson, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
 - Elephant: photo by ZiemowitJ, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and resized.
 - Crow: photo by shankar s., [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.
+- The Family drawings were made for this project.
 - The other photos are public domain or CC0. The authors and sources of all photos are in the files in `themes/`.

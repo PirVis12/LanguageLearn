@@ -1,0 +1,171 @@
+{
+  "id": "family",
+  "position": 3,
+  "name": {
+    "nb": "Familie",
+    "en": "Family"
+  },
+  "picture": "family.svg",
+  "lessons": [
+    {
+      "id": "family-1",
+      "words": [
+        {
+          "id": "mother",
+          "tamil": "அம்மா",
+          "latin": "ammaa",
+          "meaning": {
+            "nb": "mor",
+            "en": "mother"
+          },
+          "picture": {
+            "file": "mother.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "father",
+          "tamil": "அப்பா",
+          "latin": "appaa",
+          "meaning": {
+            "nb": "far",
+            "en": "father"
+          },
+          "picture": {
+            "file": "father.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "older-brother",
+          "tamil": "அண்ணா",
+          "latin": "annaa",
+          "meaning": {
+            "nb": "storebror",
+            "en": "older brother"
+          },
+          "picture": {
+            "file": "older-brother.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "older-sister",
+          "tamil": "அக்கா",
+          "latin": "akkaa",
+          "meaning": {
+            "nb": "storesøster",
+            "en": "older sister"
+          },
+          "picture": {
+            "file": "older-sister.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "baby",
+          "tamil": "குழந்தை",
+          "latin": "kuzhanthai",
+          "meaning": {
+            "nb": "baby",
+            "en": "baby"
+          },
+          "picture": {
+            "file": "baby.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "family-2",
+      "words": [
+        {
+          "id": "grandmother",
+          "tamil": "பாட்டி",
+          "latin": "paatti",
+          "meaning": {
+            "nb": "bestemor",
+            "en": "grandmother"
+          },
+          "picture": {
+            "file": "grandmother.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "grandfather",
+          "tamil": "தாத்தா",
+          "latin": "thaathaa",
+          "meaning": {
+            "nb": "bestefar",
+            "en": "grandfather"
+          },
+          "picture": {
+            "file": "grandfather.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "younger-brother",
+          "tamil": "தம்பி",
+          "latin": "thambi",
+          "meaning": {
+            "nb": "lillebror",
+            "en": "younger brother"
+          },
+          "picture": {
+            "file": "younger-brother.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "younger-sister",
+          "tamil": "தங்கச்சி",
+          "latin": "thangachi",
+          "meaning": {
+            "nb": "lillesøster",
+            "en": "younger sister"
+          },
+          "picture": {
+            "file": "younger-sister.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        },
+        {
+          "id": "whole-family",
+          "tamil": "குடும்பம்",
+          "latin": "kudumbam",
+          "meaning": {
+            "nb": "familie",
+            "en": "family"
+          },
+          "picture": {
+            "file": "family.svg",
+            "source": "scripts/draw-family.mjs",
+            "author": "LanguageLearn",
+            "licence": "Own drawing"
+          }
+        }
+      ]
+    }
+  ]
+}
