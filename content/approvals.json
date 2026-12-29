@@ -1,0 +1,122 @@
+{
+  "baby" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8c8dbd3032e911f1b10e7cf9ad9268d88d30ddc07b5058d6c0ba5ccb986903e0"
+  },
+  "banana" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "868846290523eaf932c94f231e05222d661bee8850841996344277ac7458433f"
+  },
+  "bread" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "e7f58eab4c71c03675029c5f7d5c1ae63a6a8ef5c1a42c9ddfe2ac1037302196"
+  },
+  "cat" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f2017891181b9baf3fd2b962155efb91e31cfd8485d02493a0258acbf3e8ef0e"
+  },
+  "coconut" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "a61f8736267261a5fbe4530118d6087211ec3e1e75f9ba2e114b48bca2ee36c4"
+  },
+  "cow" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "cc34b595c4533511438c7b3ad1042ca9c6513908304412854c7d06791224116d"
+  },
+  "crow" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "01b327bc2b63e20da72fb55bc1558147bc5e9502877498bf22943d58a9ed38ef"
+  },
+  "dog" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "66b90beb2e95beed376a30ef6de933578135a2ba1bb1d5b9fcae0fec17b16518"
+  },
+  "egg" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "93d8ee302a4529181ff091f7593e5b0d66c04bff54dfd0b70a4bc934db96ff0b"
+  },
+  "elephant" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6d7af2902724fe34608438dab02a2698d5418ff874de15355331d6105a6514e2"
+  },
+  "father" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f9c38323f3fe99c795cb349c4cddef16964ee173d4381e3921d2ca3b5ef4b934"
+  },
+  "fish" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "94e4667c211ff32bacd4855d086bf8217644ebe8e7822ea48dd8e49add30d45c"
+  },
+  "goat" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "cd931f2652b08b1f5692e5a63d9a017a240bbd73736a038e84d30388ef082fd6"
+  },
+  "grandfather" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "89885d769888ba988e36d54696435e3288ffb10b2c64d36f061d38dc041274c4"
+  },
+  "grandmother" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "bf53f8d39dee647af3603d4604a5fdc9427a00ee2bc7a0693dc471380a1c7872"
+  },
+  "hen" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "fc4684789db8e240ecd6b083312d0718ff3d482d28bfc717f5de6640243bfcb8"
+  },
+  "mango" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "06a065d32be98e86378763de377ce1e02a5b7a3ce022de9467b3064c15a92d89"
+  },
+  "milk" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "381dd0c487461b429b48b07a8753983a4a212d61e48ba7daa06aa89a9e5a40e7"
+  },
+  "monkey" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "5f170b56650e60f82cc5c59bae6db0d6ee136dac09d1103b8ea484600450ba64"
+  },
+  "mother" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "faf295dfa9e734e0ca3fdd8d0e25f060d9343555f1351da99019658e14e11807"
+  },
+  "older-brother" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "c544f925f1649ae91670a5b69b6c5b9637f4561fc51968fce936f8ecb38839ae"
+  },
+  "older-sister" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "2f326caf38769981bc99ad0b1364c5f1e6697f388de392bdc94c29ebf97b82b3"
+  },
+  "peacock" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "343a5cd7360792339b28248838b1f1e790f13613fe6aa91252e9bad667331f28"
+  },
+  "rice" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "b6065441b1b0d5b303f2e09cd799cc4f871c7acc48b690f5fe36faedf46f1f0d"
+  },
+  "snake" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "fe01fa50653e1b73a526ef1ba5170281cc0502be029ff2a3b927f957beae915e"
+  },
+  "tea" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "b4db5cab9c63de0fe096ed33de49c07f4e062cf5e84bd19b631157e6142b37bf"
+  },
+  "water" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "ad231005c3c050b297677effc7b53ea70162224372d7bef85e43a0078cc2f0da"
+  },
+  "whole-family" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "08106cce46ab810d15a96a5243aa45dd67b6fe93da37251909a25f627e2b4698"
+  },
+  "younger-brother" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f799e0cb3e53410044685d34f3ce105a948a9f9991dc80b03f4b3105236209a9"
+  },
+  "younger-sister" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "a38ba986acafe1658333930cab94325eeba3f27e411303bdc4d87911283efa3a"
+  }
+}
