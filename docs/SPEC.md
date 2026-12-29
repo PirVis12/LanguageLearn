@@ -4,12 +4,12 @@ Status: approved 2026-12-29. Working name: LanguageLearn.
 
 ## Problem
 
-Children who grow up outside Sri Lanka often hear Tamil at home but get little practice that is made for them. This app teaches everyday spoken Sri Lankan Tamil through pictures and sound, in short lessons a child can do alone.
+Children who grow up outside Sri Lanka often hear Tamil at home but get little practice that is made for them. This app teaches everyday Sri Lankan Tamil words through pictures and reading, in short lessons a child can do alone.
 
 ## Users
 
-- **Children aged 6-10** use the app. Some cannot read well, so every task must be possible with pictures and sound only.
-- **The content owner** (the project owner) approves every Tamil word, picture and recording.
+- **Children aged 6-10** use the app. Some do not read Tamil script yet, so every word also has a simple Latin spelling. A child who cannot read at all needs help.
+- **The content owner** (the project owner) approves every Tamil word and picture.
 - Ages 11-16 can use version 1 as beginners, but a look and content made for them come later.
 
 ## Rules that apply to everything
@@ -26,22 +26,19 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. A lesson takes about five minutes and has four kinds of step:
+Each theme has two lessons of five words. Children read, write and translate. There are five kinds of exercise:
 
-1. **Meet the word:** picture, Tamil script, Latin spelling, meaning and sound.
-2. **Hear it, pick the picture:** one sound, three pictures.
-3. **See it, pick the sound:** one picture, three sounds.
-4. **Say it:** see F3.
+1. **Meet the word:** picture, Tamil script, Latin spelling and meaning.
+2. **Read the word, choose the picture:** one word, three pictures.
+3. **See the picture, choose the word:** one picture, three words.
+4. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
+5. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
 
-- Sound plays when the child taps, and can be replayed without limit.
 - A wrong answer shows the right one kindly, and the word returns later in the lesson. There are no lives and no timers.
 - A finished lesson gives 1-3 stars: 3 with no wrong answers, 2 with one or two, otherwise 1. A replay never lowers the stars.
 
-### F3. Say the word
-- The child hears the word, records themselves, and plays both recordings one after the other.
-- The recording exists only in memory. It is gone when the child leaves the step, and is never saved or sent.
-- There is no automatic score.
-- If there is no microphone, or permission is refused, the step becomes "listen and say it aloud" and the lesson can still be finished.
+### F3. Room for new exercises
+- A new kind of exercise is one new file and one line in the lesson plan. The lesson, stars and progress work without changes.
 
 ### F4. Norwegian and English
 - The first visit uses Norwegian if the browser is set to Norwegian, otherwise English. The child can switch at any time.
@@ -53,8 +50,8 @@ Each theme has two lessons of five words. A lesson takes about five minutes and 
 - Known limit: progress does not move between devices, and is lost if browser data is cleared. Safari can also clear it after a period without use.
 
 ### F6. Approve content
-- A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, plays the sound, and asks for yes or no.
-- Changing a word's spelling, meaning, picture or sound removes its approval automatically.
+- A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, and asks for yes or no.
+- Changing a word's spelling, meaning or picture removes its approval automatically.
 - The API never returns an unapproved word in production mode. In development mode such words are shown with a clear "Not approved" mark.
 
 ### Quality
@@ -75,7 +72,6 @@ Each theme has two lessons of five words. A lesson takes about five minutes and 
 | Body | head, eye, ear, nose, mouth, hand, leg, hair, tooth, stomach | Illustrated |
 
 - Photos must be public domain, CC0 or CC BY. Source, author and licence are stored with each one and shown on a credits page. Files are kept in the project, never linked from other sites.
-- Audio is recorded by a Sri Lankan Tamil speaker. See [ADR 4](adr/0004-audio.md).
 
 ## Data model
 
@@ -83,7 +79,7 @@ On the server, no personal data:
 
 - **Theme:** id, order, name (nb, en), picture
 - **Lesson:** id, theme, order
-- **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), picture, audio, approval
+- **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), picture, approval
 - **Picture:** file, description (nb, en), source, author, licence
 - **Approval:** date, and a fingerprint of the content that was approved
 
@@ -95,8 +91,8 @@ On the device only:
 ## Out of scope for version 1
 
 - Accounts, parent or teacher views, and progress across devices
-- Automatic pronunciation scoring
-- Lessons in reading and writing Tamil script (it is shown, but not taught)
+- Sound, listening, recording and speaking. See [ADR 4](adr/0004-audio.md)
+- Teaching the Tamil letters one by one, and writing them by hand
 - A separate mode for ages 11-16, grammar and sentences
 - Streaks, leaderboards, notifications, chat and purchases
 - App stores and any form of hosting: the app runs locally
@@ -105,6 +101,5 @@ On the device only:
 
 ## Open questions
 
-1. Who records the 50 words? Recommended: the project owner. Needed before the first theme is finished.
-2. What is the app called, and what is the elephant's name?
-3. Should phones or tablets on the home Wi-Fi be able to use it? Not needed for version 1. See [ADR 5](adr/0005-hosting.md).
+1. What is the app called, and what is the elephant's name?
+2. Should phones or tablets on the home Wi-Fi be able to use it? Not needed for version 1. See [ADR 5](adr/0005-hosting.md).

@@ -6,12 +6,9 @@ import { Message } from '../../shared/Message'
 import { useLoad } from '../../shared/useLoad'
 import { saveResult } from '../progress/progress'
 import { DoneStep } from './DoneStep'
-import { HearStep } from './HearStep'
 import styles from './LessonPage.module.css'
-import { nextStep, startLesson, starsFor, type LessonState, type Step } from './lessonSteps'
-import { MeetStep } from './MeetStep'
-import { SayStep } from './SayStep'
-import { SeeStep } from './SeeStep'
+import { lessonPlan } from './lessonPlan'
+import { nextStep, startLesson, starsFor, type LessonState } from './lessonSteps'
 
 export function LessonPage() {
   const { lessonId = '' } = useParams()
@@ -40,13 +37,15 @@ function LoadedLesson({ lessonId }: { lessonId: string }) {
 type Action = { type: 'next'; wasRight: boolean } | { type: 'restart'; words: Word[] }
 
 function reduce(state: LessonState, action: Action): LessonState {
-  return action.type === 'next' ? nextStep(state, action.wasRight) : startLesson(action.words)
+  return action.type === 'next'
+    ? nextStep(state, action.wasRight)
+    : startLesson(action.words, lessonPlan)
 }
 
 function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reduce, words, (initial) => startLesson(initial))
+  const [state, dispatch] = useReducer(reduce, words, (initial) => startLesson(initial, lessonPlan))
   const step = state.steps[state.index]
   const stars = starsFor(state.mistakes)
 
@@ -82,20 +81,7 @@ function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] })
         </button>
         <progress aria-label={t.progress} value={state.index} max={state.steps.length} />
       </div>
-      <StepView key={state.index} step={step} onNext={next} />
+      <step.exercise.View key={state.index} word={step.word} options={step.options} onNext={next} />
     </>
   )
-}
-
-function StepView({ step, onNext }: { step: Step; onNext: (wasRight: boolean) => void }) {
-  switch (step.kind) {
-    case 'meet':
-      return <MeetStep word={step.word} onNext={onNext} />
-    case 'hear':
-      return <HearStep word={step.word} options={step.options} onNext={onNext} />
-    case 'see':
-      return <SeeStep word={step.word} options={step.options} onNext={onNext} />
-    case 'say':
-      return <SayStep word={step.word} onNext={onNext} />
-  }
 }

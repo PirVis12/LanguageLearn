@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** Goes through unapproved words one by one. Start it with {@code scripts/approve.sh}. */
 public class ApproveCommand {
-  /** Shows a picture or plays a sound to the reviewer. */
+  /** Shows a picture to the reviewer. */
   interface Viewer {
     void open(Path file) throws IOException;
   }
@@ -22,15 +22,12 @@ public class ApproveCommand {
   private final BufferedReader in;
   private final PrintStream out;
   private final Viewer pictures;
-  private final Viewer sounds;
 
-  ApproveCommand(
-      ContentFiles files, BufferedReader in, PrintStream out, Viewer pictures, Viewer sounds) {
+  ApproveCommand(ContentFiles files, BufferedReader in, PrintStream out, Viewer pictures) {
     this.files = files;
     this.in = in;
     this.out = out;
     this.pictures = pictures;
-    this.sounds = sounds;
   }
 
   public static void main(String[] args) throws IOException {
@@ -40,8 +37,7 @@ public class ApproveCommand {
             new ContentFiles(Path.of(args[0])),
             in,
             out,
-            picture -> start("open", picture),
-            sound -> start("afplay", sound))
+            picture -> new ProcessBuilder("open", picture.toString()).start())
         .run();
   }
 
@@ -58,16 +54,10 @@ public class ApproveCommand {
       out.printf(
           "%n%s  (%s)%n  Norwegian: %s%n  English:   %s%n",
           word.tamil(), word.latin(), word.meaning().nb(), word.meaning().en());
-      var recording = files.recording(word);
-      if (recording.isEmpty()) {
-        out.printf("  Skipped: no recording yet. Add content/audio/%s.mp3%n", word.id());
-        continue;
-      }
       // Taken before the reviewer looks, so a file changed meanwhile is not approved by accident.
-      String fingerprint = files.fingerprint(word).orElseThrow();
+      String fingerprint = files.fingerprint(word);
       pictures.open(files.picture(word.picture().file()));
-      sounds.open(recording.get());
-      String answer = ask(recording.get());
+      String answer = ask();
       if (answer.equals("q")) {
         break;
       }
@@ -80,22 +70,17 @@ public class ApproveCommand {
     out.printf("%nApproved now: %d. Still waiting: %d.%n", approved, waiting.size() - approved);
   }
 
-  private String ask(Path recording) throws IOException {
+  private String ask() throws IOException {
     while (true) {
-      out.print("  Is everything correct? y = yes, n = no, r = play again, q = quit: ");
+      out.print("  Is everything correct? y = yes, n = no, q = quit: ");
       String line = in.readLine();
       String answer = line == null ? "q" : line.strip().toLowerCase();
       switch (answer) {
         case "y", "n", "q" -> {
           return answer;
         }
-        case "r" -> sounds.open(recording);
-        default -> out.println("  Please answer y, n, r or q.");
+        default -> out.println("  Please answer y, n or q.");
       }
     }
-  }
-
-  private static void start(String program, Path file) throws IOException {
-    new ProcessBuilder(program, file.toString()).start();
   }
 }

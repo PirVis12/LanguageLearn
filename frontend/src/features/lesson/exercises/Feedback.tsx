@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import type { Word } from '../../shared/api'
-import { Button } from '../../shared/Button'
-import { useLanguage } from '../../shared/language'
+import type { Word } from '../../../shared/api'
+import { Button } from '../../../shared/Button'
+import { useLanguage } from '../../../shared/language'
 import styles from './Feedback.module.css'
 
 interface FeedbackProps {

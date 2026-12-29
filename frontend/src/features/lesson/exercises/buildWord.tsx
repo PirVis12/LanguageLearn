@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { Button } from '../../../shared/Button'
+import { useLanguage } from '../../../shared/language'
+import { shuffle } from '../lessonSteps'
+import { StepLayout } from '../StepLayout'
+import choice from './Choice.module.css'
+import type { Exercise, ExerciseProps } from './exercise'
+import { Feedback } from './Feedback'
+import { extraLetters, lettersOf } from './letters'
+import styles from './writing.module.css'
+
+function BuildWord({ word, options, onNext }: ExerciseProps) {
+  const { language, t } = useLanguage()
+  const [tiles] = useState(() =>
+    shuffle([...lettersOf(word.tamil), ...extraLetters(word, options)]),
+  )
+  /** Positions in tiles, in the order the child chose them. */
+  const [chosen, setChosen] = useState<number[]>([])
+  const [answered, setAnswered] = useState(false)
+  const written = chosen.map((index) => tiles[index]).join('')
+
+  return (
+    <StepLayout
+      title={t.buildWord}
+      footer={
+        answered ? (
+          <Feedback word={word} wasRight={written === word.tamil} onNext={onNext} />
+        ) : (
+          <Button
+            disabled={chosen.length === 0}
+            onClick={() => {
+              setAnswered(true)
+            }}
+          >
+            {t.check}
+          </Button>
+        )
+      }
+    >
+      <img className={choice.picture} src={word.pictureUrl} alt="" />
+      <p className={styles.meaning}>
+        {word.meaning[language]} <span lang="ta-Latn">({word.latin})</span>
+      </p>
+      <p className={styles.written} lang="ta" role="status">
+        {written}
+      </p>
+      <div className={styles.tiles}>
+        {tiles.map((letter, index) => {
+          const used = chosen.includes(index)
+          return (
+            <button
+              key={index}
+              type="button"
+              lang="ta"
+              aria-pressed={used}
+              disabled={answered}
+              onClick={() => {
+                setChosen(used ? chosen.filter((other) => other !== index) : [...chosen, index])
+              }}
+            >
+              {letter}
+            </button>
+          )
+        })}
+      </div>
+    </StepLayout>
+  )
+}
+
+/** Translate into Tamil by tapping the letters in order. A second tap takes a letter away. */
+export const buildWord: Exercise = { id: 'build-word', optionCount: 3, View: BuildWord }

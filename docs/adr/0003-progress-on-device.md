@@ -2,7 +2,7 @@
 
 **Context:** The users are children. Any personal data brings consent, deletion and security duties.
 
-**Choice:** No login. Progress and language are stored in the browser. Voice recordings are held in memory only. The backend has no endpoint that accepts data.
+**Choice:** No login. Progress and language are stored in the browser. The backend has no endpoint that accepts data.
 
 **Rejected:** Parent accounts, because they add a lot of work and risk before we know that the lessons are good.
 

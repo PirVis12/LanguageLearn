@@ -10,7 +10,6 @@ public record LessonResponse(String id, List<WordResponse> words) {
       String latin,
       TextResponse meaning,
       String pictureUrl,
-      String audioUrl,
       boolean approved) {}
 
   static LessonResponse from(Lesson lesson) {
@@ -25,7 +24,6 @@ public record LessonResponse(String id, List<WordResponse> words) {
         word.getLatin(),
         new TextResponse(word.getMeaningNb(), word.getMeaningEn()),
         "/media/pictures/" + word.getPicture(),
-        word.getAudio() == null ? null : "/media/" + word.getAudio(),
         word.isApproved());
   }
 }

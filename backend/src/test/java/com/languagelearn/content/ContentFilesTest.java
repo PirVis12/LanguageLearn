@@ -18,7 +18,7 @@ class ContentFilesTest {
 
   @BeforeEach
   void setUp() throws IOException {
-    content = new TestContent(dir).theme("one").recording("one").approve("one");
+    content = new TestContent(dir).theme("one").approve("one");
   }
 
   @Test
@@ -35,18 +35,9 @@ class ContentFilesTest {
     assertThat(isApproved()).isFalse();
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"pictures/one.jpg", "audio/one.mp3"})
-  void changingThePictureOrRecordingRemovesTheApproval(String file) throws IOException {
-    Files.writeString(dir.resolve(file), "changed");
-
-    assertThat(isApproved()).isFalse();
-  }
-
   @Test
-  void aPlaceholderDoesNotReplaceAMissingRecording() throws IOException {
-    Files.delete(dir.resolve("audio/one.mp3"));
-    content.placeholder("one");
+  void changingThePictureRemovesTheApproval() throws IOException {
+    Files.writeString(dir.resolve("pictures/one.jpg"), "changed");
 
     assertThat(isApproved()).isFalse();
   }

@@ -12,14 +12,6 @@ export default defineConfig({
     locale: 'nb-NO',
     viewport: { width: 390, height: 844 },
     screenshot: 'only-on-failure',
-    permissions: ['microphone'],
-    launchOptions: {
-      args: [
-        '--use-fake-device-for-media-stream',
-        '--use-fake-ui-for-media-stream',
-        '--autoplay-policy=no-user-gesture-required',
-      ],
-    },
   },
   webServer: { command: 'npm run dev', url, reuseExistingServer: false },
 })

@@ -17,30 +17,20 @@ import org.junit.jupiter.api.io.TempDir;
 class ApproveCommandTest {
   @TempDir Path dir;
   private TestContent content;
-  private final List<String> sounds = new ArrayList<>();
+  private final List<String> pictures = new ArrayList<>();
 
   @BeforeEach
   void setUp() throws IOException {
-    content = new TestContent(dir).theme("one", "two", "three").recording("one", "two");
+    content = new TestContent(dir).theme("one", "two", "three");
   }
 
   @Test
   void onlyWordsAnsweredWithYesAreApproved() throws IOException {
-    run("y\nn\n");
+    run("y\nn\nn\n");
 
     assertThat(content.files().readApprovals()).containsOnlyKeys("one");
     assertThat(content.files().isApproved(content.word("one"), content.files().readApprovals()))
         .isTrue();
-  }
-
-  @Test
-  void aWordWithoutARecordingCannotBeApproved() throws IOException {
-    content.placeholder("three");
-
-    String output = run("y\ny\ny\n");
-
-    assertThat(content.files().readApprovals()).containsOnlyKeys("one", "two");
-    assertThat(output).contains("Skipped: no recording yet. Add content/audio/three.mp3");
   }
 
   @Test
@@ -51,10 +41,10 @@ class ApproveCommandTest {
   }
 
   @Test
-  void theSoundCanBePlayedAgainAndUnknownAnswersAreAskedAgain() throws IOException {
-    run("r\nwhat\ny\nq\n");
+  void anUnknownAnswerIsAskedAgain() throws IOException {
+    run("what\ny\nq\n");
 
-    assertThat(sounds).containsExactly("one.mp3", "one.mp3", "two.mp3");
+    assertThat(pictures).containsExactly("one.jpg", "two.jpg");
     assertThat(content.files().readApprovals()).containsOnlyKeys("one");
   }
 
@@ -64,8 +54,7 @@ class ApproveCommandTest {
             content.files(),
             new BufferedReader(new StringReader(answers)),
             new PrintStream(output),
-            picture -> {},
-            sound -> sounds.add(sound.getFileName().toString()))
+            picture -> pictures.add(picture.getFileName().toString()))
         .run();
     return output.toString();
   }

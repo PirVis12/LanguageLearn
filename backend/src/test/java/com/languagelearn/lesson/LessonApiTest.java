@@ -46,8 +46,6 @@ class LessonApiTest {
   static void createContent() throws IOException {
     new TestContent(dir)
         .theme("one", "two", "three", "four", "five")
-        .recording("one", "two", "three", "four")
-        .placeholder("five")
         .approve("one", "two", "three");
   }
 
@@ -74,7 +72,6 @@ class LessonApiTest {
         .andExpect(jsonPath("$.words[*].id", contains("one", "two", "three")))
         .andExpect(jsonPath("$.words[0].tamil").value("tamil-one"))
         .andExpect(jsonPath("$.words[0].meaning.en").value("en-one"))
-        .andExpect(jsonPath("$.words[0].audioUrl").value("/media/audio/one.mp3"))
         .andExpect(jsonPath("$.words[0].approved").value(true));
   }
 
@@ -84,8 +81,8 @@ class LessonApiTest {
 
     mvc.perform(get("/api/lessons/food-1"))
         .andExpect(jsonPath("$.words", hasSize(5)))
-        .andExpect(jsonPath("$.words[3].approved").value(false))
-        .andExpect(jsonPath("$.words[4].audioUrl").value("/media/audio-placeholder/five.mp3"));
+        .andExpect(jsonPath("$.words[2].approved").value(true))
+        .andExpect(jsonPath("$.words[3].approved").value(false));
   }
 
   @Test
@@ -96,10 +93,8 @@ class LessonApiTest {
   }
 
   @Test
-  void onlyPicturesAndRecordingsAreServed() throws Exception {
-    mvc.perform(get("/media/audio/one.mp3")).andExpect(status().isOk());
+  void onlyPicturesAreServed() throws Exception {
     mvc.perform(get("/media/pictures/one.jpg")).andExpect(status().isOk());
-    mvc.perform(get("/media/audio-placeholder/five.mp3")).andExpect(status().isNotFound());
     mvc.perform(get("/media/approvals.json")).andExpect(status().isNotFound());
   }
 

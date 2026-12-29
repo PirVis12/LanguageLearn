@@ -14,7 +14,6 @@ public class Word {
   private String meaningNb;
   private String meaningEn;
   private String picture;
-  private String audio;
   private boolean approved;
 
   @ManyToOne(fetch = FetchType.LAZY)
@@ -29,7 +28,6 @@ public class Word {
       String meaningNb,
       String meaningEn,
       String picture,
-      String audio,
       boolean approved) {
     this.id = id;
     this.tamil = tamil;
@@ -37,7 +35,6 @@ public class Word {
     this.meaningNb = meaningNb;
     this.meaningEn = meaningEn;
     this.picture = picture;
-    this.audio = audio;
     this.approved = approved;
   }
 
@@ -68,11 +65,6 @@ public class Word {
 
   public String getPicture() {
     return picture;
-  }
-
-  /** Path below the content folder, or null when there is no sound yet (development only). */
-  public String getAudio() {
-    return audio;
   }
 
   public boolean isApproved() {

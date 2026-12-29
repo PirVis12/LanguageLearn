@@ -4,8 +4,6 @@
 .DS_Store
 .claude/settings.local.json
 node_modules/
-# Computer-made stand-ins for development. Children must never learn from these.
-content/audio-placeholder/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/

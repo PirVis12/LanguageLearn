@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Goes through words that are not approved yet: look, listen, answer yes or no.
+# Goes through words that are not approved yet: look, and answer yes or no.
 # Restart the app afterwards to load the approved words.
 set -euo pipefail
 cd "$(dirname "$0")/.."

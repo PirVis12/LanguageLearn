@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
@@ -51,16 +50,6 @@ public class ContentFiles {
     return dir.resolve("pictures").resolve(file);
   }
 
-  /** The recording by a Tamil speaker, if there is one. */
-  public Optional<Path> recording(WordEntry word) {
-    return existing(dir.resolve("audio").resolve(word.id() + ".mp3"));
-  }
-
-  /** A stand-in for development. It never counts towards approval. */
-  public Optional<Path> placeholder(WordEntry word) {
-    return existing(dir.resolve("audio-placeholder").resolve(word.id() + ".mp3"));
-  }
-
   public Map<String, Approval> readApprovals() {
     Path file = approvalsFile();
     if (!Files.exists(file)) {
@@ -79,15 +68,11 @@ public class ContentFiles {
 
   public boolean isApproved(WordEntry word, Map<String, Approval> approvals) {
     Approval approval = approvals.get(word.id());
-    return approval != null && fingerprint(word).filter(approval.fingerprint()::equals).isPresent();
+    return approval != null && approval.fingerprint().equals(fingerprint(word));
   }
 
-  /** Changes when anything a child sees or hears changes. Empty when there is no recording. */
-  public Optional<String> fingerprint(WordEntry word) {
-    return recording(word).map(audio -> fingerprint(word, audio));
-  }
-
-  private String fingerprint(WordEntry word, Path audio) {
+  /** Changes when anything a child sees changes. */
+  public String fingerprint(WordEntry word) {
     try {
       var digest = MessageDigest.getInstance("SHA-256");
       add(digest, word.tamil().getBytes(StandardCharsets.UTF_8));
@@ -95,7 +80,6 @@ public class ContentFiles {
       add(digest, word.meaning().nb().getBytes(StandardCharsets.UTF_8));
       add(digest, word.meaning().en().getBytes(StandardCharsets.UTF_8));
       add(digest, Files.readAllBytes(picture(word.picture().file())));
-      add(digest, Files.readAllBytes(audio));
       return HexFormat.of().formatHex(digest.digest());
     } catch (IOException e) {
       throw new InvalidContentException("Cannot read the files for " + word.id(), e);
@@ -174,9 +158,5 @@ public class ContentFiles {
 
   private Path approvalsFile() {
     return dir.resolve("approvals.json");
-  }
-
-  private static Optional<Path> existing(Path path) {
-    return Files.isRegularFile(path) ? Optional.of(path) : Optional.empty();
   }
 }

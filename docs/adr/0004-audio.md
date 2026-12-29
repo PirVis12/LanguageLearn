@@ -1,12 +1,9 @@
-# 4. Audio recorded by a Sri Lankan Tamil speaker
+# 4. No sound
 
-**Context:** The owner first chose generated speech, then set the rule that nothing may cost money or risk doing so. The app teaches Sri Lankan Tamil, and children copy what they hear.
+**Context:** The first plan had listening and speaking exercises. Free computer voices with a confirmed Sri Lankan accent were not found, and recording takes work.
 
-**Choice:** A Sri Lankan Tamil speaker records the 50 words. It is free and has the right accent.
+**Choice:** Children read, write and translate. The app has no sound and does not use the microphone (decided by the owner 2026-12-30).
 
-**Rejected:**
-- Azure's Sri Lankan voices (Saranya and Kumar): the accent fits, but Azure is a paid platform with a limited free tier.
-- Meta's open Tamil model: free, but licensed for non-commercial use only, and a Sri Lankan accent is not confirmed.
-- AI4Bharat's open model and the Mac voice Vani: made for Indian Tamil.
+**Rejected:** Recordings by a Tamil speaker with listening and speaking exercises. They were built and then removed, and can be found in commit 5e9dc96.
 
-**Revisit if:** the number of words grows beyond what is practical to record, and a free voice with the right accent exists.
+**Revisit if:** children should learn to understand or pronounce spoken Tamil.

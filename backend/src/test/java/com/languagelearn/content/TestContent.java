@@ -13,7 +13,7 @@ public class TestContent {
 
   public TestContent(Path dir) throws IOException {
     this.dir = dir;
-    for (String folder : List.of("themes", "pictures", "audio", "audio-placeholder")) {
+    for (String folder : List.of("themes", "pictures")) {
       Files.createDirectories(dir.resolve(folder));
     }
   }
@@ -43,23 +43,11 @@ public class TestContent {
     return this;
   }
 
-  public TestContent recording(String... wordIds) throws IOException {
-    for (String id : wordIds) {
-      Files.writeString(dir.resolve("audio/" + id + ".mp3"), "recording of " + id);
-    }
-    return this;
-  }
-
-  public TestContent placeholder(String id) throws IOException {
-    Files.writeString(dir.resolve("audio-placeholder/" + id + ".mp3"), "placeholder of " + id);
-    return this;
-  }
-
   public TestContent approve(String... wordIds) {
     var files = files();
     var approvals = files.readApprovals();
     for (String id : wordIds) {
-      var fingerprint = files.fingerprint(word(id)).orElseThrow();
+      var fingerprint = files.fingerprint(word(id));
       approvals.put(id, new Approval(LocalDate.of(2026, 1, 1), fingerprint));
     }
     files.writeApprovals(approvals);

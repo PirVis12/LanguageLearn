@@ -8,12 +8,7 @@ import { join } from 'node:path'
 
 const dir = process.argv[2]
 if (!dir) throw new Error('Usage: node createContent.ts <folder>')
-for (const folder of ['themes', 'pictures', 'audio']) mkdirSync(join(dir, folder))
-
-/** A short silent MP3: ten MPEG-1 Layer III frames of 128 kbit/s, 44.1 kHz. */
-const frame = Buffer.alloc(417)
-frame.set([0xff, 0xfb, 0x90, 0x64])
-const audio = Buffer.concat(Array.from({ length: 10 }, () => frame))
+for (const folder of ['themes', 'pictures']) mkdirSync(join(dir, folder))
 
 function fingerprint(parts: (string | Buffer)[]) {
   const hash = createHash('sha256')
@@ -38,18 +33,10 @@ const words = Object.entries(colours).map(([id, colour]) => {
     picture: { file: `${id}.svg`, source: 'test', author: 'test', licence: 'CC0' },
   }
   writeFileSync(join(dir, 'pictures', `${id}.svg`), picture)
-  writeFileSync(join(dir, 'audio', `${id}.mp3`), audio)
   if (id !== 'secret') {
     approvals[id] = {
       date: '2026-01-01',
-      fingerprint: fingerprint([
-        word.tamil,
-        word.latin,
-        word.meaning.nb,
-        word.meaning.en,
-        picture,
-        audio,
-      ]),
+      fingerprint: fingerprint([word.tamil, word.latin, word.meaning.nb, word.meaning.en, picture]),
     }
   }
   return word

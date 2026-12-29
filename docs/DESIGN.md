@@ -15,7 +15,7 @@
 | `muted` | `#5A6660` | Secondary text |
 | `mango` | `#FFB627` | Main button and stars, always with `ink` text |
 | `palm` | `#1F6F50` | Right answer |
-| `sea` | `#14697F` | Links, sound buttons, focus ring |
+| `sea` | `#14697F` | Links and focus ring |
 | `hibiscus` | `#B93A32` | Wrong answer |
 
 All text pairs used here have a contrast of at least 5:1. Mango against sand is weak, so mango buttons get an `ink` outline. Right and wrong always have an icon and text as well as a colour.
@@ -30,7 +30,7 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 ## Space and shape
 
 - Spacing: 4, 8, 16, 24, 32, 48 px
-- Corners: 16 px on buttons, 24 px on cards, full circle on sound buttons
+- Corners: 16 px on buttons, 24 px on cards
 - Touch targets: at least 56 px, with at least 8 px between them
 
 ## Rules

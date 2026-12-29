@@ -6,26 +6,7 @@ async function expectAccessible(page: Page) {
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
 }
 
-/** Collects the words that are played. The sound's address tells which word it is. */
-async function listenForSounds(page: Page) {
-  const sounds: string[] = []
-  await page.exposeFunction('soundPlayed', (url: string) => {
-    const match = /\/media\/audio\/(\w+)\.mp3/.exec(url)
-    if (match?.[1]) sounds.push(match[1])
-  })
-  await page.addInitScript(() => {
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the right element below
-    const play = HTMLMediaElement.prototype.play
-    HTMLMediaElement.prototype.play = function () {
-      ;(window as unknown as { soundPlayed: (url: string) => void }).soundPlayed(this.src)
-      return play.call(this)
-    }
-  })
-  return sounds
-}
-
 test('a child takes a whole lesson, and the stars are kept', async ({ page }) => {
-  const sounds = await listenForSounds(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await expectAccessible(page)
@@ -36,39 +17,37 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
   const checked = new Set<string>()
   const seen = new Set<string>()
 
-  for (let step = 0; step < 12; step++) {
+  // Three words in five exercises.
+  for (let step = 0; step < 15; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const title = await heading.innerText()
 
     if (title === 'Et nytt ord') {
       seen.add(await page.locator('[lang=ta]').innerText())
-      await page.getByRole('button', { name: 'Hør ordet' }).click()
-    } else if (title === 'Hva hører du?') {
-      const before = sounds.length
-      await page.getByRole('button', { name: 'Hør ordet' }).click()
-      await expect.poll(() => sounds.length).toBeGreaterThan(before)
-      await page.getByRole('button', { name: `nb-${sounds.at(-1) ?? ''}` }).click()
+    } else if (title === 'Hva betyr ordet?') {
+      const tamil = await page.locator('[lang=ta]').innerText()
+      await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
       await expect(page.getByText('Riktig!')).toBeVisible()
-    } else if (title === 'Hvilken lyd passer?') {
-      const answer = await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')
-      for (const number of [1, 2, 3]) {
-        const before = sounds.length
-        await page.getByRole('button', { name: `Lyd ${String(number)}` }).click()
-        await expect.poll(() => sounds.length).toBeGreaterThan(before)
-        if (`nb-${sounds.at(-1) ?? ''}` === answer) break
+    } else if (title === 'Hvilket ord passer?') {
+      const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
+      await page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }).click()
+      await expect(page.getByText('Riktig!')).toBeVisible()
+    } else if (title === 'Skriv ordet på tamil') {
+      const id = /nb-(\w+)/.exec(await page.locator('section').innerText())?.[1] ?? ''
+      for (const letter of `ta-${id}`) {
+        await page
+          .getByRole('button', { name: letter, exact: true, pressed: false })
+          .first()
+          .click()
       }
-      await page.getByRole('button', { name: 'Denne!' }).click()
+      await page.getByRole('button', { name: 'Sjekk' }).click()
       await expect(page.getByText('Riktig!')).toBeVisible()
     } else {
-      expect(title).toBe('Nå er det din tur')
-      if (!checked.has(title)) {
-        await page.getByRole('button', { name: 'Ta opp stemmen din' }).click()
-        await page.getByRole('button', { name: 'Stopp opptaket' }).click()
-        await page.getByRole('button', { name: 'Hør begge' }).click()
-        await expect(page.getByText('Opptaket blir ikke lagret.')).toBeVisible()
-      }
+      expect(title).toBe('Oversett til norsk')
+      const tamil = await page.locator('[lang=ta]').innerText()
+      await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
+      await expect(page.getByText('Riktig!')).toBeVisible()
     }
-    await expect(page.getByRole('alert')).toHaveCount(0)
     if (!checked.has(title)) await expectAccessible(page)
     checked.add(title)
     await next.click()

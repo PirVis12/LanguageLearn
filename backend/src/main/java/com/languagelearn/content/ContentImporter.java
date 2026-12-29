@@ -71,13 +71,6 @@ public class ContentImporter implements ApplicationRunner {
   }
 
   private Word toWord(WordEntry word, boolean approved) {
-    String fileName = word.id() + ".mp3";
-    String audio = null;
-    if (files.recording(word).isPresent()) {
-      audio = "audio/" + fileName;
-    } else if (files.placeholder(word).isPresent()) {
-      audio = "audio-placeholder/" + fileName;
-    }
     return new Word(
         word.id(),
         word.tamil(),
@@ -85,7 +78,6 @@ public class ContentImporter implements ApplicationRunner {
         word.meaning().nb(),
         word.meaning().en(),
         word.picture().file(),
-        audio,
         approved);
   }
 }

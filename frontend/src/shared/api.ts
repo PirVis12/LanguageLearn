@@ -15,8 +15,6 @@ export interface Word {
   latin: string
   meaning: Text
   pictureUrl: string
-  /** Null only in development, when the word has no sound yet. */
-  audioUrl: string | null
   approved: boolean
 }
 

@@ -13,6 +13,10 @@
 }
 
 .footer {
+  /* Keeps the main button in view on small screens. */
+  position: sticky;
+  bottom: 0;
+  background: var(--sand);
   display: grid;
   justify-items: center;
   gap: var(--space-3);
