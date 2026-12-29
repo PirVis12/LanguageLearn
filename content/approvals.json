@@ -43,6 +43,10 @@
     "date" : "2026-12-30",
     "fingerprint" : "66b90beb2e95beed376a30ef6de933578135a2ba1bb1d5b9fcae0fec17b16518"
   },
+  "ear" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "9d5cd839cdb949f3884bf4703ee2c04aebeebef96b86c91d3910d79ae2314beb"
+  },
   "egg" : {
     "date" : "2026-12-30",
     "fingerprint" : "93d8ee302a4529181ff091f7593e5b0d66c04bff54dfd0b70a4bc934db96ff0b"
@@ -50,6 +54,10 @@
   "elephant" : {
     "date" : "2026-12-30",
     "fingerprint" : "6d7af2902724fe34608438dab02a2698d5418ff874de15355331d6105a6514e2"
+  },
+  "eye" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "bacf5f8567047261921a1e30137d924c70f9be3a3e05f7af5c36aaecdca52e51"
   },
   "father" : {
     "date" : "2026-12-30",
@@ -75,9 +83,25 @@
     "date" : "2026-12-30",
     "fingerprint" : "2d90509eca600c134ba37d946ee4f44e040600fd1bf4891cb528186c1e2125e0"
   },
+  "hair" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "50522db3c0b4b8cc01bc7b98b95172c00063bdfe140b3c7acdc5216e41f34ad6"
+  },
+  "hand" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "059900ac8a5bdd7db56e327ba97475343ca1d6112980a781ff64db7eeea21528"
+  },
+  "head" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "9659d027327d0ffc0c9a0ed6e753d11785ebf691d204d6eb9e9f6dc641d9894a"
+  },
   "hen" : {
     "date" : "2026-12-30",
     "fingerprint" : "fc4684789db8e240ecd6b083312d0718ff3d482d28bfc717f5de6640243bfcb8"
+  },
+  "leg" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8be2d1a9414322b247503613e88ccdfd19e239bed780e79b7e58d6feb91decf8"
   },
   "mango" : {
     "date" : "2026-12-30",
@@ -94,6 +118,14 @@
   "mother" : {
     "date" : "2026-12-30",
     "fingerprint" : "faf295dfa9e734e0ca3fdd8d0e25f060d9343555f1351da99019658e14e11807"
+  },
+  "mouth" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "79e983d623524adb0c2610ef513678a9d02543677622886c4300ba9239f5cbb1"
+  },
+  "nose" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "e4976991cf80843e1d5eb99d95fd12a4b02d17681fe5a969b821f1c4e8e0949c"
   },
   "older-brother" : {
     "date" : "2026-12-30",
@@ -131,9 +163,17 @@
     "date" : "2026-12-30",
     "fingerprint" : "fe01fa50653e1b73a526ef1ba5170281cc0502be029ff2a3b927f957beae915e"
   },
+  "stomach" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6bab3f42823afffc523ed156682b4346c0c5d384519f36371eb6f6975d2baf68"
+  },
   "tea" : {
     "date" : "2026-12-30",
     "fingerprint" : "b4db5cab9c63de0fe096ed33de49c07f4e062cf5e84bd19b631157e6142b37bf"
+  },
+  "tooth" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "1f487f085d53c430df08cdacbb17370d64d5ccccfc8efc410b82c79e9a42845d"
   },
   "water" : {
     "date" : "2026-12-30",
