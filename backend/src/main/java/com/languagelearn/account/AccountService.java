@@ -24,10 +24,13 @@ public class AccountService {
 
   private final AccountRepository accounts;
   private final PasswordEncoder passwords;
+  private final LoginThrottle throttle;
 
-  public AccountService(AccountRepository accounts, PasswordEncoder passwords) {
+  public AccountService(
+      AccountRepository accounts, PasswordEncoder passwords, LoginThrottle throttle) {
     this.accounts = accounts;
     this.passwords = passwords;
+    this.throttle = throttle;
   }
 
   public AccountResponse create(CreateAccountRequest request) {
@@ -46,6 +49,8 @@ public class AccountService {
     } catch (DataIntegrityViolationException e) {
       throw new UsernameTakenException();
     }
+    // Attempts from before the account existed say nothing about its password.
+    throttle.succeeded(username);
     return new AccountResponse(username);
   }
 

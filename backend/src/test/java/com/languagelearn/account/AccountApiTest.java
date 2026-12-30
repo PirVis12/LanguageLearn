@@ -235,6 +235,25 @@ class AccountApiTest {
   }
 
   @Test
+  void aNewAccountCanLogInAlsoAfterManyAttemptsBeforeItExisted() throws Exception {
+    for (int i = 0; i < 6; i++) logIn("parent", PASSWORD);
+    create("parent", PASSWORD).andExpect(status().isCreated());
+
+    logIn("parent", PASSWORD).andExpect(status().isNoContent());
+  }
+
+  @Test
+  void aFailureInTheDatabaseIsNotCalledAWrongPassword() throws Exception {
+    jdbc.execute("rename table account to account_away");
+    try {
+      String body = bodyOf(logIn("parent", PASSWORD).andExpect(status().isInternalServerError()));
+      assertThat(body).contains("Something went wrong").doesNotContain("account_away", "SQL");
+    } finally {
+      jdbc.execute("rename table account_away to account");
+    }
+  }
+
+  @Test
   void anotherWayToWriteTheUsernameDoesNotGiveMoreAttempts() throws Exception {
     create("parent", PASSWORD);
     // A no-break space, which becomes an ordinary one. MySQL ignores spaces at the end.

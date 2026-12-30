@@ -160,6 +160,6 @@ class LessonApiTest {
 
   private void importContent(Path dir, boolean showUnapproved) {
     var importer = new ContentImporter(new ContentProperties(dir, showUnapproved), themes);
-    transaction.executeWithoutResult(status -> importer.run(null));
+    transaction.executeWithoutResult(status -> importer.afterSingletonsInstantiated());
   }
 }

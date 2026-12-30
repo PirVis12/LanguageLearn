@@ -19,6 +19,7 @@
 
 # Gotchas
 - The database volume holds accounts and exists nowhere else. Never delete it, and never run `docker compose down -v` on the project `languagelearn`
+- The database can hold unapproved words from development mode. `ContentImporter` must finish before the web server starts
 - An address in the API needs login until it is listed as public in `SecurityConfig`
 - TypeScript stays on 6.0 until typescript-eslint supports 7
 - `ContentFiles.fingerprint` and `frontend/e2e/createContent.ts` must calculate the same fingerprint. Changing it removes every approval

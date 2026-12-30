@@ -3,6 +3,8 @@ package com.languagelearn.account;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.core.AuthenticationException;
@@ -23,6 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 public class SecurityConfig {
+  private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
+
   private final JsonMapper json;
 
   public SecurityConfig(JsonMapper json) {
@@ -78,7 +83,13 @@ public class SecurityConfig {
       throws IOException {
     var problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Wrong username or password");
-    if (e instanceof TooManyAttemptsException tooMany) {
+    if (e instanceof AuthenticationServiceException) {
+      // The database failed, so nobody knows whether the password is right.
+      log.error("Could not check a login", e);
+      problem =
+          ProblemDetail.forStatusAndDetail(
+              HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
+    } else if (e instanceof TooManyAttemptsException tooMany) {
       problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Too many attempts");
       response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(tooMany.seconds()));
     }
