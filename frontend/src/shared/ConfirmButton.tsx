@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Button } from './Button'
 import styles from './ConfirmButton.module.css'
 import { useLanguage } from './language'
+import { Problem } from './Problem'
 
 interface ConfirmButtonProps {
   label: string
@@ -14,34 +15,43 @@ interface ConfirmButtonProps {
   onConfirm: () => Promise<void>
   /** Called after the dialog has closed, since nothing outside can get focus before that. */
   onDone: () => void
+  /** What must be filled in first, such as a password. */
+  children?: ReactNode
+  explain?: (error: unknown) => string
+  onClose?: () => void
 }
 
 /** A button that asks "Are you sure?" first. */
-export function ConfirmButton({
-  label,
-  description,
-  text,
-  confirm,
-  onConfirm,
-  onDone,
-}: ConfirmButtonProps) {
+export function ConfirmButton(props: ConfirmButtonProps) {
   const { t } = useLanguage()
+  const {
+    label,
+    description,
+    text,
+    confirm,
+    onConfirm,
+    onDone,
+    children,
+    explain = () => t.loadFailed,
+    onClose,
+  } = props
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const textId = useId()
-  const [failed, setFailed] = useState(false)
+  const [problem, setProblem] = useState<string>()
   const [busy, setBusy] = useState(false)
 
-  async function run() {
+  async function run(event: SyntheticEvent) {
+    event.preventDefault()
     if (busy) return
     setBusy(true)
-    setFailed(false)
+    setProblem(undefined)
     try {
       await onConfirm()
       dialog.current?.close()
       onDone()
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setProblem(explain(error))
     }
     setBusy(false)
   }
@@ -52,7 +62,7 @@ export function ConfirmButton({
         look="quiet"
         aria-label={description}
         onClick={() => {
-          setFailed(false)
+          setProblem(undefined)
           dialog.current?.showModal()
         }}
       >
@@ -67,18 +77,22 @@ export function ConfirmButton({
         onCancel={(event) => {
           if (busy) event.preventDefault()
         }}
+        onClose={onClose}
       >
-        <h2 id={titleId}>{t.areYouSure}</h2>
-        <p id={textId}>{text}</p>
-        <div role="alert">{failed && <p>{t.loadFailed}</p>}</div>
-        <div aria-live="polite">{busy && <p>{t.loading}</p>}</div>
-        {/* Cancel comes first, so it has focus when the dialog opens. */}
-        <div className={styles.buttons}>
-          <Button look="quiet" disabled={busy} onClick={() => dialog.current?.close()}>
-            {t.cancel}
-          </Button>
-          <Button onClick={() => void run()}>{confirm}</Button>
-        </div>
+        <form onSubmit={(event) => void run(event)} noValidate>
+          <h2 id={titleId}>{t.areYouSure}</h2>
+          <p id={textId}>{text}</p>
+          {children}
+          <Problem text={problem} />
+          <div aria-live="polite">{busy && <p>{t.loading}</p>}</div>
+          {/* Cancel comes before the other button, so that one never has focus when the dialog opens. */}
+          <div className={styles.buttons}>
+            <Button look="quiet" disabled={busy} onClick={() => dialog.current?.close()}>
+              {t.cancel}
+            </Button>
+            <Button type="submit">{confirm}</Button>
+          </div>
+        </form>
       </dialog>
     </>
   )
