@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { StoredResult } from '../../shared/api'
-import { forgetChild, isWaiting, sendEverything, sync } from './childCopy'
+import { forgetChild, hasCopy, isWaiting, sendEverything, sync } from './childCopy'
 import {
   deleteProgress,
   giveGuestStarsTo,
@@ -23,6 +23,7 @@ beforeEach(async () => {
   sent = []
   document.cookie = 'XSRF-TOKEN=token'
   await forgetChild(1)
+  await forgetChild(2)
   vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
     if (!online) return Promise.reject(new TypeError('offline'))
     const child = /children\/(\d+)\/results/.exec(path)?.[1] ?? ''
@@ -61,16 +62,57 @@ it('stars that cannot be sent are kept, and are sent later by themselves', async
   online = false
   saveResult('read', 'food-1', 3, day)
   await vi.advanceTimersByTimeAsync(0)
-  expect(isWaiting()).toBe(true)
+  expect(isWaiting(1)).toBe(true)
   expect(loadProgress('read')['food-1']?.stars).toBe(3)
   expect(await sendEverything([1])).toBe(false)
 
   online = true
   await vi.advanceTimersByTimeAsync(31_000)
   expect(stored['1']).toHaveLength(1)
-  expect(isWaiting()).toBe(false)
+  expect(isWaiting(1)).toBe(false)
   expect(await sendEverything([1])).toBe(true)
   expect(sent).toHaveLength(1)
+})
+
+it('two children who could not save are both tried again, and only they are told', async () => {
+  vi.useFakeTimers()
+  online = false
+  for (const child of [1, 2]) {
+    savePlayer(child)
+    saveResult('read', 'food-1', 3, day)
+    await vi.advanceTimersByTimeAsync(10_000)
+  }
+  await sync(3)
+  expect([1, 2, 3].map(isWaiting)).toEqual([true, true, false])
+
+  online = true
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(stored['1']).toHaveLength(1)
+  expect(stored['2']).toHaveLength(1)
+  expect([1, 2].map(isWaiting)).toEqual([false, false])
+})
+
+it('a result that cannot be read does not stop the others', async () => {
+  const results = {
+    good: { stars: 2, finishedOn: '2026-01-02' },
+    late: { stars: 2, finishedOn: 'yesterday' },
+    'Not an id': { stars: 2, finishedOn: '2026-01-02' },
+  }
+  localStorage.setItem('languagelearn.progress', JSON.stringify(results))
+  await giveGuestStarsTo(1)
+
+  expect(stored['1']?.map((result) => result.lessonId)).toEqual(['good'])
+})
+
+it('stars that were only earned here do not count as knowing all of them', async () => {
+  online = false
+  saveResult('read', 'food-1', 2, day)
+  await giveGuestStarsTo(1)
+  expect(hasCopy(1)).toBe(false)
+
+  online = true
+  await sync(1)
+  expect(hasCopy(1)).toBe(true)
 })
 
 it('each child has their own stars, and they are apart from those without an account', async () => {

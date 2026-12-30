@@ -49,6 +49,7 @@ test('two children have their own stars, which survive that the browser is empti
   await expect(page.getByRole('radio', { name: 'Ugle' })).toBeDisabled()
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Avbryt' }).click()
+  await expect(page.getByRole('heading', { name: 'Barna' })).toBeFocused()
   await addChild(page, 'Leaf', 'Katt')
   await expectAccessible(page)
 
@@ -61,6 +62,7 @@ test('two children have their own stars, which survive that the browser is empti
   await expect(page.getByRole('heading', { level: 1, name: 'Hvem spiller?' })).toBeFocused()
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Leaf' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await expect(stars(page, 0)).toBeVisible()
   await expectAccessible(page)
   await takeLesson(page)

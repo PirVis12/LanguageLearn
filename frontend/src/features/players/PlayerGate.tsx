@@ -22,17 +22,19 @@ export function PlayerGate({ children }: { children: ReactNode }) {
   return <Fragment key="guest">{children}</Fragment>
 }
 
-/** Only waits the first time a child plays in this browser. */
+/** Only waits the first time a child plays in this browser. Later, new stars come in the background. */
 function WithStars({ child, children }: { child: number; children: ReactNode }) {
   const { t } = useLanguage()
+  const { choose, refresh } = usePlayers()
   const [state, setState] = useState(() => (hasCopy(child) ? 'ready' : 'loading'))
 
   useEffect(() => {
-    if (state !== 'loading') return
     let gone = false
-    void sync(child).then((arrived) => {
-      if (!gone) setState(arrived ? 'ready' : 'failed')
-    })
+    if (state !== 'failed') {
+      void sync(child).then((arrived) => {
+        if (!gone && state === 'loading') setState(arrived ? 'ready' : 'failed')
+      })
+    }
     return () => {
       gone = true
     }
@@ -47,6 +49,14 @@ function WithStars({ child, children }: { child: number; children: ReactNode }) 
           label: t.tryAgain,
           onClick: () => {
             setState('loading')
+          },
+        }}
+        // The child may have been removed, or the login has run out.
+        otherAction={{
+          label: t.players.who,
+          onClick: () => {
+            choose(undefined)
+            void refresh()
           },
         }}
       />

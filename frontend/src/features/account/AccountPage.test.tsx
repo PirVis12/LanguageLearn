@@ -35,6 +35,7 @@ it('logs in, sends the token, and logs out again', async () => {
   answers({
     'GET /api/account': [account(null), account('parent')],
     'POST /api/login': [status(204)],
+    'GET /api/children': [Response.json([])],
     'POST /api/logout': [status(204)],
   })
   render(<AccountPage />)
@@ -46,6 +47,26 @@ it('logs in, sends the token, and logs out again', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
   expect(await screen.findByRole('heading', { name: 'Log in' })).toHaveFocus()
+})
+
+it('warns about stars that are not sent, also before the children are on the screen', async () => {
+  const stars = { read: { 'food-1': { stars: 3, finishedOn: '2026-01-02' } } }
+  localStorage.setItem('languagelearn.child.1', JSON.stringify({ unsent: stars }))
+  answers({
+    'GET /api/account': [account('parent')],
+    'GET /api/children': [Response.json([{ id: 1, nickname: 'Sunny', animal: 'owl' }])],
+    'POST /api/children/1/results': [status(500)],
+    'POST /api/logout': [status(204)],
+  })
+  // Without the provider, the list of children stays empty, as before it has loaded.
+  render(<AccountPage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
+
+  expect(await screen.findByText(/not saved on the account yet/)).toBeInTheDocument()
+  expect(server.mock.calls.map(([path]) => path)).not.toContain('/api/logout')
+  await userEvent.click(screen.getByRole('button', { name: 'Log out anyway' }))
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(localStorage.getItem('languagelearn.child.1')).toBeNull()
 })
 
 it('explains the rules for a new account before anything is sent', async () => {

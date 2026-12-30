@@ -54,24 +54,6 @@
   width: 100%;
 }
 
-.field {
-  display: grid;
-  gap: var(--space-1);
-  font-weight: 700;
-}
-
-.field input {
-  width: 100%;
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-button);
-  background: var(--white);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 500;
-}
-
 .form fieldset {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
@@ -123,11 +105,4 @@
 .animal:has(:disabled) img {
   filter: grayscale(1);
   opacity: 0.4;
-}
-
-.alert p {
-  padding: var(--space-2) var(--space-3);
-  border: 3px solid var(--hibiscus);
-  border-radius: var(--radius-button);
-  background: var(--wrong-light);
 }

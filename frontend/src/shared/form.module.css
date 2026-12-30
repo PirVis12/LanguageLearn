@@ -1,0 +1,28 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.alert p {
+  padding: var(--space-2) var(--space-3);
+  border: 3px solid var(--hibiscus);
+  border-radius: var(--radius-button);
+  background: var(--wrong-light);
+}
+
+.alert:empty {
+  display: none;
+}

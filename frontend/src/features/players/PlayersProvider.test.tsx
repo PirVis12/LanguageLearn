@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Child } from '../../shared/api'
-import { addResults, hasCopy } from '../progress/childCopy'
+import { addResults } from '../progress/childCopy'
 import { loadProgress, savePlayer, saveResult } from '../progress/progress'
 import { onEachMap } from '../progress/results'
 import { PlayerButton } from './PlayerButton'
@@ -86,11 +86,30 @@ it('nobody plays on the stars of a child when the login has run out', async () =
   expect(loadProgress('read')).toEqual({})
   saveResult('read', 'b', 1)
   // What the child had not sent is still here, and is sent when an adult has logged in.
-  expect(hasCopy(1)).toBe(true)
+  expect(localStorage.getItem('languagelearn.child.1')).toContain('2026-01-02')
   username = 'parent'
   window.dispatchEvent(new Event('focus'))
   await vi.waitFor(() => {
     expect(sentTo).toEqual(['/api/children/1/results'])
   })
   expect(await screen.findByRole('heading', { name: 'Who is playing?' })).toBeInTheDocument()
+})
+
+it('a child whose stars do not load is not stuck', async () => {
+  show()
+  const sunnyButton = await screen.findByRole('button', { name: 'Sunny' })
+  // Removed in another browser.
+  list = [leaf]
+  vi.stubGlobal('fetch', (path: string) => {
+    if (path === '/api/account') return Promise.resolve(Response.json({ username }))
+    if (path === '/api/children') return Promise.resolve(Response.json(list))
+    return Promise.resolve(new Response(null, { status: 404 }))
+  })
+  await userEvent.click(sunnyButton)
+  await userEvent.click(await screen.findByRole('button', { name: 'Who is playing?' }))
+
+  expect(await screen.findByRole('button', { name: 'Leaf' })).toBeInTheDocument()
+  await vi.waitFor(() => {
+    expect(screen.queryByRole('button', { name: 'Sunny' })).not.toBeInTheDocument()
+  })
 })

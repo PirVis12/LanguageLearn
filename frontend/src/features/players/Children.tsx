@@ -2,7 +2,10 @@ import { useRef, useState, type SyntheticEvent } from 'react'
 import { addChild, ApiError, changeChild, removeChild, type Child } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { ConfirmButton } from '../../shared/ConfirmButton'
+import form from '../../shared/form.module.css'
 import { useLanguage } from '../../shared/language'
+import { Message } from '../../shared/Message'
+import { Problem } from '../../shared/Problem'
 import { forgetChild } from '../progress/childCopy'
 import { giveGuestStarsTo, hasGuestStars } from '../progress/progress'
 import { AnimalPicture } from './AnimalPicture'
@@ -15,7 +18,7 @@ const MAX_NICKNAME = 20
 /** Where the adult adds, changes and removes children. */
 export function Children() {
   const { t } = useLanguage()
-  const { list, refresh } = usePlayers()
+  const { status, list, refresh } = usePlayers()
   const [editing, setEditing] = useState<number | 'new'>()
   const [guestStars, setGuestStars] = useState(hasGuestStars)
   const [notice, setNotice] = useState('')
@@ -29,6 +32,17 @@ export function Children() {
     title.current?.focus()
   }
 
+  function cancel() {
+    setEditing(undefined)
+    title.current?.focus()
+  }
+
+  if (status === 'loading') return <Message text={t.loading} />
+  if (status === 'failed') {
+    return (
+      <Message text={t.loadFailed} action={{ label: t.tryAgain, onClick: () => void refresh() }} />
+    )
+  }
   return (
     <section className={styles.children}>
       <h2 ref={title} tabIndex={-1}>
@@ -40,13 +54,7 @@ export function Children() {
         {list.map((child) => (
           <li key={child.id}>
             {editing === child.id ? (
-              <ChildForm
-                child={child}
-                onDone={() => done(t.players.saved)}
-                onCancel={() => {
-                  setEditing(undefined)
-                }}
-              />
+              <ChildForm child={child} onDone={() => done(t.players.saved)} onCancel={cancel} />
             ) : (
               <div className={styles.child}>
                 <AnimalPicture animal={child.animal} />
@@ -76,14 +84,7 @@ export function Children() {
           </li>
         ))}
       </ul>
-      {editing === 'new' && (
-        <ChildForm
-          onDone={() => done(t.players.saved)}
-          onCancel={() => {
-            setEditing(undefined)
-          }}
-        />
-      )}
+      {editing === 'new' && <ChildForm onDone={() => done(t.players.saved)} onCancel={cancel} />}
       {editing === undefined && list.length < animalNames.length && (
         <Button
           look={list.length === 0 ? 'main' : 'quiet'}
@@ -160,7 +161,7 @@ function ChildForm({ child, onDone, onCancel }: ChildFormProps) {
 
   return (
     <form className={styles.form} onSubmit={(event) => void save(event)} noValidate>
-      <label className={styles.field}>
+      <label className={form.field}>
         {t.players.nickname}
         <input
           autoFocus
@@ -191,9 +192,7 @@ function ChildForm({ child, onDone, onCancel }: ChildFormProps) {
           </label>
         ))}
       </fieldset>
-      <div role="alert" className={styles.alert}>
-        {problem !== undefined && <p>{problem}</p>}
-      </div>
+      <Problem text={problem} />
       <div className={styles.buttons}>
         <Button type="submit" aria-disabled={sending}>
           {t.players.save}

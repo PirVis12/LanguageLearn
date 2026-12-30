@@ -16,15 +16,22 @@ function isResult(value: unknown): value is LessonResult {
     'stars' in value &&
     (value.stars === 1 || value.stars === 2 || value.stars === 3) &&
     'finishedOn' in value &&
-    typeof value.finishedOn === 'string'
+    typeof value.finishedOn === 'string' &&
+    /^\d{4}-\d\d-\d\d$/.test(value.finishedOn) &&
+    !Number.isNaN(Date.parse(value.finishedOn))
   )
 }
+
+/** The same rule as in ChildService, which refuses everything if one entry is wrong. */
+const LESSON = /^[a-z0-9-]{1,50}$/
 
 /** Entries that cannot be read are left out, so one bad entry does not lose the rest. */
 export function toProgress(stored: unknown): Progress {
   if (typeof stored !== 'object' || stored === null) return {}
   return Object.fromEntries(
-    Object.entries(stored).filter((entry): entry is [string, LessonResult] => isResult(entry[1])),
+    Object.entries(stored).filter(
+      (entry): entry is [string, LessonResult] => LESSON.test(entry[0]) && isResult(entry[1]),
+    ),
   )
 }
 

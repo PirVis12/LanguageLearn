@@ -1,4 +1,4 @@
-import { getResults, removeResults, sendResults } from '../../shared/api'
+import { ApiError, getResults, removeResults, sendResults } from '../../shared/api'
 import { best, fromList, onEachMap, toList, toProgress, type AllMaps } from './results'
 
 /**
@@ -7,6 +7,8 @@ import { best, fromList, onEachMap, toList, toProgress, type AllMaps } from './r
  * and is sent again until it arrives. Only ids are stored here, never a nickname.
  */
 interface Copy {
+  /** Whether saved has come from the server. Before that, some stars may be missing here. */
+  fetched: boolean
   saved: AllMaps
   unsent: AllMaps
 }
@@ -16,13 +18,15 @@ const RETRY_AFTER = 30_000
 
 const nothing = () => onEachMap(() => ({}))
 
+/** Whether the browser knows the stars of this child, and not only some that were earned here. */
 export function hasCopy(child: number) {
-  return localStorage.getItem(PREFIX + String(child)) !== null
+  return read(child).fetched
 }
 
 function read(child: number): Copy {
   const stored = parse(localStorage.getItem(PREFIX + String(child)))
   return {
+    fetched: stored.fetched === true,
     saved: onEachMap((track) => toProgress(stored.saved?.[track])),
     unsent: onEachMap((track) => toProgress(stored.unsent?.[track])),
   }
@@ -31,7 +35,11 @@ function read(child: number): Copy {
 /** Read as empty if it is broken. The server has the rest. */
 function parse(text: string | null) {
   try {
-    return (JSON.parse(text ?? 'null') ?? {}) as Partial<Record<keyof Copy, Partial<AllMaps>>>
+    return (JSON.parse(text ?? 'null') ?? {}) as {
+      fetched?: unknown
+      saved?: Partial<AllMaps>
+      unsent?: Partial<AllMaps>
+    }
   } catch {
     return {}
   }
@@ -77,42 +85,48 @@ export function sync(child: number): Promise<boolean> {
       const rest = toList(read(child).unsent).filter(
         (result) => !arrived.has(JSON.stringify(result)),
       )
-      write(child, { saved, unsent: fromList(rest) })
-      setWaiting(false)
+      write(child, { fetched: true, saved, unsent: fromList(rest) })
+      setFailed(child, false)
       return true
-    } catch {
-      if (sent.length > 0) {
-        setWaiting(true)
-        tryLater(child)
-      }
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : undefined
+      // Not found: the child was removed, or belongs to another account that is not logged in now.
+      setFailed(child, sent.length > 0 && status !== 404)
+      // Without a login it is sent when an adult has logged in, see PlayersProvider.
+      if (status !== 401) tryLater()
       return false
     }
   })
 }
 
+/** The children with stars that could not be sent. */
+const failed = new Set<number>()
 let timer: ReturnType<typeof setTimeout> | undefined
 
-function tryLater(child: number) {
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    if (hasCopy(child)) void sync(child)
+function tryLater() {
+  if (failed.size === 0) return
+  timer ??= setTimeout(() => {
+    timer = undefined
+    for (const child of failed) void sync(child)
   }, RETRY_AFTER)
 }
 
-/** Whether there are stars that could not be sent. For useSyncExternalStore. */
-let waiting = false
 const listeners = new Set<() => void>()
 
-function setWaiting(next: boolean) {
-  waiting = next
+function setFailed(child: number, isFailed: boolean) {
+  if (isFailed) failed.add(child)
+  else failed.delete(child)
   listeners.forEach((listener) => {
     listener()
   })
 }
 
-export const isWaiting = () => waiting
+export function isWaiting(child: number) {
+  return failed.has(child)
+}
 
-export function onWaitingChange(listener: () => void) {
+/** Called each time something has been sent, fetched or deleted, or could not be. */
+export function onSync(listener: () => void) {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -122,8 +136,8 @@ export function onWaitingChange(listener: () => void) {
 export function deleteResults(child: number) {
   return inOrder(async () => {
     await removeResults(child)
-    write(child, { saved: nothing(), unsent: nothing() })
-    setWaiting(false)
+    write(child, { fetched: true, saved: nothing(), unsent: nothing() })
+    setFailed(child, false)
   })
 }
 
@@ -146,7 +160,7 @@ export async function sendEverything(children: number[]) {
 export function forgetChild(child: number) {
   return inOrder(() => {
     localStorage.removeItem(PREFIX + String(child))
-    setWaiting(false)
+    setFailed(child, false)
     return Promise.resolve()
   })
 }
