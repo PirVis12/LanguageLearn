@@ -86,7 +86,11 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 - Wrong passwords here have to wait in the same way as at login, because a child can use a computer where an adult is logged in.
 - A forgotten password is replaced with `scripts/reset-password.sh` on the computer that runs the app.
 
+### F11. Backup
+- The owner can save all accounts, children and stars in a file, and bring them back, also when `.env` is lost. Bringing them back replaces everything, asks first, and saves what was there.
+
 ### Quality
+- The page only loads files from the app itself. The browser enforces it with a content security policy.
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
 - One exception: in the Colours theme, telling the colours apart is the task itself. Its lessons keep colours apart that look alike with red-green or blue-yellow colour blindness. A child who sees no colours at all cannot do the picture exercises there.
 - Touch targets are at least 56 px.

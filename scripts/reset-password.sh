@@ -3,17 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if ! grep -qsE '^MYSQL_PASSWORD=.+' .env; then
-  echo "There is no .env with the password of the database, so no accounts can be opened." >&2
-  echo "See 'Accounts and passwords' in README.md." >&2
-  exit 1
-fi
-set -a
-# shellcheck disable=SC1091
-. ./.env
-set +a
-
-docker compose up -d --wait mysql
+# shellcheck source=scripts/database.sh
+. scripts/database.sh
 export MYSQL_USER="${MYSQL_USER:-languagelearn}"
 export DATABASE_URL="jdbc:mysql://127.0.0.1:${MYSQL_PORT:-3307}/${MYSQL_DATABASE:-languagelearn}"
 cd backend

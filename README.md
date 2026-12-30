@@ -19,7 +19,45 @@ Accounts are stored in a database on your computer. The first start creates a ra
 
 **If you forget the password of an account**, run `./scripts/reset-password.sh` on the computer that runs the app. It asks for a new password and logs the account out everywhere.
 
-**If `.env` is lost**, the accounts cannot be opened. If you have no copy, start again without the old accounts. This deletes all of them: `docker rm -f languagelearn-mysql-1 && docker volume rm languagelearn_database`.
+**If `.env` is lost**, the database cannot be opened. If you have a backup, you can bring the accounts back:
+
+1. Delete the old database. This also deletes everything that is newer than the backup: `docker rm -f languagelearn-mysql-1 && docker volume rm languagelearn_database`
+2. Run `./scripts/start.sh`, which creates a new `.env` and an empty database, and stop it with Ctrl+C
+3. Run `./scripts/restore.sh` with the backup
+
+Without a backup, do only the first two steps, and start again without the old accounts.
+
+## Backup
+
+```sh
+./scripts/backup.sh                    # saves accounts, children and stars in the folder backups
+./scripts/restore.sh backups/<file>    # replaces everything with what is in the file
+```
+
+Take a backup now and then, and before you update the app. Keep a copy outside the computer, for example on a USB stick, because a backup on the same disk is lost with it.
+
+A backup is not encrypted. It has nicknames, stars, usernames and password hashes, so keep it as safe as the computer itself. An account that is deleted in the app is still in older backups until you delete those files.
+
+## How the data is protected
+
+- Everything is stored on the computer that runs the app, and only that computer can open it. Nothing is sent to others.
+- About a child, the app stores a nickname, an animal and stars. About an adult, it stores a username and a password hash. The account page shows all of it.
+- Passwords are stored as bcrypt hashes. After five wrong ones, each new attempt has to wait.
+- The login is a random cookie that the code on the page cannot read. It ends after 30 days without use, and when the password is changed.
+- Every address needs login unless it is listed as public, and an account only reaches its own children. A test finds every address and checks this.
+- The browser refuses to load anything that does not come from the app, and other sites cannot show the app inside theirs.
+- GitHub warns about known security holes in the libraries, and stops passwords and keys from being pushed.
+
+Whoever can use your user on the computer can read `.env`, the database and the backups. Use a password on the computer, and turn on disk encryption.
+
+**Before the app is ever put online**, these must be in place. None of them are today:
+
+- HTTPS, and login cookies that are only sent over it
+- A real web server for the page instead of `vite preview`
+- A limit on attempts and new accounts for each visitor, that survives a restart
+- Encrypted backups that are taken automatically
+- A privacy statement, and a new look at what the law says about data on children
+- A new security review, and a new version of [ADR 5](docs/adr/0005-hosting.md) and [ADR 6](docs/adr/0006-accounts.md)
 
 ## More
 

@@ -4,6 +4,8 @@
 .DS_Store
 .claude/settings.local.json
 node_modules/
+# Nicknames and password hashes
+backups/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
