@@ -11,6 +11,7 @@ import styles from './LessonMap.module.css'
 import { Place } from './Place'
 import { useTricks } from './useTricks'
 import { useWalk } from './useWalk'
+import { wantsLessMotion } from '../../../shared/motion'
 
 export interface Stop {
   id: string
@@ -62,7 +63,7 @@ export function LessonMap({
   useEffect(() => {
     if (shown.current === opening) return
     shown.current = opening
-    if (layout.wide || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (layout.wide || wantsLessMotion()) return
     opened.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, [layout, opening])
 

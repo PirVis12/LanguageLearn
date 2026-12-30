@@ -5,9 +5,9 @@ import { SavingLater } from '../progress/SavingLater'
 import { STARS_TO_UNLOCK } from '../progress/unlock'
 import styles from './DoneStep.module.css'
 import { StepTitle } from './StepTitle'
+import { Friend } from './world/Friend'
 import { Guide } from './world/Guide'
 import { Scene } from './world/Scene'
-import { useWorld } from './world/world'
 
 interface DoneStepProps {
   stars: number
@@ -20,14 +20,13 @@ interface DoneStepProps {
 
 export function DoneStep({ stars, wordCount, canGoOn, onAgain, onLeave }: DoneStepProps) {
   const { t } = useLanguage()
-  const { friend } = useWorld()
   return (
     <section className={styles.done}>
       <Scene />
       {canGoOn && <Confetti />}
       <div className={styles.panel}>
         <div className={styles.friends}>
-          <img src={friend} alt="" />
+          <Friend mood="happy" />
           <Guide mood="happy" />
         </div>
         <StepTitle text={canGoOn ? t.done : t.doneFewStars} />

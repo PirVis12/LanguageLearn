@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { StepTitle } from './StepTitle'
 import styles from './StepLayout.module.css'
+import { Friend } from './world/Friend'
 import { Guide } from './world/Guide'
-import { useWorld } from './world/world'
 
 interface StepLayoutProps {
   title: string
@@ -19,13 +19,12 @@ interface StepLayoutProps {
 const moods = { right: 'happy', wrong: 'kind' } as const
 
 export function StepLayout({ title, prompt, answer, children, footer }: StepLayoutProps) {
-  const { friend } = useWorld()
   return (
     <section className={styles.step}>
-      <div className={styles.task}>
+      <div className={styles.task} data-task>
         <StepTitle text={title} />
         <div className={styles.asking}>
-          <img className={styles.friend} src={friend} alt="" />
+          <Friend mood={answer === 'right' ? 'happy' : 'curious'} />
           <div className={styles.speech}>{prompt}</div>
           <Guide {...(answer && { mood: moods[answer] })} />
         </div>

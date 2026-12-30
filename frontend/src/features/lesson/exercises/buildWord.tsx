@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../../../shared/Button'
 import { useLanguage } from '../../../shared/language'
 import { shuffle } from '../lessonSteps'
@@ -9,6 +9,7 @@ import { Feedback } from './Feedback'
 import { StartHint } from './Hint'
 import { extraLetters, lettersOf, startOf } from './letters'
 import styles from './writing.module.css'
+import { WrittenWord } from './WrittenWord'
 
 function BuildWord({ word, options, onNext }: ExerciseProps) {
   const { language, t } = useLanguage()
@@ -17,6 +18,7 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
   )
   /** Positions in tiles, in the order the child chose them. */
   const [chosen, setChosen] = useState<number[]>([])
+  const tilesBox = useRef<HTMLDivElement>(null)
   const [answered, setAnswered] = useState(false)
   const written = chosen.map((index) => tiles[index]).join('')
   const wasRight = written === word.tamil
@@ -51,10 +53,8 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
         )
       }
     >
-      <p className={styles.written} lang="ta" role="status">
-        {written}
-      </p>
-      <div className={styles.tiles}>
+      <WrittenWord tiles={tiles} chosen={chosen} tilesBox={tilesBox} />
+      <div ref={tilesBox} className={styles.tiles}>
         {tiles.map((letter, index) => {
           const used = chosen.includes(index)
           return (

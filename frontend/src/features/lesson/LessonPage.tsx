@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError, getLesson, type Word } from '../../shared/api'
 import { useLanguage } from '../../shared/language'
@@ -10,6 +10,7 @@ import { STARS_TO_UNLOCK } from '../progress/unlock'
 import { DoneStep } from './DoneStep'
 import styles from './LessonPage.module.css'
 import { lessonPlans } from './lessonPlan'
+import { slideAway } from './slideAway'
 import { WorldContext, worldFor } from './world/world'
 import { Scene } from './world/Scene'
 import { nextStep, startLesson, starsFor, type LessonState } from './lessonSteps'
@@ -66,6 +67,7 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
   const step = state.steps[state.index]
   const stars = starsFor(state.mistakes)
   const [opened, setOpened] = useState(false)
+  const lesson = useRef<HTMLDivElement>(null)
 
   function next(wasRight: boolean) {
     if (state.index === state.steps.length - 1 && wasRight) {
@@ -73,6 +75,7 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
       if (before < STARS_TO_UNLOCK && stars >= STARS_TO_UNLOCK) setOpened(true)
       saveResult(track, lessonId, stars)
     }
+    slideAway(lesson.current)
     dispatch({ type: 'next', wasRight })
   }
 
@@ -97,7 +100,11 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
     (word) => !word.approved,
   )
   return (
-    <div className={styles.lesson}>
+    <div
+      ref={lesson}
+      className={`${styles.sizes} ${styles.lesson}`}
+      data-moving={state.index > 0 || undefined}
+    >
       <Scene />
       <div className={styles.top}>
         <button type="button" className={styles.leave} aria-label={t.leaveLesson} onClick={toMap}>

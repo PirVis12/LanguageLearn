@@ -1,7 +1,9 @@
-.lesson {
+.sizes {
   /* The size of every picture in a lesson. Large, but everything fits without scrolling. */
   --pic: min(26vw, 32vh, 26rem);
+}
 
+.lesson {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -10,7 +12,7 @@
 }
 
 @media (max-width: 799px) {
-  .lesson {
+  .sizes {
     --pic: min(40vw, 18.5vh);
   }
 }

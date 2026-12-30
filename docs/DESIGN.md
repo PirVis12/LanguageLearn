@@ -8,15 +8,15 @@
 
 ## Colours
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `sand` | `#FFF8E7` | Background |
-| `ink` | `#23302B` | Text |
-| `muted` | `#5A6660` | Secondary text |
-| `mango` | `#FFB627` | Main button and stars, always with `ink` text |
-| `palm` | `#1F6F50` | Right answer |
-| `sea` | `#14697F` | Links and focus ring |
-| `hibiscus` | `#B93A32` | Wrong answer |
+| Token      | Value     | Use                                           |
+| ---------- | --------- | --------------------------------------------- |
+| `sand`     | `#FFF8E7` | Background                                    |
+| `ink`      | `#23302B` | Text                                          |
+| `muted`    | `#5A6660` | Secondary text                                |
+| `mango`    | `#FFB627` | Main button and stars, always with `ink` text |
+| `palm`     | `#1F6F50` | Right answer                                  |
+| `sea`      | `#14697F` | Links and focus ring                          |
+| `hibiscus` | `#B93A32` | Wrong answer                                  |
 
 The map has its own colours in `tokens.css`: `land`, `water`, `road`, `wood` and `locked`.
 
@@ -72,7 +72,11 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - All pictures in a lesson have the same size, `--pic` in `LessonPage.module.css`. It is as large as the screen allows without scrolling.
 - The bar at the bottom turns green or red after an answer, and always says in words whether it was right.
 - The hint button turns into the hint in the bottom bar, which becomes light yellow.
-- After a right answer the elephant dances, and stars and hearts fly out. After a wrong one it only tilts its head. Nothing moves if the device asks for less motion.
+- A new question slides in while the old one slides out. The friends stay where they are, and the child can answer at once.
+- The friend leans towards the question, and is happy after a right answer. Each has its own way: the parrot flies up, the monkey leaps, the grandmother wobbles her head, the peacock spreads its feathers, and the crab claps.
+- After a right answer the elephant celebrates in one of four ways, and stars and hearts fly out. After a wrong one it nods, lifts its trunk and gives a heart.
+- Letters move from their tile to their place in the word. At the end the earned stars land one by one.
+- Every movement in a lesson ends by itself, and the text always says the same. Nothing moves if the device asks for less motion.
 
 ## Rules
 
