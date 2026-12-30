@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { loadProgress, saveResult } from './progress'
+import { deleteProgress, loadProgress, saveResult } from './progress'
 
 it('a replay never takes stars away', () => {
   saveResult('food-1', 3)
@@ -29,4 +29,14 @@ it('broken storage gives empty progress', () => {
   localStorage.setItem('languagelearn.progress', '{')
 
   expect(loadProgress()).toEqual({})
+})
+
+it('deleting removes every result and keeps the language', () => {
+  localStorage.setItem('languagelearn.language', 'nb')
+  saveResult('food-1', 2)
+  saveResult('food-2', 1)
+  deleteProgress()
+
+  expect(loadProgress()).toEqual({})
+  expect(localStorage.getItem('languagelearn.language')).toBe('nb')
 })

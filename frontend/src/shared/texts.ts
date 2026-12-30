@@ -34,6 +34,14 @@ const nb = {
   photoBy: (author: string) => `Foto: ${author}`,
   cropped: 'Beskåret og forminsket',
   originalPhoto: 'Originalbilde',
+  deleteProgress: 'Slett fremgangen',
+  deleteProgressTitle: 'Slette alle stjernene?',
+  deleteProgressText: 'For voksne. Alle stjernene blir borte, og de kan ikke hentes tilbake.',
+  deleteProgressQuestion: (a: number, b: number) => `Hva er ${a} × ${b}?`,
+  deleteProgressWrong: 'Det var ikke riktig. Prøv denne:',
+  confirmDelete: 'Slett',
+  cancel: 'Avbryt',
+  progressDeleted: 'Fremgangen er slettet.',
 }
 
 export type Texts = typeof nb
@@ -72,6 +80,14 @@ const en: Texts = {
   photoBy: (author) => `Photo: ${author}`,
   cropped: 'Cropped and resized',
   originalPhoto: 'Original photo',
+  deleteProgress: 'Delete my progress',
+  deleteProgressTitle: 'Delete all the stars?',
+  deleteProgressText: 'For adults. All the stars will be gone, and you cannot get them back.',
+  deleteProgressQuestion: (a, b) => `What is ${a} × ${b}?`,
+  deleteProgressWrong: 'That was not right. Try this one:',
+  confirmDelete: 'Delete',
+  cancel: 'Cancel',
+  progressDeleted: 'The progress has been deleted.',
 }
 
 export const texts: Record<Language, Texts> = { nb, en }

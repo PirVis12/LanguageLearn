@@ -38,3 +38,7 @@ export function saveResult(lessonId: string, stars: number, today = new Date()) 
   progress[lessonId] = { stars: best, finishedOn: today.toISOString().slice(0, 10) }
   localStorage.setItem(KEY, JSON.stringify(progress))
 }
+
+export function deleteProgress() {
+  localStorage.removeItem(KEY)
+}

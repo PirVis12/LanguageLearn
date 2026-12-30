@@ -1,0 +1,53 @@
+.dialog {
+  width: min(100% - 2 * var(--space-3), 28rem);
+  padding: var(--space-4);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: var(--ink);
+  opacity: 0.6;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form h2 {
+  font-size: var(--text-l);
+  line-height: 1.2;
+}
+
+.wrong {
+  color: var(--hibiscus);
+  font-weight: 700;
+}
+
+.question {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.question input {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
