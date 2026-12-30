@@ -16,6 +16,7 @@ function word(id: string): Word {
     latin: `latin-${id}`,
     meaning: { nb: `nb-${id}`, en: `en-${id}` },
     pictureUrl: `/${id}.jpg`,
+    hint: null,
     approved: true,
   }
 }
@@ -89,6 +90,19 @@ it("translating: the options are words in the child's language", async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
 
   expect(onNext).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+it('a hint opens on request, and an unapproved one says so', async () => {
+  const hinted = { ...sun, hint: { tamil: 'clue', latin: 'latin-clue', approved: false } }
+  render(<translate.View word={hinted} options={options} onNext={vi.fn()} />)
+
+  expect(screen.queryByText('clue')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Hint' }))
+
+  expect(screen.getByText('clue')).toBeInTheDocument()
+  expect(screen.getByText('latin-clue')).toBeInTheDocument()
+  expect(screen.getByText('Not approved')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
 })
 
 it('every exercise in the plan has its own id', () => {

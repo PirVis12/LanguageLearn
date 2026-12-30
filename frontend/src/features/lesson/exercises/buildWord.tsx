@@ -6,7 +6,8 @@ import { StepLayout } from '../StepLayout'
 import choice from './Choice.module.css'
 import type { Exercise, ExerciseProps } from './exercise'
 import { Feedback } from './Feedback'
-import { extraLetters, lettersOf } from './letters'
+import { StartHint } from './Hint'
+import { extraLetters, lettersOf, startOf } from './letters'
 import styles from './writing.module.css'
 
 function BuildWord({ word, options, onNext }: ExerciseProps) {
@@ -36,14 +37,17 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
         answered ? (
           <Feedback word={word} wasRight={wasRight} onNext={onNext} />
         ) : (
-          <Button
-            disabled={chosen.length === 0}
-            onClick={() => {
-              setAnswered(true)
-            }}
-          >
-            {t.check}
-          </Button>
+          <>
+            <StartHint start={startOf(word.tamil, [])} />
+            <Button
+              disabled={chosen.length === 0}
+              onClick={() => {
+                setAnswered(true)
+              }}
+            >
+              {t.check}
+            </Button>
+          </>
         )
       }
     >

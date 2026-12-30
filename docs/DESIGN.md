@@ -49,6 +49,7 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - A friend who lives there asks the questions in a speech bubble: a parrot for Food, a monkey for Animals, a grandmother for Family, a peacock for Colours and a crab for Body. The elephant listens on the other side.
 - All pictures in a lesson have the same size, `--pic` in `LessonPage.module.css`. It is as large as the screen allows without scrolling.
 - The bar at the bottom turns green or red after an answer, and always says in words whether it was right.
+- The hint button turns into the hint in the bottom bar, which becomes light yellow.
 - After a right answer the elephant dances, and stars and hearts fly out. After a wrong one it only tilts its head. Nothing moves if the device asks for less motion.
 
 ## Rules

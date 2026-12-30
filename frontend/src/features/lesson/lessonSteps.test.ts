@@ -10,6 +10,7 @@ function word(id: string): Word {
     latin: id,
     meaning: { nb: id, en: id },
     pictureUrl: `/${id}.jpg`,
+    hint: null,
     approved: true,
   }
 }

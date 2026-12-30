@@ -38,6 +38,8 @@ const words = Object.entries(colours).map(([id, colour]) => {
     tamil: `ta-${id}`,
     latin: `latin-${id}`,
     meaning: { nb: `nb-${id}`, en: `en-${id}` },
+    // Only the hint of "sun" is approved, so the others must never be shown.
+    hint: { tamil: `clue-${id}`, latin: `latin-clue-${id}` },
     picture: {
       file: `${id}.svg`,
       source: `https://example.org/${id}`,
@@ -51,6 +53,12 @@ const words = Object.entries(colours).map(([id, colour]) => {
     approvals[id] = {
       date: '2026-01-01',
       fingerprint: fingerprint([word.tamil, word.latin, word.meaning.nb, word.meaning.en, picture]),
+    }
+  }
+  if (id === 'sun') {
+    approvals[`${id}/hint`] = {
+      date: '2026-01-01',
+      fingerprint: fingerprint([word.tamil, word.hint.tamil, word.hint.latin]),
     }
   }
   return word

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { lettersOf } from './letters'
+import { lettersOf, startOf } from './letters'
 
 // Checks how the script is divided, not whether the words are right.
 it.each([
@@ -8,4 +8,13 @@ it.each([
   ['தண்ணி', ['த', 'ண்', 'ணி']],
 ])('%s is divided into letters', (word, letters) => {
   expect(lettersOf(word)).toEqual(letters)
+})
+
+it('the start of a word is as short as possible, but fits only that word', () => {
+  expect(startOf('பால்', [])).toBe('பா')
+  expect(startOf('பால்', ['சோறு', 'பால்'])).toBe('பா')
+  expect(startOf('abc', ['abd', 'axc'])).toBe('abc')
+  expect(startOf('abc', ['axc'])).toBe('ab')
+  // One word can be the start of another.
+  expect(startOf('ab', ['abc'])).toBe('ab')
 })

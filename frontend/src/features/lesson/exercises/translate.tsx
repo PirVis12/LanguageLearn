@@ -1,6 +1,7 @@
 import { useLanguage } from '../../../shared/language'
 import { Choice } from './Choice'
 import type { Exercise, ExerciseProps } from './exercise'
+import { MeaningHint } from './Hint'
 import { TamilWord } from './TamilWord'
 import styles from './writing.module.css'
 
@@ -11,6 +12,7 @@ function Translate(props: ExerciseProps) {
       {...props}
       title={t.translate}
       prompt={<TamilWord word={props.word} large />}
+      hint={<MeaningHint word={props.word} />}
       renderOption={(option) => <span className={styles.meaning}>{option.meaning[language]}</span>}
       stacked
     />
