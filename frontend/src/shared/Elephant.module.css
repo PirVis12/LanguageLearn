@@ -4,7 +4,38 @@
   overflow: visible;
 }
 
-:global(.walking) .elephant {
+.trunk {
+  transform-origin: 40px 76px;
+}
+
+.ear {
+  transform-origin: 90px 50px;
+}
+
+.eye {
+  transform-origin: 56px 62px;
+  animation: blink 4.6s infinite var(--loop, paused);
+}
+
+.tail {
+  transform-origin: 162px 92px;
+  animation: wag 1.8s infinite alternate ease-in-out var(--loop, paused);
+}
+
+.elephant[data-trick='wave'] .trunk {
+  animation: lift 0.5s 4 alternate ease-in-out;
+}
+
+.elephant[data-trick='flap'] .ear {
+  animation: flap 0.28s 6 alternate ease-in-out;
+}
+
+.elephant[data-trick='hop'] {
+  transform-origin: 50% 90%;
+  animation: hop 0.5s 2 ease-in-out;
+}
+
+:global(.walking) .elephant.elephant {
   animation: sway 0.42s infinite;
 }
 
@@ -30,5 +61,46 @@
 @keyframes sway {
   50% {
     transform: translateY(-4%);
+  }
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes wag {
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes lift {
+  to {
+    transform: rotate(48deg);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleX(0.62);
+  }
+}
+
+@keyframes hop {
+  15%,
+  85% {
+    transform: scale(1.07, 0.89);
+  }
+
+  50% {
+    transform: translateY(-34%) scale(0.96, 1.06);
   }
 }

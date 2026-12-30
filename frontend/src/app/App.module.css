@@ -51,7 +51,7 @@
   .header:has(nav) {
     position: sticky;
     top: calc(-1 * (var(--touch) + var(--space-2)));
-    z-index: 2;
+    z-index: 3;
   }
 
   .header:has(nav):has(:focus-visible) {

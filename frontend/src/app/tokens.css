@@ -19,12 +19,16 @@
   --grape: #8f6fd1;
 
   /* The map */
-  --land: #cfe8b4;
+  --land: #d9efbd;
+  --land-low: #c6e3a6;
   --land-shade: #bfdf9f;
-  --writing-land: #dcd3f2;
+  --writing-land: #e6def7;
+  --writing-land-low: #d5caef;
   --writing-land-shade: #cabfe9;
   --water: #6fc3dc;
+  --foam: #d3f0f7;
   --road: #f3dfae;
+  --road-walked: #ffcf5c;
   --road-edge: #c9a565;
   --wood: #e2b98a;
   --wood-dark: #a8703f;

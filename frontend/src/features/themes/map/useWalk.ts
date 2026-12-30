@@ -4,9 +4,13 @@ import { pointAt, type MapLayout } from './layout'
 /** See Elephant.module.css. */
 const WALKING = 'walking'
 
-/** Moves an element along the road to a stop. It arrives at once if the device asks for less motion. */
+/**
+ * Moves an element along the road to a stop, and paints the road behind it. It arrives at once if the
+ * device asks for less motion.
+ */
 export function useWalk(layout: MapLayout, stop: number) {
   const walker = useRef<HTMLDivElement>(null)
+  const walked = useRef<SVGPathElement>(null)
   const last = useRef<{ layout: MapLayout; distance: number }>(null)
 
   useEffect(() => {
@@ -18,15 +22,23 @@ export function useWalk(layout: MapLayout, stop: number) {
     const way = target - start
     const isNew = last.current?.layout !== layout
 
-    function place(distance: number, facingLeft: boolean) {
+    /** Where to scroll to see the elephant on a tall map, which does not fit on the screen. */
+    function scrollFor(distance: number) {
+      const map = element?.parentElement?.getBoundingClientRect().top ?? 0
+      const { y } = pointAt(layout.road, distance)
+      return window.scrollY + map + y * layout.scale - window.innerHeight * 0.65
+    }
+    // The page may be somewhere else when the walk begins. It catches up on the way, without a jump.
+    const behind = isNew || layout.wide ? 0 : window.scrollY - scrollFor(start)
+
+    function place(distance: number, facingLeft: boolean, left = 0) {
       if (!element) return
       const { x, y } = pointAt(layout.road, distance)
       element.style.transform = `translate(${x * layout.scale}px, ${y * layout.scale}px) translate(-50%, -88%) scaleX(${facingLeft ? 1 : -1})`
+      walked.current?.setAttribute('stroke-dasharray', `${Math.max(0, distance)} 99999`)
       last.current = { layout, distance }
-      // The tall map does not fit on the screen, so the page follows.
       if (!layout.wide && (isNew || way !== 0)) {
-        const map = element.parentElement?.getBoundingClientRect().top ?? 0
-        window.scrollTo(0, window.scrollY + map + y * layout.scale - window.innerHeight * 0.65)
+        window.scrollTo(0, scrollFor(distance) + behind * left)
       }
     }
 
@@ -46,7 +58,7 @@ export function useWalk(layout: MapLayout, stop: number) {
       const ahead = pointAt(layout.road, Math.max(0, distance + Math.sign(way) * 6))
       const turn = ahead.x - pointAt(layout.road, distance).x
       if (Math.abs(turn) > 0.8) facingLeft = turn < 0
-      place(distance, facingLeft)
+      place(distance, facingLeft, 1 - eased)
       if (time < 1) frame = requestAnimationFrame(move)
       else element.classList.remove(WALKING)
     })
@@ -57,5 +69,5 @@ export function useWalk(layout: MapLayout, stop: number) {
     }
   }, [layout, stop])
 
-  return walker
+  return { walker, walked }
 }

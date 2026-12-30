@@ -26,6 +26,8 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - A map is inspired by the Tamil north of Sri Lanka. Each theme has its own place, and a road leads past all lessons.
 - The elephant stands at the lesson the child has come to. After a lesson it walks on to the next one.
 - A lesson opens when the one before it has at least 2 stars. A lesson that has stars never closes again. Pressing a locked lesson explains what is needed.
+- The map moves gently, and the child can stop that. Places on the map react when they are pressed, only for fun.
+- When a lesson has just opened, the child sees the padlock open.
 - The map fills the screen on a computer. On a phone it is tall, and the page follows the elephant.
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
@@ -91,7 +93,7 @@ On the server, no personal data:
 
 On the device only:
 
-- **Settings:** language, and the map used last
+- **Settings:** language, the map used last, and whether the map moves
 - **Lesson result:** map, lesson id, best stars, date finished
 
 ## Out of scope for version 1

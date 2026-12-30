@@ -1,4 +1,4 @@
-import { useReducer } from 'react'
+import { useReducer, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError, getLesson, type Word } from '../../shared/api'
 import { useLanguage } from '../../shared/language'
@@ -65,14 +65,19 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
   )
   const step = state.steps[state.index]
   const stars = starsFor(state.mistakes)
+  const [opened, setOpened] = useState(false)
 
   function next(wasRight: boolean) {
-    if (state.index === state.steps.length - 1 && wasRight) saveResult(track, lessonId, stars)
+    if (state.index === state.steps.length - 1 && wasRight) {
+      const before = loadProgress(track)[lessonId]?.stars ?? 0
+      if (before < STARS_TO_UNLOCK && stars >= STARS_TO_UNLOCK) setOpened(true)
+      saveResult(track, lessonId, stars)
+    }
     dispatch({ type: 'next', wasRight })
   }
 
-  // The map starts from here, so that the elephant can walk on from this lesson.
-  const toMap = () => void navigate(`/${track}`, { state: { from: lessonId } })
+  // The map starts from here. The elephant walks on, and opens the next lesson if this was enough.
+  const toMap = () => void navigate(`/${track}`, { state: { from: lessonId, opened } })
 
   if (!step) {
     return (
