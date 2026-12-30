@@ -1,6 +1,5 @@
 package com.languagelearn.child;
 
-import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,42 +23,43 @@ public class ChildController {
   }
 
   @GetMapping
-  public List<Child> children(Principal account) {
-    return service.findAll(account.getName());
+  public List<Child> children(@AccountId long account) {
+    return service.findAll(account);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public Child add(Principal account, @RequestBody ChildRequest request) {
-    return service.add(account.getName(), request);
+  public Child add(@AccountId long account, @RequestBody ChildRequest request) {
+    return service.add(account, request);
   }
 
   @PutMapping("/{id}")
-  public Child change(Principal account, @PathVariable long id, @RequestBody ChildRequest request) {
-    return service.change(account.getName(), id, request);
+  public Child change(
+      @AccountId long account, @PathVariable long id, @RequestBody ChildRequest request) {
+    return service.change(account, id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void remove(Principal account, @PathVariable long id) {
-    service.remove(account.getName(), id);
+  public void remove(@AccountId long account, @PathVariable long id) {
+    service.remove(account, id);
   }
 
   @GetMapping("/{id}/results")
-  public List<LessonResult> results(Principal account, @PathVariable long id) {
-    return service.findResults(account.getName(), id);
+  public List<LessonResult> results(@AccountId long account, @PathVariable long id) {
+    return service.findResults(account, id);
   }
 
   @PostMapping("/{id}/results")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void addResults(
-      Principal account, @PathVariable long id, @RequestBody List<LessonResult> results) {
-    service.addResults(account.getName(), id, results);
+      @AccountId long account, @PathVariable long id, @RequestBody List<LessonResult> results) {
+    service.addResults(account, id, results);
   }
 
   @DeleteMapping("/{id}/results")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void removeResults(Principal account, @PathVariable long id) {
-    service.removeResults(account.getName(), id);
+  public void removeResults(@AccountId long account, @PathVariable long id) {
+    service.removeResults(account, id);
   }
 }

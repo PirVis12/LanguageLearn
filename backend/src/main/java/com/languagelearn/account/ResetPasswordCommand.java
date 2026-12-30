@@ -82,7 +82,8 @@ public class ResetPasswordCommand {
       return;
     }
     String hash = passwords.encode(password);
-    transaction.executeWithoutResult(status -> accounts.changePassword(username, hash));
+    transaction.executeWithoutResult(
+        status -> accounts.changePassword(accounts.findId(username), username, hash));
     terminal.print("The password is changed, and the account is logged out everywhere.");
     terminal.print("If the app says that you must wait, restart it.");
   }

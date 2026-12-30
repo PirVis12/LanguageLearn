@@ -26,7 +26,7 @@ public class AccountUser extends User {
     this.passwordVersion = versionOf(passwordHash);
   }
 
-  long accountId() {
+  public long getAccountId() {
     return accountId;
   }
 

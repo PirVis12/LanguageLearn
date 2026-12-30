@@ -28,9 +28,16 @@ public class StoredAccounts {
     return jdbc.sql("select username from account order by username").query(String.class).list();
   }
 
-  public Instant createdAt(String username) {
-    return jdbc.sql("select created_at from account where username = :username")
+  long findId(String username) {
+    return jdbc.sql("select id from account where username = :username")
         .param("username", username)
+        .query(Long.class)
+        .single();
+  }
+
+  public Instant createdAt(long account) {
+    return jdbc.sql("select created_at from account where id = :account")
+        .param("account", account)
         .query((row, number) -> row.getObject(1, LocalDateTime.class))
         .single()
         .toInstant(ZoneOffset.UTC);
@@ -49,25 +56,33 @@ public class StoredAccounts {
   /** Whether the account still exists, with the password it had at the login. */
   boolean isCurrent(AccountUser user) {
     return jdbc.sql("select password_hash from account where id = :id")
-        .param("id", user.accountId())
+        .param("id", user.getAccountId())
         .query(String.class)
         .optional()
         .filter(user::hasPassword)
         .isPresent();
   }
 
-  /** Logs out everywhere. */
-  public void changePassword(String username, String hash) {
-    jdbc.sql("update account set password_hash = :hash where username = :username")
-        .param("hash", hash)
-        .param("username", username)
-        .update();
-    jdbc.sql("delete" + LOGINS).param("username", username).update();
+  /** Logs out everywhere. The answer is false if the account does not exist any more. */
+  public boolean changePassword(long account, String username, String hash) {
+    int changed =
+        jdbc.sql("update account set password_hash = :hash where id = :account")
+            .param("hash", hash)
+            .param("account", account)
+            .update();
+    if (changed > 0) logOut(username);
+    return changed > 0;
   }
 
   /** The children and their stars go with the account, see V6__children.sql. */
-  public void delete(String username) {
-    jdbc.sql("delete from account where username = :username").param("username", username).update();
+  public void delete(long account, String username) {
+    int deleted =
+        jdbc.sql("delete from account where id = :account").param("account", account).update();
+    // Otherwise the logins belong to somebody who has the username now.
+    if (deleted > 0) logOut(username);
+  }
+
+  private void logOut(String username) {
     jdbc.sql("delete" + LOGINS).param("username", username).update();
   }
 }

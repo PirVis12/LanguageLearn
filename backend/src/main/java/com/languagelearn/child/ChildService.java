@@ -29,57 +29,57 @@ public class ChildService {
   }
 
   @Transactional(readOnly = true)
-  public List<Child> findAll(String username) {
-    return children.findAll(username);
+  public List<Child> findAll(long account) {
+    return children.findAll(account);
   }
 
-  public Child add(String username, ChildRequest request) {
+  public Child add(long account, ChildRequest request) {
     String nickname = checkedNickname(request);
     try {
       return new Child(
-          children.add(username, nickname, request.animal()), nickname, request.animal());
+          children.add(account, nickname, request.animal()), nickname, request.animal());
     } catch (DuplicateKeyException e) {
       throw new AnimalTakenException();
     }
   }
 
-  public Child change(String username, long id, ChildRequest request) {
+  public Child change(long account, long id, ChildRequest request) {
     var child = new Child(id, checkedNickname(request), request.animal());
-    requireOwn(username, id);
+    requireOwn(account, id);
     try {
-      children.change(username, child);
+      children.change(account, child);
     } catch (DuplicateKeyException e) {
       throw new AnimalTakenException();
     }
     return child;
   }
 
-  public void remove(String username, long id) {
-    requireOwn(username, id);
-    children.remove(username, id);
+  public void remove(long account, long id) {
+    requireOwn(account, id);
+    children.remove(account, id);
   }
 
-  public List<LessonResult> findResults(String username, long id) {
-    requireOwn(username, id);
-    return children.findResults(username, id);
+  public List<LessonResult> findResults(long account, long id) {
+    requireOwn(account, id);
+    return children.findResults(account, id);
   }
 
   /** Can be sent many times: the best stars win. */
-  public void addResults(String username, long id, List<LessonResult> results) {
+  public void addResults(long account, long id, List<LessonResult> results) {
     if (!results.stream().allMatch(ChildService::isValid)) {
       throw new InvalidChildException("A result is not valid");
     }
-    requireOwn(username, id);
-    results.forEach(result -> children.keepBest(username, id, result));
+    requireOwn(account, id);
+    results.forEach(result -> children.keepBest(account, id, result));
   }
 
-  public void removeResults(String username, long id) {
-    requireOwn(username, id);
-    children.removeResults(username, id);
+  public void removeResults(long account, long id) {
+    requireOwn(account, id);
+    children.removeResults(account, id);
   }
 
-  private void requireOwn(String username, long id) {
-    if (!children.lock(username, id)) throw new ChildNotFoundException();
+  private void requireOwn(long account, long id) {
+    if (!children.lock(account, id)) throw new ChildNotFoundException();
   }
 
   private static String checkedNickname(ChildRequest request) {
