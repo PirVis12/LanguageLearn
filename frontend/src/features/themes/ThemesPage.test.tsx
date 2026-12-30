@@ -19,14 +19,14 @@ const food: Theme = {
 function show() {
   render(
     <MemoryRouter>
-      <ThemesPage />
+      <ThemesPage track="read" />
     </MemoryRouter>,
   )
 }
 
 it('shows the stars from earlier lessons', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([food])))
-  saveResult('food-1', 2)
+  saveResult('read', 'food-1', 2)
   show()
 
   expect(await screen.findByRole('img', { name: '2 of 3 stars' })).toBeInTheDocument()

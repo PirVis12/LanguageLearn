@@ -4,6 +4,11 @@
   background: var(--land);
 }
 
+.map[data-track='write'] {
+  --land: var(--writing-land);
+  --land-shade: var(--writing-land-shade);
+}
+
 .list {
   margin: 0;
   padding: 0;

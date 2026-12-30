@@ -3,9 +3,17 @@ import { answer } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
 
+function isMiddleOfVisiblePartOnTop(element: Element) {
+  const { left, right, top, bottom } = element.getBoundingClientRect()
+  const middle = (Math.max(0, top) + Math.min(window.innerHeight, bottom)) / 2
+  const onTop = document.elementFromPoint((left + right) / 2, middle)
+  return onTop !== null && element.contains(onTop)
+}
+
 for (const [width, height] of [
   [360, 740],
   [844, 390],
+  [800, 700],
   [820, 1180],
   [1280, 720],
   [1920, 950],
@@ -15,6 +23,11 @@ for (const [width, height] of [
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Prøve, Leksjon 1' })).toBeInViewport()
+    // The header must not cover the lesson, and the name must fit next to the choice of map.
+    const lesson = page.getByRole('button', { name: 'Prøve, Leksjon 1' })
+    await expect.poll(() => lesson.evaluate(isMiddleOfVisiblePartOnTop)).toBe(true)
+    const name = page.getByRole('link', { name: 'Tamizhlingo' })
+    expect(await name.evaluate((link) => link.scrollWidth - link.clientWidth)).toBeLessThan(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
@@ -44,7 +57,7 @@ for (const [width, height] of [
 ] as const) {
   test(`all pictures in a lesson are equally large at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/lessons/test-1')
+    await page.goto('/read/lessons/test-1')
     const sizes = new Set<string>()
     for (let step = 0; step < 15; step++) {
       await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
@@ -79,7 +92,7 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
       body: (await response.text()).replaceAll('ta-sun', 'sunnywaterfall'),
     })
   })
-  await page.goto('/lessons/test-1')
+  await page.goto('/read/lessons/test-1')
 
   for (const title of ['Et nytt ord', 'Hva betyr ordet?']) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
@@ -96,7 +109,14 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
   }
 })
 
-for (const path of ['/', '/lessons/test-1', '/lessons/nope', '/credits', '/nope']) {
+for (const path of [
+  '/read',
+  '/write',
+  '/read/lessons/test-1',
+  '/read/lessons/nope',
+  '/credits',
+  '/nope',
+]) {
   test(`${path} does not scroll sideways on a small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await page.goto(path)
@@ -105,3 +125,21 @@ for (const path of ['/', '/lessons/test-1', '/lessons/nope', '/credits', '/nope'
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 }
+
+test('the header stays usable when the tall map has scrolled', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 420 })
+  await page.goto('/read')
+  await page.evaluate(() => {
+    const result = { stars: 2, finishedOn: '2026-01-02' }
+    localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+  })
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  await expect(page.getByRole('link', { name: 'Skrive' })).toBeInViewport({ ratio: 1 })
+
+  // The first row is hidden, but comes back for those who use a keyboard.
+  await page.keyboard.press('Shift')
+  await page.getByRole('button', { name: 'English' }).focus()
+  await expect(page.getByRole('button', { name: 'English' })).toBeInViewport({ ratio: 1 })
+})

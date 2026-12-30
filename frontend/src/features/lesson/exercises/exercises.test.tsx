@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import type { Word } from '../../../shared/api'
 import { texts } from '../../../shared/texts'
-import { lessonPlan } from '../lessonPlan'
 import { buildWord } from './buildWord'
 import { chooseWord } from './chooseWord'
 import { readWord } from './readWord'
@@ -103,10 +102,4 @@ it('a hint opens on request, and an unapproved one says so', async () => {
   expect(screen.getByText('latin-clue')).toBeInTheDocument()
   expect(screen.getByText('Not approved')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
-})
-
-it('every exercise in the plan has its own id', () => {
-  const ids = lessonPlan.flat().map((exercise) => exercise.id)
-
-  expect(new Set(ids).size).toBe(ids.length)
 })

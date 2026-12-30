@@ -114,7 +114,7 @@ test('the next lesson opens with two stars', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText(
     'Låst! Få 2 stjerner på Prøve, Leksjon 1, først.',
   )
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/read')
   await expectAccessible(page)
 
   for (const [stars, name] of [
@@ -129,11 +129,11 @@ test('the next lesson opens with two stars', async ({ page }) => {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page).toHaveURL('/lessons/test-2')
+  await expect(page).toHaveURL('/read/lessons/test-2')
 })
 
 test('hints help without giving the answer, and only approved ones are shown', async ({ page }) => {
-  await page.goto('/lessons/test-1')
+  await page.goto('/read/lessons/test-1')
   const heading = page.getByRole('heading', { level: 1 })
   const hint = page.getByRole('button', { name: 'Hint' })
   const checked = new Set<string>()
@@ -191,3 +191,57 @@ test('a whole lesson can be taken with only the keyboard', async ({ page }) => {
   await press(page.getByRole('button', { name: 'Gå videre' }))
   await expect(page.getByRole('status')).toContainText('Leksjon 2')
 })
+
+test('the writing map has its own lessons and stars, and is remembered', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    // Stored by version 1, which had only the reading map.
+    const result = { stars: 3, finishedOn: '2026-01-02' }
+    localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+  })
+  await page.reload()
+  const maps = page.getByRole('navigation', { name: 'Velg kart' })
+  await expect(maps.getByRole('link', { name: 'Lese' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('status')).toContainText('Leksjon 2')
+
+  await pressWithKeyboard(page, maps.getByRole('link', { name: 'Skrive' }))
+  await expect(page).toHaveURL('/write')
+  await expect(maps.getByRole('link', { name: 'Skrive' })).toHaveAttribute('aria-current', 'page')
+  // The name of the app leads to the map in use, also without loading the page again.
+  await page.getByRole('link', { name: 'Tamizhlingo' }).click()
+  await expect(page).toHaveURL('/write')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva vil du skrive?')
+  await expect(page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.getByRole('button', { name: 'Start' }).click()
+  const titles: string[] = []
+  for (let step = 0; step < 15; step++) {
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+    const title = await page.getByRole('heading', { level: 1 }).innerText()
+    titles.push(title)
+    await answer(page, title)
+    await page.getByRole('button', { name: 'Videre' }).click()
+  }
+  expect(titles.filter((title) => title === 'Skriv ordet på tamil')).toHaveLength(9)
+  await page.getByRole('button', { name: 'Gå videre' }).click()
+  await expect(page).toHaveURL('/write')
+  await expect(page.getByRole('status')).toContainText('Leksjon 2')
+
+  await page.goto('/')
+  await expect(page).toHaveURL('/write')
+  await page.getByRole('button', { name: 'Slett fremgangen' }).click()
+  await expect(page.getByRole('dialog')).toContainText('alle kartene')
+  await page.getByRole('button', { name: 'Ja, slett' }).click()
+  await maps.getByRole('link', { name: 'Lese' }).click()
+  await expect(page.getByRole('img', { name: '0 av 3 stjerner' })).toBeVisible()
+})
+
+for (const path of ['/dance', '/dance/lessons/test-1']) {
+  test(`${path} is not a page, because there is no such map`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.getByText('Vi fant ikke denne siden.')).toBeVisible()
+    await page.getByRole('button', { name: 'Til kartet' }).click()
+    await expect(page).toHaveURL('/read')
+  })
+}
