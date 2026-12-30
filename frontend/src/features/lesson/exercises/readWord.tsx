@@ -1,6 +1,7 @@
 import { useLanguage } from '../../../shared/language'
 import { Choice } from './Choice'
 import type { Exercise, ExerciseProps } from './exercise'
+import { MeaningHint } from './Hint'
 import { TamilWord } from './TamilWord'
 
 function ReadWord(props: ExerciseProps) {
@@ -10,6 +11,7 @@ function ReadWord(props: ExerciseProps) {
       {...props}
       title={t.readWord}
       prompt={<TamilWord word={props.word} large />}
+      hint={<MeaningHint word={props.word} />}
       renderOption={(option) => <img src={option.pictureUrl} alt={option.meaning[language]} />}
     />
   )

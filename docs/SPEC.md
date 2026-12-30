@@ -37,6 +37,7 @@ Each theme has two lessons of five words. Children read, write and translate. Th
 5. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
 
 - A wrong answer shows the right one kindly, and the word returns later in the lesson. There are no lives and no timers.
+- Questions have a hint button. When the child has to know the meaning, the hint describes the word in Tamil. When the child has to find or write the word, it shows how the word starts, unless that would be the whole word. Hints cost no stars.
 - A finished lesson gives 1-3 stars: 3 with no wrong answers, 2 with one or two, otherwise 1. A replay never lowers the stars.
 
 ### F3. Room for new exercises
@@ -52,8 +53,8 @@ Each theme has two lessons of five words. Children read, write and translate. Th
 - Known limit: progress does not move between devices, and is lost if browser data is cleared. Safari can also clear it after a period without use.
 
 ### F6. Approve content
-- A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, and asks for yes or no.
-- Changing a word's spelling, meaning or picture removes its approval automatically.
+- A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, and asks for yes or no. It then asks about the hint of the word.
+- Changing a word's spelling, meaning or picture removes its approval automatically. Hints have their own approval, which is removed when the hint or the word changes. An unapproved hint is never shown to children, but its word can be.
 - The API never returns an unapproved word in production mode. In development mode such words are shown with a clear "Not approved" mark.
 
 ### Quality
@@ -82,7 +83,7 @@ On the server, no personal data:
 
 - **Theme:** id, order, name (nb, en), picture
 - **Lesson:** id, theme, order
-- **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), picture, approval
+- **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), hint, picture, approval
 - **Picture:** file, description (nb, en), source, author, licence, cropped
 - **Approval:** date, and a fingerprint of the content that was approved
 

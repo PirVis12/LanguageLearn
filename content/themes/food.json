@@ -18,6 +18,10 @@
             "nb": "ris",
             "en": "rice"
           },
+          "hint": {
+            "tamil": "வெள்ளை நிறம், சூடான சாப்பாடு",
+            "latin": "vellai niram, soodaana saappaadu"
+          },
           "picture": {
             "file": "rice.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bap_(cooked_rice)_2.jpg",
@@ -33,6 +37,10 @@
           "meaning": {
             "nb": "vann",
             "en": "water"
+          },
+          "hint": {
+            "tamil": "தாகம் வந்தால் குடிப்போம்",
+            "latin": "thaagam vanthaal kudippom"
           },
           "picture": {
             "file": "water.jpg",
@@ -50,6 +58,10 @@
             "nb": "melk",
             "en": "milk"
           },
+          "hint": {
+            "tamil": "வெள்ளை நிறம், மாடு தரும்",
+            "latin": "vellai niram, maadu tharum"
+          },
           "picture": {
             "file": "milk.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Milk_2.jpg",
@@ -66,6 +78,10 @@
             "nb": "banan",
             "en": "banana"
           },
+          "hint": {
+            "tamil": "மஞ்சள் நிறம், குரங்குக்குப் பிடிக்கும்",
+            "latin": "manjal niram, kurangukkup pidikkum"
+          },
           "picture": {
             "file": "banana.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bananas_on_countertop.JPG",
@@ -81,6 +97,10 @@
           "meaning": {
             "nb": "mango",
             "en": "mango"
+          },
+          "hint": {
+            "tamil": "இனிப்பான பழம், உள்ளே பெரிய கொட்டை",
+            "latin": "inippaana pazham, ulle periya kottai"
           },
           "picture": {
             "file": "mango.jpg",
@@ -103,6 +123,10 @@
             "nb": "kokosnøtt",
             "en": "coconut"
           },
+          "hint": {
+            "tamil": "தென்னை மரத்தில் இருக்கும்",
+            "latin": "thennai maraththil irukkum"
+          },
           "picture": {
             "file": "coconut.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:-i---i-_(39707689464).jpg",
@@ -118,6 +142,10 @@
           "meaning": {
             "nb": "egg",
             "en": "egg"
+          },
+          "hint": {
+            "tamil": "கோழி போடும்",
+            "latin": "kozhi podum"
           },
           "picture": {
             "file": "egg.jpg",
@@ -135,6 +163,10 @@
             "nb": "fisk",
             "en": "fish"
           },
+          "hint": {
+            "tamil": "கடலில் நீந்தும்",
+            "latin": "kadalil neenthum"
+          },
           "picture": {
             "file": "fish.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Frozen_fresh_mackerel.jpg",
@@ -151,6 +183,10 @@
             "nb": "brød",
             "en": "bread"
           },
+          "hint": {
+            "tamil": "மாவில் செய்வோம், வெட்டிச் சாப்பிடுவோம்",
+            "latin": "maavil seyvom, vettich saappiduvom"
+          },
           "picture": {
             "file": "bread.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bread_slices.jpg",
@@ -166,6 +202,10 @@
           "meaning": {
             "nb": "te",
             "en": "tea"
+          },
+          "hint": {
+            "tamil": "சூடாகக் குடிப்போம், இலையில் செய்வோம்",
+            "latin": "soodaagak kudippom, ilaiyil seyvom"
           },
           "picture": {
             "file": "tea.jpg",

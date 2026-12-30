@@ -15,6 +15,8 @@ export interface Word {
   latin: string
   meaning: Text
   pictureUrl: string
+  /** A clue in Tamil, or null when there is none that may be shown. */
+  hint: { tamil: string; latin: string; approved: boolean } | null
   approved: boolean
 }
 

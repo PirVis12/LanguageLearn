@@ -2,16 +2,20 @@ import { useLanguage } from '../../../shared/language'
 import { Choice } from './Choice'
 import styles from './Choice.module.css'
 import type { Exercise, ExerciseProps } from './exercise'
+import { StartHint } from './Hint'
+import { startOf } from './letters'
 import { TamilWord } from './TamilWord'
 
 function ChooseWord(props: ExerciseProps) {
   const { language, t } = useLanguage()
-  const { word } = props
+  const { word, options } = props
+  const others = options.map((option) => option.tamil)
   return (
     <Choice
       {...props}
       title={t.chooseWord}
       prompt={<img className={styles.picture} src={word.pictureUrl} alt={word.meaning[language]} />}
+      hint={<StartHint start={startOf(word.tamil, others)} />}
       renderOption={(option) => <TamilWord word={option} />}
       stacked
     />

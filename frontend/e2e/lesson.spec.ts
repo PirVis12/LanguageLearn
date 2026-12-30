@@ -8,7 +8,7 @@ async function expectAccessible(page: Page) {
 
 /** Does one step of a lesson right. Returns the word if the step shows a new one. */
 async function answer(page: Page, title: string) {
-  const word = page.locator('main [lang=ta]')
+  const word = page.locator('main [lang=ta]').first()
   if (title === 'Et nytt ord') return word.innerText()
 
   if (title === 'Hva betyr ordet?' || title === 'Oversett til norsk') {
@@ -255,4 +255,36 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
     expect(space, title).toBeGreaterThan(3)
     if (title === 'Et nytt ord') await page.getByRole('button', { name: 'Videre' }).click()
   }
+})
+
+test('hints help without giving the answer, and only approved ones are shown', async ({ page }) => {
+  await page.goto('/lessons/test-1')
+  const heading = page.getByRole('heading', { level: 1 })
+  const hint = page.getByRole('button', { name: 'Hint' })
+  const checked = new Set<string>()
+
+  for (let step = 0; step < 15; step++) {
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+    const title = await heading.innerText()
+    if (title === 'Et nytt ord') {
+      await expect(hint).toHaveCount(0)
+    } else if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
+      await hint.click()
+      await expect(page.locator('[data-hint]')).toHaveText(/^Starter med: t/)
+      await expect(page.locator('[data-hint]')).toBeFocused()
+      checked.add(title)
+    } else if ((await page.locator('main [lang=ta]').innerText()) === 'ta-sun') {
+      await hint.click()
+      await expect(page.getByText('clue-sun', { exact: true })).toBeVisible()
+      if (!checked.has(title)) await expectAccessible(page)
+      checked.add(title)
+    } else {
+      await expect(hint).toHaveCount(0)
+    }
+    await answer(page, title)
+    await page.getByRole('button', { name: 'Videre' }).click()
+  }
+  expect(checked.size).toBe(4)
+  // A hint costs no stars.
+  await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
 })

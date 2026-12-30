@@ -3,6 +3,7 @@ package com.languagelearn.content;
 import com.languagelearn.content.ThemeFile.LessonEntry;
 import com.languagelearn.content.ThemeFile.PictureEntry;
 import com.languagelearn.content.ThemeFile.WordEntry;
+import com.languagelearn.lesson.Hint;
 import com.languagelearn.lesson.Lesson;
 import com.languagelearn.lesson.Picture;
 import com.languagelearn.lesson.Theme;
@@ -67,7 +68,7 @@ public class ContentImporter implements ApplicationRunner {
         continue;
       }
       var lesson = new Lesson(entry.id());
-      visible.forEach(word -> lesson.addWord(toWord(word, files.isApproved(word, approvals))));
+      visible.forEach(word -> lesson.addWord(toWord(word, approvals)));
       lessons.add(lesson);
       visible.forEach(word -> shownPictures.add(word.picture().file()));
     }
@@ -84,7 +85,7 @@ public class ContentImporter implements ApplicationRunner {
     return hidden && !shownPictures.isEmpty() ? shownPictures.getFirst() : file.picture();
   }
 
-  private Word toWord(WordEntry word, boolean approved) {
+  private Word toWord(WordEntry word, Map<String, Approval> approvals) {
     return new Word(
         word.id(),
         word.tamil(),
@@ -92,7 +93,17 @@ public class ContentImporter implements ApplicationRunner {
         word.meaning().nb(),
         word.meaning().en(),
         toPicture(word.picture()),
-        approved);
+        toHint(word, approvals),
+        files.isApproved(word, approvals));
+  }
+
+  /** An unapproved hint stops here, also when its word is approved. */
+  private Hint toHint(WordEntry word, Map<String, Approval> approvals) {
+    boolean approved = files.isHintApproved(word, approvals);
+    if (word.hint() == null || !(approved || properties.showUnapproved())) {
+      return null;
+    }
+    return new Hint(word.hint().tamil(), word.hint().latin(), approved);
   }
 
   private Picture toPicture(PictureEntry picture) {

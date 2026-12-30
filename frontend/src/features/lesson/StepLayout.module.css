@@ -80,6 +80,10 @@
   flex: 0 1 17rem;
 }
 
+.footer:has([data-hint]) {
+  background: var(--hint-light);
+}
+
 .footer[data-answer='right'] {
   background: var(--right-light);
 }
@@ -95,8 +99,13 @@
 }
 
 @media (max-width: 799px) {
+  .footer {
+    column-gap: var(--space-3);
+  }
+
+  /* Two buttons fit next to each other, but a text gets its own row. */
   .footer > button {
-    flex: 1 1 100%;
+    flex: 1 1 8rem;
   }
 }
 

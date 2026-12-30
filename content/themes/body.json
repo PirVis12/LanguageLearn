@@ -18,6 +18,10 @@
             "nb": "hode",
             "en": "head"
           },
+          "hint": {
+            "tamil": "முடி இங்கே வளரும்",
+            "latin": "mudi inge valarum"
+          },
           "picture": {
             "file": "head.svg",
             "source": "scripts/draw-body.mjs",
@@ -32,6 +36,10 @@
           "meaning": {
             "nb": "øye",
             "en": "eye"
+          },
+          "hint": {
+            "tamil": "இதால் பார்ப்போம்",
+            "latin": "ithaal paarppom"
           },
           "picture": {
             "file": "eye.svg",
@@ -48,6 +56,10 @@
             "nb": "øre",
             "en": "ear"
           },
+          "hint": {
+            "tamil": "இதால் கேட்போம்",
+            "latin": "ithaal ketpom"
+          },
           "picture": {
             "file": "ear.svg",
             "source": "scripts/draw-body.mjs",
@@ -63,6 +75,10 @@
             "nb": "munn",
             "en": "mouth"
           },
+          "hint": {
+            "tamil": "இதால் சாப்பிடுவோம்",
+            "latin": "ithaal saappiduvom"
+          },
           "picture": {
             "file": "mouth.svg",
             "source": "scripts/draw-body.mjs",
@@ -77,6 +93,10 @@
           "meaning": {
             "nb": "hånd",
             "en": "hand"
+          },
+          "hint": {
+            "tamil": "இதில் ஐந்து விரல்கள் இருக்கும்",
+            "latin": "ithil ainthu viralgal irukkum"
           },
           "picture": {
             "file": "hand.svg",
@@ -98,6 +118,10 @@
             "nb": "hår",
             "en": "hair"
           },
+          "hint": {
+            "tamil": "தலையில் வளரும்",
+            "latin": "thalaiyil valarum"
+          },
           "picture": {
             "file": "hair.svg",
             "source": "scripts/draw-body.mjs",
@@ -112,6 +136,10 @@
           "meaning": {
             "nb": "nese",
             "en": "nose"
+          },
+          "hint": {
+            "tamil": "இதால் மணப்போம்",
+            "latin": "ithaal manappom"
           },
           "picture": {
             "file": "nose.svg",
@@ -128,6 +156,10 @@
             "nb": "tann",
             "en": "tooth"
           },
+          "hint": {
+            "tamil": "வாயில் இருக்கும், வெள்ளை நிறம்",
+            "latin": "vaayil irukkum, vellai niram"
+          },
           "picture": {
             "file": "tooth.svg",
             "source": "scripts/draw-body.mjs",
@@ -143,6 +175,10 @@
             "nb": "bein",
             "en": "leg"
           },
+          "hint": {
+            "tamil": "இதால் நடப்போம்",
+            "latin": "ithaal nadappom"
+          },
           "picture": {
             "file": "leg.svg",
             "source": "scripts/draw-body.mjs",
@@ -157,6 +193,10 @@
           "meaning": {
             "nb": "mage",
             "en": "stomach"
+          },
+          "hint": {
+            "tamil": "சாப்பாடு இங்கே போகும்",
+            "latin": "saappaadu inge pogum"
           },
           "picture": {
             "file": "stomach.svg",

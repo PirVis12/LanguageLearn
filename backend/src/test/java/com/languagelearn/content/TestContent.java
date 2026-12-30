@@ -66,6 +66,25 @@ public class TestContent {
     return this;
   }
 
+  /** Gives a word a hint, which is not approved. */
+  public TestContent hint(String id, String tamil) throws IOException {
+    Path file = dir.resolve("themes/food.json");
+    var word = "{\"id\": \"" + id + "\",";
+    var hint = " \"hint\": {\"tamil\": \"" + tamil + "\", \"latin\": \"latin-hint\"},";
+    Files.writeString(file, Files.readString(file).replace(word, word + hint));
+    return this;
+  }
+
+  public TestContent approveHint(String id) {
+    var files = files();
+    var approvals = files.readApprovals();
+    approvals.put(
+        ContentFiles.hintKey(id),
+        new Approval(LocalDate.of(2026, 1, 1), files.hintFingerprint(word(id))));
+    files.writeApprovals(approvals);
+    return this;
+  }
+
   public ContentFiles files() {
     return new ContentFiles(dir);
   }

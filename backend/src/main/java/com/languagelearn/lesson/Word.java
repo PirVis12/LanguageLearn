@@ -15,6 +15,7 @@ public class Word {
   private String meaningNb;
   private String meaningEn;
   @Embedded private Picture picture;
+  @Embedded private Hint hint;
   private boolean approved;
 
   @ManyToOne(fetch = FetchType.LAZY)
@@ -29,6 +30,7 @@ public class Word {
       String meaningNb,
       String meaningEn,
       Picture picture,
+      Hint hint,
       boolean approved) {
     this.id = id;
     this.tamil = tamil;
@@ -36,6 +38,7 @@ public class Word {
     this.meaningNb = meaningNb;
     this.meaningEn = meaningEn;
     this.picture = picture;
+    this.hint = hint;
     this.approved = approved;
   }
 
@@ -66,6 +69,11 @@ public class Word {
 
   public Picture getPicture() {
     return picture;
+  }
+
+  /** Null when the word has no hint that may be shown. */
+  public Hint getHint() {
+    return hint;
   }
 
   public boolean isApproved() {

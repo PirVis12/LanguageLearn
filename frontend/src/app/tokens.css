@@ -9,7 +9,8 @@
   --hibiscus: #b93a32;
   --white: #ffffff;
 
-  /* The bar below a question after an answer */
+  /* The bar below a question, with a hint or after an answer */
+  --hint-light: #fff3c4;
   --right-light: #d9f0e4;
   --wrong-light: #fbe3df;
 

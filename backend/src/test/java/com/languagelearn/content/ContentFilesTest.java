@@ -99,6 +99,40 @@ class ContentFilesTest {
         .hasMessageContaining("food.json");
   }
 
+  @Test
+  void aHintIsApprovedForItselfAndDoesNotTouchTheWord() throws IOException {
+    content.hint("one", "tamil-hint");
+    assertThat(isApproved()).isTrue();
+    assertThat(isHintApproved()).isFalse();
+
+    content.approveHint("one");
+    assertThat(isHintApproved()).isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"tamil-hint", "latin-hint", "tamil-one", "nb-one", "en-one"})
+  void changingTheHintOrItsWordRemovesTheApprovalOfTheHint(String text) throws IOException {
+    content.hint("one", "tamil-hint").approveHint("one");
+    Path file = dir.resolve("themes/food.json");
+    Files.writeString(file, Files.readString(file).replace(text, "changed"));
+
+    assertThat(isHintApproved()).isFalse();
+  }
+
+  @Test
+  void aHintMustNotContainTheAnswer() throws IOException {
+    content.hint("one", "it is tamil-one");
+
+    assertThatThrownBy(() -> content.files().readThemes())
+        .isInstanceOf(InvalidContentException.class)
+        .hasMessageContaining("the hint of one gives the answer away");
+  }
+
+  private boolean isHintApproved() {
+    var files = content.files();
+    return files.isHintApproved(content.word("one"), files.readApprovals());
+  }
+
   private boolean isApproved() {
     var files = content.files();
     return files.isApproved(content.word("one"), files.readApprovals());

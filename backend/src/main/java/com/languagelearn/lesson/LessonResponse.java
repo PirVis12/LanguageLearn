@@ -10,7 +10,10 @@ public record LessonResponse(String id, String themeId, List<WordResponse> words
       String latin,
       TextResponse meaning,
       String pictureUrl,
+      HintResponse hint,
       boolean approved) {}
+
+  public record HintResponse(String tamil, String latin, boolean approved) {}
 
   static LessonResponse from(Lesson lesson) {
     return new LessonResponse(
@@ -26,6 +29,11 @@ public record LessonResponse(String id, String themeId, List<WordResponse> words
         word.getLatin(),
         new TextResponse(word.getMeaningNb(), word.getMeaningEn()),
         "/media/pictures/" + word.getPicture().file(),
+        toHint(word.getHint()),
         word.isApproved());
+  }
+
+  private static HintResponse toHint(Hint hint) {
+    return hint == null ? null : new HintResponse(hint.tamil(), hint.latin(), hint.approved());
   }
 }

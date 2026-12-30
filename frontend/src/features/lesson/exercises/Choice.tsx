@@ -10,13 +10,14 @@ interface ChoiceProps extends ExerciseProps {
   /** What the child is asked about. */
   prompt: ReactNode
   renderOption: (option: Word) => ReactNode
+  hint: ReactNode
   /** Options below each other, for text. Otherwise they are side by side, for pictures. */
   stacked?: boolean
 }
 
 /** The shared part of every exercise where the child chooses the word that fits. */
 export function Choice(props: ChoiceProps) {
-  const { word, options, title, prompt, renderOption, stacked = false, onNext } = props
+  const { word, options, title, prompt, hint, renderOption, stacked = false, onNext } = props
   const [chosen, setChosen] = useState<string>()
   const answered = chosen !== undefined
 
@@ -31,7 +32,9 @@ export function Choice(props: ChoiceProps) {
       title={title}
       prompt={prompt}
       answer={answered ? (chosen === word.id ? 'right' : 'wrong') : undefined}
-      footer={answered && <Feedback word={word} wasRight={chosen === word.id} onNext={onNext} />}
+      footer={
+        answered ? <Feedback word={word} wasRight={chosen === word.id} onNext={onNext} /> : hint
+      }
     >
       <div className={stacked ? styles.stacked : styles.options}>
         {options.map((option) => (
