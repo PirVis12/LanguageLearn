@@ -53,7 +53,7 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 ### F5. Progress on the device
 - Stars and finished lessons are still there after closing the browser and after an app update.
 - "Delete my progress" asks "Are you sure?" first.
-- Known limit: progress does not move between devices, and is lost if browser data is cleared. Safari can also clear it after a period without use.
+- Known limit: without an account, progress is lost if browser data is cleared. Safari can also clear it after a period without use.
 
 ### F6. Approve content
 - A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, and asks for yes or no. It then asks about the hint of the word.
@@ -62,14 +62,22 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 
 ### F7. Front page
 - The app opens on a front page with its name in Tamil, the elephant, and one sentence about what it is. One large button leads to the map used last. It says "Continue" to a child who has played before.
-- Below that, it shows how the app works, and tells parents that it is free, has no adverts and works without an account, and stores stars and choices only on the device. This must always match what the app does.
+- Below that, it shows how the app works, and tells parents that it is free, has no adverts and works without an account, and stores stars and choices only in the browser when there is no account. This must always match what the app does.
 - Tamil words there come from the API like all others, so that a word that loses its approval disappears from it. The page works without them.
 
 ### F8. Account for adults
 - An adult can create an account with a username and a password, log in and log out. The app asks for no email address or real name, and works the same without an account.
 - The adult stays logged in until 30 days pass without use, also when the app or computer restarts.
 - A wrong username and a wrong password give the same message. After five wrong passwords, each new attempt has to wait longer.
-- Stars are not stored on the account yet.
+
+### F9. Children on the account
+- The adult adds, changes and removes children. A child has only a nickname and an animal. Each child in a family has a different animal, so there can be eight.
+- The child chooses who is playing by pressing their animal, without a password. The animal is shown on the map, and pressing it lets another child take over.
+- Each child has their own stars on each map, stored on the account. They are still there after the browser is cleared, the app is restarted, or a lesson is changed or hidden for a while.
+- The adult can move the stars that were in the browser before to one child.
+- If saving fails, the child sees a friendly message and can go on. The stars are saved later.
+- "Delete my progress" affects only the child who plays.
+- One account can never read or change the children of another.
 
 ### Quality
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
@@ -100,13 +108,16 @@ On the server:
 - **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), hint, picture, approval
 - **Picture:** file, description (nb, en), source, author, licence, cropped
 - **Approval:** date, and a fingerprint of the content that was approved
-- **Account:** username, hashed password, date created. The only thing here about a person
+- **Account:** username, hashed password, date created
+- **Child:** account, nickname, animal
+- **Result:** child, map, lesson id, best stars, date finished
 - **Session:** who is logged in, and when it was last used
 
 On the device only:
 
 - **Settings:** language, the map used last, and whether the map moves
-- **Lesson result:** map, lesson id, best stars, date finished
+- **Lesson result** without an account: map, lesson id, best stars, date finished
+- **Copy of the results** for each child who has played here, by id and without the nickname, and who played last. Removed at logout
 
 ## Out of scope for version 1
 
