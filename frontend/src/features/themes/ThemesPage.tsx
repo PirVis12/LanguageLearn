@@ -20,6 +20,7 @@ import { isOpen, nextLesson, STARS_TO_UNLOCK } from '../progress/unlock'
 import { createLayout, wideMapHeight } from './map/layout'
 import { LessonMap, type Stop } from './map/LessonMap'
 import styles from './ThemesPage.module.css'
+import { wantsLessMotion } from '../../shared/motion'
 
 export function ThemesPage({ track }: { track: Track }) {
   const { t } = useLanguage()
@@ -107,7 +108,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   // the padlock on the next lesson has opened.
   useEffect(() => {
     if (from === undefined) return
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = wantsLessMotion()
     const timer = setTimeout(
       () => {
         setSelected((current) => (current === from ? target : current))

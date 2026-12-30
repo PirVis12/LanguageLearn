@@ -54,6 +54,67 @@ test('a lesson has no movement that goes on and on', async ({ page }) => {
   expect(await endless(page)).toBe(0)
 })
 
+test('a child can answer a new question at once, while the old one slides out', async ({
+  page,
+}) => {
+  await page.goto('/read/lessons/test-1')
+  const heading = page.getByRole('heading', { level: 1 })
+  await expect(page.locator('[data-friend]')).toHaveAttribute('data-feeling', 'curious')
+  await answer(page, await heading.innerText())
+  await expect(page.locator('[data-friend]')).toHaveAttribute('data-feeling', 'happy')
+  expect(await endless(page)).toBe(0)
+
+  // In one go inside the page, so that nothing has time to finish.
+  const result = await page.evaluate(async () => {
+    const press = (selector: string) => document.querySelector<HTMLElement>(selector)?.click()
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    press('section > :last-child button')
+    await nextFrame()
+    const leaving = document.querySelectorAll('body > [inert]').length
+    press('[data-task] button')
+    await nextFrame()
+    return { leaving, answered: document.querySelectorAll('main [data-answer]').length }
+  })
+  expect(result).toEqual({ leaving: 1, answered: 1 })
+  await expect(page.locator('body > [inert]')).toHaveCount(0)
+})
+
+for (const track of ['read', 'write']) {
+  test(`nothing moves in a lesson on the ${track} map with less motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`/${track}/lessons/test-1`)
+    const still = async () => {
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+      await expect(page.locator('body > [inert]')).toHaveCount(0)
+    }
+    for (let step = 0; step < STEPS; step++) {
+      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+      await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
+      await still()
+      await page.getByRole('button', { name: 'Videre' }).click()
+      await still()
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hurra!')
+    await still()
+  })
+}
+
+test('a letter moves from its tile to its place in the word', async ({ page }) => {
+  await page.goto('/write/lessons/test-1')
+  const tile = page.getByRole('button', { name: 't', exact: true, pressed: false }).first()
+  await expect(tile).toBeVisible()
+  const moving = await tile.evaluate((button: HTMLElement) => {
+    button.click()
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        resolve(document.querySelector('[role=status] span')?.getAnimations().length)
+      })
+    })
+  })
+  expect(moving).toBe(1)
+  await expect(page.getByRole('status')).toHaveText('t')
+})
+
 test('a place on the map reacts, and can do it again', async ({ page }) => {
   await page.goto('/read')
   const place = page.getByRole('button', { name: 'Prøve: se hva som skjer' })

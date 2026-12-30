@@ -4,12 +4,41 @@
   width: clamp(3.5rem, 14vw, 14rem);
 }
 
-.guide[data-mood='happy'] > :first-child {
-  animation: dance 1.3s ease-in-out;
+.guide[data-move='somersault'] > :first-child {
+  animation: somersault 1.3s ease-in-out;
+}
+
+.guide[data-move='bounce'] > :first-child {
+  transform-origin: 50% 100%;
+  animation: bounce 0.45s 3 ease-in-out;
+}
+
+.guide[data-move='twirl'] > :first-child {
+  animation: twirl 1.2s ease-in-out;
+}
+
+.guide[data-move='rock'] > :first-child {
+  transform-origin: 50% 100%;
+  animation: rock 0.65s 2 ease-in-out;
 }
 
 .guide[data-mood='kind'] > :first-child {
   animation: nod 0.7s;
+}
+
+.comfort {
+  position: absolute;
+  top: -10%;
+  left: 5%;
+  z-index: 2;
+  width: 28%;
+  overflow: visible;
+  fill: var(--lotus);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: comfort 0.9s ease-out;
 }
 
 .party {
@@ -44,7 +73,54 @@
   fill: var(--water);
 }
 
-@keyframes dance {
+@keyframes comfort {
+  from {
+    opacity: 0;
+    transform: translateY(80%) scale(0.3);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-10%) scale(1.15);
+  }
+}
+
+@keyframes bounce {
+  15%,
+  85% {
+    transform: scale(1.1, 0.86);
+  }
+
+  50% {
+    transform: translateY(-38%) scale(0.95, 1.07);
+  }
+}
+
+@keyframes twirl {
+  25% {
+    transform: translateY(-20%) scaleX(-1);
+  }
+
+  50% {
+    transform: scaleX(1);
+  }
+
+  75% {
+    transform: translateY(-20%) scaleX(-1);
+  }
+}
+
+@keyframes rock {
+  25% {
+    transform: rotate(-16deg);
+  }
+
+  75% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes somersault {
   15% {
     transform: translateY(-34%) rotate(-14deg);
   }

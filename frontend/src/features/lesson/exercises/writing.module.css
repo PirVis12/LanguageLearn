@@ -14,6 +14,12 @@
   line-height: 1.4;
 }
 
+.written span {
+  position: relative;
+  /* A letter on its way passes in front of the tiles. */
+  z-index: 1;
+}
+
 .tiles {
   display: flex;
   flex-wrap: wrap;

@@ -10,6 +10,7 @@ export function Stars({ count, large = false }: { count: number; large?: boolean
         <svg
           key={star}
           viewBox="0 0 24 24"
+          data-earned={star <= count || undefined}
           className={star <= count ? styles.earned : styles.empty}
         >
           <path d={STAR} />

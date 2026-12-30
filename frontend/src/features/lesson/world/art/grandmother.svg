@@ -2,6 +2,7 @@
 <g stroke="#23302b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 <path d="M34 196Q38 112 100 112T166 196Z" fill="#6d4c9f"/>
 <path d="M118 114Q150 120 160 160L76 196H44Q100 170 118 114Z" fill="#ffb627"/>
+<g data-part="head">
 <circle cx="100" cy="18" r="18" fill="#cfd6d4"/>
 <circle cx="100" cy="68" r="46" fill="#b87a50"/>
 <path d="M54 66Q56 20 100 20T146 66Q128 34 100 34T54 66Z" fill="#cfd6d4"/>
@@ -12,5 +13,6 @@
 <circle cx="88" cy="66" r="2.500" fill="#fff" stroke="none"/>
 <circle cx="122" cy="68" r="7" fill="#23302b" stroke="none"/>
 <circle cx="124" cy="66" r="2.500" fill="#fff" stroke="none"/>
+</g>
 </g>
 </svg>

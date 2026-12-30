@@ -15,6 +15,7 @@
   padding: var(--space-2) clamp(var(--space-3), 4vw, 4rem);
 }
 
+.leaving h1,
 .step h1 {
   padding: 0 var(--space-4);
   border-radius: var(--radius-button);
@@ -31,11 +32,6 @@
   max-width: 100%;
 }
 
-.friend {
-  flex: none;
-  width: clamp(3.5rem, 13vw, 14rem);
-}
-
 .speech {
   position: relative;
   min-width: 0;
@@ -43,6 +39,36 @@
   border: 3px solid var(--ink);
   border-radius: var(--radius-card);
   background: var(--white);
+}
+
+/*
+ * A new question slides in while the old one slides out. The friends stay where they are. The child
+ * can answer at once. Not for the first question, which comes with the page.
+ */
+[data-moving] .task > :not(.asking),
+[data-moving] .speech {
+  animation: enter 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* A copy of the old question, only to look at. See slideAway.ts. */
+.leaving {
+  position: fixed;
+  text-align: center;
+  pointer-events: none;
+}
+
+.leaving * {
+  animation: none !important;
+}
+
+.leaving .task {
+  height: 100%;
+  animation: leave 0.25s ease forwards !important;
+}
+
+.leaving [data-friend],
+.leaving [data-mood] {
+  visibility: hidden;
 }
 
 /* The corner that points at the one who speaks. */
@@ -115,7 +141,19 @@
     gap: 0.625rem;
   }
 
-  .friend {
+  .asking [data-friend] {
     width: 3rem;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateX(-110vw);
   }
 }

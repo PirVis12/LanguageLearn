@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { pointAt, type MapLayout } from './layout'
+import { wantsLessMotion } from '../../../shared/motion'
 
 /** See Elephant.module.css. */
 const WALKING = 'walking'
@@ -42,7 +43,7 @@ export function useWalk(layout: MapLayout, stop: number) {
       }
     }
 
-    if (way === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (way === 0 || wantsLessMotion()) {
       place(target, false)
       return
     }

@@ -1,0 +1,158 @@
+.friend {
+  flex: none;
+  width: clamp(3.5rem, 13vw, 14rem);
+}
+
+.friend svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.friend [data-part] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* Curious: the head leans towards the question, and the crab stretches its eyes. */
+.friend[data-feeling='curious'] [data-part='head'] {
+  transform: rotate(7deg);
+  animation: look 0.7s;
+}
+
+.friend[data-feeling='curious'] [data-part='eyes'] {
+  transform: scaleY(1.15);
+  animation: look 0.7s;
+}
+
+/* The parrot flies up. */
+.friend[data-feeling='happy'][data-friend='parrot'] {
+  animation: fly 1.2s ease-in-out;
+}
+
+.friend[data-feeling='happy'] [data-part='wing'] {
+  transform-origin: 40% 10%;
+  animation: beat 0.15s 8 alternate ease-in-out;
+}
+
+/* The monkey jumps from side to side with its tail in the air. */
+.friend[data-feeling='happy'][data-friend='monkey'] {
+  animation: leap 1.2s ease-in-out;
+}
+
+.friend[data-feeling='happy'] [data-part='tail'] {
+  transform-origin: 100% 100%;
+  animation: swing 0.3s 4 alternate ease-in-out;
+}
+
+/* The grandmother wobbles her head, as one does when all is well. */
+.friend[data-feeling='happy'][data-friend='grandmother'] [data-part='head'] {
+  animation: wobble 0.6s 2 ease-in-out;
+}
+
+/* The peacock spreads its feathers. */
+.friend[data-feeling='happy'] [data-part='fan'] {
+  transform-origin: 50% 90%;
+  animation: spread 1.3s ease-in-out;
+}
+
+/* The crab runs sideways and claps. */
+.friend[data-feeling='happy'][data-friend='crab'] {
+  animation: scuttle 1.2s ease-in-out;
+}
+
+.friend[data-feeling='happy'] [data-part='left-claw'] {
+  transform-origin: 100% 100%;
+  animation: clap 0.2s 6 alternate ease-in-out;
+}
+
+.friend[data-feeling='happy'] [data-part='right-claw'] {
+  --clap: -16deg;
+
+  transform-origin: 0 100%;
+  animation: clap 0.2s 6 alternate ease-in-out;
+}
+
+@keyframes look {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes fly {
+  30%,
+  65% {
+    transform: translateY(-28%) rotate(-6deg);
+  }
+
+  48% {
+    transform: translateY(-20%) rotate(4deg);
+  }
+}
+
+@keyframes beat {
+  to {
+    transform: rotate(38deg) scaleX(0.8);
+  }
+}
+
+@keyframes leap {
+  25% {
+    transform: translate(-10%, -26%) rotate(-10deg);
+  }
+
+  50% {
+    transform: scale(1.08, 0.9);
+  }
+
+  75% {
+    transform: translate(10%, -26%) rotate(10deg);
+  }
+}
+
+@keyframes swing {
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes wobble {
+  25% {
+    transform: rotate(-9deg);
+  }
+
+  75% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes spread {
+  25% {
+    transform: scale(0.7);
+  }
+
+  60%,
+  80% {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+
+@keyframes scuttle {
+  25% {
+    transform: translateX(-14%);
+  }
+
+  50% {
+    transform: translateX(12%);
+  }
+
+  75% {
+    transform: translateX(-8%);
+  }
+}
+
+@keyframes clap {
+  to {
+    transform: rotate(var(--clap, 16deg));
+  }
+}
