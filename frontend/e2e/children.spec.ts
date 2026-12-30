@@ -147,7 +147,9 @@ test('a child can go on when the stars cannot be saved, and logging out leaves n
 
   await page.goto('/account')
   await page.getByRole('button', { name: 'Logg ut' }).click()
-  await expect(page.getByRole('alert')).toContainText('ikke lagret på kontoen ennå')
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'ikke lagret på kontoen ennå' }),
+  ).toBeVisible()
   await page.unroute('/api/children/*/results')
   // Opening the app again sends what is left.
   const sent = page.waitForResponse(

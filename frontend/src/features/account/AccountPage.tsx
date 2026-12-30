@@ -1,10 +1,16 @@
-import { useState, type SyntheticEvent } from 'react'
-import { ApiError, createAccount, getAccount, getChildren, logIn, logOut } from '../../shared/api'
+import { useRef, useState, type SyntheticEvent } from 'react'
+import {
+  createAccount,
+  getAccount,
+  getAccountData,
+  getChildren,
+  logIn,
+  logOut,
+} from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { focusOnMount } from '../../shared/focusOnMount'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
-import type { Texts } from '../../shared/texts'
 import form from '../../shared/form.module.css'
 import { Problem } from '../../shared/Problem'
 import { useLoad } from '../../shared/useLoad'
@@ -12,11 +18,14 @@ import { Children } from '../players/Children'
 import { usePlayers } from '../players/players'
 import { forgetChild, sendEverything } from '../progress/childCopy'
 import styles from './AccountPage.module.css'
+import { ChangePassword } from './ChangePassword'
+import { DeleteAccount } from './DeleteAccount'
+import { explain, isAllowed, isLoggedOut } from './password'
+import { PasswordField } from './PasswordField'
+import { StoredData } from './StoredData'
 
-// The same rules as in AccountService, so that most mistakes are explained before sending.
+// The same rule as in AccountService, so that most mistakes are explained before sending.
 const USERNAME = /^[\p{L}\p{M}\p{N}._-]{3,30}$/u
-const MIN_PASSWORD_LENGTH = 12
-const MAX_PASSWORD_BYTES = 72
 
 /** For adults. The app works without an account. */
 export function AccountPage() {
@@ -33,22 +42,36 @@ export function AccountPage() {
 function Account({ loggedInAs }: { loggedInAs: string | null }) {
   const [username, setUsername] = useState(loggedInAs)
   const [isNew, setIsNew] = useState(false)
+  const [notice, setNotice] = useState('')
+  const { t } = useLanguage()
   const { refresh } = usePlayers()
+
+  function leave(text: string) {
+    setNotice(text)
+    setIsNew(false)
+    setUsername(null)
+    void refresh()
+  }
 
   if (username !== null) {
     return (
       <LoggedIn
         username={username}
         onLogOut={() => {
-          setIsNew(false)
-          setUsername(null)
-          void refresh()
+          leave('')
+        }}
+        onDeleted={() => {
+          leave(t.account.deleted)
+        }}
+        onLoggedOut={() => {
+          leave(t.account.loggedOut)
         }}
       />
     )
   }
   return (
     <AccountForm
+      notice={notice}
       isNew={isNew}
       onSwitch={setIsNew}
       onLogIn={(name) => {
@@ -59,29 +82,68 @@ function Account({ loggedInAs }: { loggedInAs: string | null }) {
   )
 }
 
-function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => void }) {
+interface LoggedInProps {
+  username: string
+  onLogOut: () => void
+  onDeleted: () => void
+  onLoggedOut: () => void
+}
+
+function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps) {
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
+  const [logoutProblem, setLogoutProblem] = useState<string>()
   const [unsent, setUnsent] = useState(false)
+  const [changing, setChanging] = useState(false)
+  const [passwordChanges, setPasswordChanges] = useState(0)
+  const [notice, setNotice] = useState('')
+  const control = useRef<HTMLHeadingElement>(null)
   const { forget } = usePlayers()
+
+  /** The form that had focus is gone. */
+  function closeForm(text: string) {
+    setChanging(false)
+    setNotice(text)
+    control.current?.focus()
+  }
+
+  async function download() {
+    setProblem(undefined)
+    try {
+      const data = JSON.stringify(await getAccountData(), null, 2)
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'tamizhlingo.json'
+      link.click()
+      // Not at once, because the browser may not have started to read it.
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 60_000)
+    } catch (error) {
+      if (isLoggedOut(error)) onLoggedOut()
+      else setProblem(t.loadFailed)
+    }
+  }
 
   /** The copies of the stars are removed, so that nothing about the children is left here. */
   async function leave(evenIfUnsent: boolean) {
-    setProblem(undefined)
+    setLogoutProblem(undefined)
     try {
       // From the server, because the list on the screen may not have loaded yet.
       const children = (await getChildren()).map((child) => child.id)
       if (!(await sendEverything(children)) && !evenIfUnsent) {
         setUnsent(true)
-        setProblem(t.players.unsent)
+        setLogoutProblem(t.players.unsent)
         return
       }
       await logOut()
       forget()
       for (const child of children) await forgetChild(child)
       onLogOut()
-    } catch {
-      setProblem(t.loadFailed)
+    } catch (error) {
+      if (isLoggedOut(error)) onLoggedOut()
+      else setLogoutProblem(t.loadFailed)
     }
   }
 
@@ -90,25 +152,67 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
       <h1 ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {t.account.title}
       </h1>
-      <p>
-        {t.account.loggedInAs} <strong>{username}</strong>
-      </p>
+      {/* Above everything that loads, since a button that moves while it is pressed does nothing. */}
+      <div className={styles.loggedIn}>
+        <p>
+          {t.account.loggedInAs} <strong>{username}</strong>
+        </p>
+        <Button look="quiet" onClick={() => void leave(unsent)}>
+          {unsent ? t.players.logOutAnyway : t.account.logOut}
+        </Button>
+      </div>
+      <Problem text={logoutProblem} />
       <Children />
-      <Problem text={problem} />
-      <Button look="quiet" onClick={() => void leave(unsent)}>
-        {unsent ? t.players.logOutAnyway : t.account.logOut}
-      </Button>
+      <section className={styles.section}>
+        <h2 ref={control} tabIndex={-1}>
+          {t.account.control}
+        </h2>
+        <p role="status">{notice}</p>
+        {changing && (
+          <ChangePassword
+            username={username}
+            onLoggedOut={onLoggedOut}
+            onDone={() => {
+              setPasswordChanges(passwordChanges + 1)
+              closeForm(t.account.passwordChanged)
+            }}
+            onCancel={() => {
+              closeForm('')
+            }}
+          />
+        )}
+        <Problem text={problem} />
+        <div className={styles.buttons}>
+          {!changing && (
+            <Button
+              look="quiet"
+              onClick={() => {
+                setNotice('')
+                setChanging(true)
+              }}
+            >
+              {t.account.changePassword}
+            </Button>
+          )}
+          <Button look="quiet" onClick={() => void download()}>
+            {t.account.download}
+          </Button>
+          <DeleteAccount onDeleted={onDeleted} onLoggedOut={onLoggedOut} />
+        </div>
+      </section>
+      <StoredData passwordChanges={passwordChanges} />
     </div>
   )
 }
 
 interface AccountFormProps {
+  notice: string
   isNew: boolean
   onSwitch: (isNew: boolean) => void
   onLogIn: (username: string) => void
 }
 
-function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
+function AccountForm({ notice, isNew, onSwitch, onLogIn }: AccountFormProps) {
   const { t } = useLanguage()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -150,6 +254,7 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
       <h1 key={String(isNew)} ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {isNew ? t.account.create : t.account.logIn}
       </h1>
+      <p role="status">{notice}</p>
       <p>{t.account.about}</p>
       <label className={form.field}>
         {t.account.username}
@@ -166,21 +271,14 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
         />
       </label>
       {isNew && <p id="username-rule">{t.account.usernameRule}</p>}
-      <label className={form.field}>
-        {t.account.password}
-        <input
-          name="password"
-          type={visible ? 'text' : 'password'}
-          autoComplete={isNew ? 'new-password' : 'current-password'}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-describedby={isNew ? 'password-rule' : undefined}
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value)
-          }}
-        />
-      </label>
+      <PasswordField
+        label={t.account.password}
+        value={password}
+        onChange={setPassword}
+        isNew={isNew}
+        visible={visible}
+        describedBy={isNew ? 'password-rule' : undefined}
+      />
       {isNew && (
         <p id="password-rule">
           {t.account.passwordRule} {t.account.remember}
@@ -211,27 +309,4 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
       </Button>
     </form>
   )
-}
-
-function isAllowed(password: string) {
-  return (
-    Array.from(password).length >= MIN_PASSWORD_LENGTH &&
-    new TextEncoder().encode(password).length <= MAX_PASSWORD_BYTES
-  )
-}
-
-function explain(error: unknown, t: Texts) {
-  if (!(error instanceof ApiError)) return t.loadFailed
-  switch (error.status) {
-    case 400:
-      return `${t.account.usernameRule} ${t.account.passwordRule}`
-    case 401:
-      return t.account.wrong
-    case 409:
-      return t.account.taken
-    case 429:
-      return t.account.wait(Math.ceil((error.retryAfter ?? 60) / 60))
-    default:
-      return t.loadFailed
-  }
 }

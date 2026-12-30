@@ -122,6 +122,32 @@ const nb = {
     wrong: 'Feil brukernavn eller passord.',
     taken: 'Brukernavnet er opptatt. Velg et annet.',
     wait: (minutes: number) => `For mange forsøk. Prøv igjen om ${minutes} min.`,
+    stored: {
+      title: 'Dette er lagret',
+      account: (date: string) => `Brukernavnet ditt, og at kontoen ble laget ${date}.`,
+      password: 'Passordet ditt, men bare som en kode som ingen kan lese.',
+      logins: (count: number) =>
+        count === 1
+          ? 'Når du logget inn her, og når du sist brukte appen.'
+          : `At kontoen er logget inn ${count} steder, og når hvert av dem sist ble brukt.`,
+      child: (nickname: string, animal: string, stars: number) =>
+        `${nickname}: kallenavnet, dyret (${animal.toLowerCase()}) og resultatene fra leksjonene, til sammen ${stars} stjerner.`,
+      where: 'Alt ligger på datamaskinen som kjører appen, og sendes ikke til noen andre.',
+    },
+    control: 'Styr kontoen',
+    changePassword: 'Bytt passord',
+    oldPassword: 'Gammelt passord',
+    newPassword: 'Nytt passord',
+    showPasswords: 'Vis passordene',
+    savePassword: 'Lagre passordet',
+    passwordChanged: 'Passordet er byttet. Kontoen er logget ut alle andre steder.',
+    wrongPassword: 'Feil passord.',
+    download: 'Last ned alt',
+    delete: 'Slett kontoen',
+    deleteText:
+      'Kontoen, barna og alle stjernene deres blir borte, og de kan ikke hentes tilbake. Skriv passordet for å slette.',
+    deleted: 'Kontoen er slettet.',
+    loggedOut: 'Du er logget ut. Logg inn igjen for å fortsette.',
   },
   credits: 'Bilder og lisenser',
   creditsForAdults: 'For voksne. Lenkene åpner andre nettsider i en ny fane.',
@@ -259,6 +285,32 @@ const en: Texts = {
     wrong: 'Wrong username or password.',
     taken: 'The username is taken. Choose another one.',
     wait: (minutes) => `Too many attempts. Try again in ${minutes} min.`,
+    stored: {
+      title: 'What is stored',
+      account: (date) => `Your username, and that the account was created on ${date}.`,
+      password: 'Your password, but only as a code that nobody can read.',
+      logins: (count) =>
+        count === 1
+          ? 'When you logged in here, and when you last used the app.'
+          : `That the account is logged in at ${count} places, and when each was last used.`,
+      child: (nickname, animal, stars) =>
+        `${nickname}: the nickname, the animal (${animal.toLowerCase()}) and the results of the lessons, ${stars} stars in all.`,
+      where: 'Everything is on the computer that runs the app, and is not sent to anyone else.',
+    },
+    control: 'Control the account',
+    changePassword: 'Change the password',
+    oldPassword: 'Old password',
+    newPassword: 'New password',
+    showPasswords: 'Show the passwords',
+    savePassword: 'Save the password',
+    passwordChanged: 'The password is changed. The account is logged out everywhere else.',
+    wrongPassword: 'Wrong password.',
+    download: 'Download everything',
+    delete: 'Delete the account',
+    deleteText:
+      'The account, the children and all their stars will be gone, and you cannot get them back. Write the password to delete.',
+    deleted: 'The account has been deleted.',
+    loggedOut: 'You are logged out. Log in again to go on.',
   },
   credits: 'Pictures and licences',
   creditsForAdults: 'For adults. The links open other websites in a new tab.',

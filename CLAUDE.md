@@ -16,6 +16,7 @@
 - Tests use made-up words instead of Tamil, so nobody mistakes them for checked content
 - Everything must be free with no risk of a bill: no paid services, and no free tiers that need a payment card
 - Nothing about the child leaves the computer that runs the app: no analytics or requests to other sites. Accounts are optional, for adults only, and store as little as possible (ADR 6)
+- New data about an account or a child also goes in `AccountData` and in `StoredData.tsx`, because the adult is promised to see everything that is stored
 
 # Gotchas
 - The database volume holds accounts and exists nowhere else. Never delete it, and never run `docker compose down -v` on the project `languagelearn`

@@ -18,6 +18,11 @@
   line-height: 1.2;
 }
 
+.dialog label,
+.dialog [role='alert'] {
+  margin-top: var(--space-3);
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

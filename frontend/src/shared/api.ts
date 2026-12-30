@@ -103,6 +103,28 @@ export function logOut() {
   return send('POST', '/api/logout')
 }
 
+/** The same as AccountData in the backend: everything that is stored about the account. */
+export interface AccountData {
+  username: string
+  createdAt: string
+  logins: { since: string; lastUsed: string }[]
+  children: { nickname: string; animal: string; results: StoredResult[] }[]
+}
+
+export function getAccountData(signal?: AbortSignal) {
+  return getJson('/api/account/data', signal) as Promise<AccountData>
+}
+
+/** Logs out everywhere else. The status is 422 when the old password is wrong. */
+export function changePassword(password: string, newPassword: string) {
+  return send('PUT', '/api/account/password', { password, newPassword })
+}
+
+/** The status is 422 when the password is wrong. */
+export function deleteAccount(password: string) {
+  return send('POST', '/api/account/delete', { password })
+}
+
 /** A child on the account. Nothing more than this is stored, except the stars. */
 export interface Child {
   id: number

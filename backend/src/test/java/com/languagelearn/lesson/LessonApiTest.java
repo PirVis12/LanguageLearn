@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.languagelearn.TestcontainersConfiguration;
+import com.languagelearn.account.AccountService;
 import com.languagelearn.content.ContentImporter;
 import com.languagelearn.content.ContentProperties;
 import com.languagelearn.content.TestContent;
@@ -24,6 +25,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -38,6 +41,8 @@ class LessonApiTest {
 
   @Autowired MockMvc mvc;
   @Autowired ThemeRepository themes;
+  @Autowired AccountService accounts;
+  @Autowired JdbcTemplate jdbc;
   @Autowired TransactionTemplate transaction;
 
   @DynamicPropertySource
@@ -145,13 +150,20 @@ class LessonApiTest {
   void onlyPicturesAreServed() throws Exception {
     mvc.perform(get("/media/pictures/one.jpg")).andExpect(status().isOk());
     // Not even to somebody who is logged in.
-    mvc.perform(get("/media/approvals.json").with(user("parent"))).andExpect(status().isNotFound());
+    mvc.perform(get("/media/approvals.json").with(user(parent()))).andExpect(status().isNotFound());
   }
 
   @Test
   void theApiDoesNotAcceptData() throws Exception {
-    mvc.perform(post("/api/themes").with(user("parent")).with(csrf()))
+    mvc.perform(post("/api/themes").with(user(parent())).with(csrf()))
         .andExpect(status().isMethodNotAllowed());
+  }
+
+  private UserDetails parent() {
+    jdbc.update(
+        "insert ignore into account (username, password_hash, created_at)"
+            + " values ('parent', 'x', now())");
+    return accounts.findUser("parent");
   }
 
   private void importContent(boolean showUnapproved) {

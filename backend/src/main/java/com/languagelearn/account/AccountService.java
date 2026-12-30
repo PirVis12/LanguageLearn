@@ -6,8 +6,6 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,10 +37,7 @@ public class AccountService {
     if (!isUsername(username)) {
       throw new InvalidAccountException("The username must be 3-30 letters or digits");
     }
-    if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
-        || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-      throw new InvalidAccountException("The password is too short or too long");
-    }
+    requireGoodPassword(password);
     var account = new Account(username, passwords.encode(password), Instant.now());
     try {
       accounts.saveAndFlush(account);
@@ -55,15 +50,19 @@ public class AccountService {
   }
 
   /** For Spring Security. */
-  public UserDetails findUser(String username) {
+  public AccountUser findUser(String username) {
     return accounts
         .findByUsername(normalize(username))
         .map(account ->
-            User.withUsername(account.getUsername())
-                .password(account.getPasswordHash())
-                .authorities("ACCOUNT")
-                .build())
+            new AccountUser(account.getId(), account.getUsername(), account.getPasswordHash()))
         .orElseThrow(() -> new UsernameNotFoundException("No such account"));
+  }
+
+  static void requireGoodPassword(String password) {
+    if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
+        || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+      throw new InvalidAccountException("The password is too short or too long");
+    }
   }
 
   static boolean isUsername(String normalized) {
@@ -76,6 +75,8 @@ public class AccountService {
    */
   static String normalize(String username) {
     if (username == null) return "";
-    return Normalizer.normalize(username, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).strip();
+    String lower = Normalizer.normalize(username, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+    // Again, because a small letter can exist together with its mark when the capital does not.
+    return Normalizer.normalize(lower, Normalizer.Form.NFKC).strip();
   }
 }

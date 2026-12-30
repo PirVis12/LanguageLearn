@@ -4,16 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import com.languagelearn.TestcontainersConfiguration;
 import com.languagelearn.content.TestContent;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +41,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
@@ -46,6 +54,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @ExtendWith(OutputCaptureExtension.class)
 class AccountApiTest {
   private static final String PASSWORD = "correct horse battery";
+  private static final String NEW_PASSWORD = "another long password";
 
   @TempDir static Path dir;
 
@@ -296,6 +305,240 @@ class AccountApiTest {
           Stream.concat(Stream.of(cookies), Stream.of(token)).toArray(Cookie[]::new));
       request.addHeader("X-XSRF-TOKEN", token.getValue());
       return request;
+    };
+  }
+
+  @Test
+  void anAdultSeesEverythingThatIsStoredButNotThePassword() throws Exception {
+    Cookie session = accountWithChild("parent", "Sunny");
+    accountWithChild("other", "Leaf");
+
+    String data =
+        bodyOf(
+            mvc.perform(get("/api/account/data").cookie(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("parent"))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty())
+                .andExpect(jsonPath("$.logins.length()").value(1))
+                .andExpect(jsonPath("$.logins[0].lastUsed").isNotEmpty())
+                .andExpect(jsonPath("$.children.length()").value(1))
+                .andExpect(jsonPath("$.children[0].nickname").value("Sunny"))
+                .andExpect(jsonPath("$.children[0].animal").value("owl"))
+                .andExpect(jsonPath("$.children[0].results[0].lessonId").value("food-1"))
+                .andExpect(jsonPath("$.children[0].results[0].stars").value(2)));
+
+    // Also when the computer is not in the time zone of the database.
+    assertThat(Instant.parse(JsonPath.read(data, "$.createdAt")))
+        .isBetween(Instant.now().minusSeconds(60), Instant.now().plusSeconds(1));
+    assertThat(data).doesNotContain("bcrypt", session.getValue(), "Leaf");
+  }
+
+  @Test
+  void aNewPasswordLogsOutEverywhereElse() throws Exception {
+    create("parent", PASSWORD);
+    create("other", PASSWORD);
+    Cookie here = sessionOf(logIn("parent", PASSWORD));
+    Cookie elsewhere = sessionOf(logIn("parent", PASSWORD));
+    Cookie other = sessionOf(logIn("other", PASSWORD));
+
+    Cookie renewed =
+        sessionOf(changePassword(here, PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent()));
+
+    assertThat(userOf(renewed)).isEqualTo("parent");
+    assertThat(userOf(here)).isNull();
+    assertThat(userOf(elsewhere)).isNull();
+    assertThat(userOf(other)).isEqualTo("other");
+    logIn("parent", PASSWORD).andExpect(status().isUnauthorized());
+    logIn("parent", NEW_PASSWORD).andExpect(status().isNoContent());
+    logIn("other", PASSWORD).andExpect(status().isNoContent());
+  }
+
+  @Test
+  void aNewPasswordNeedsTheOldOneAndFollowsTheRules() throws Exception {
+    create("parent", PASSWORD);
+    Cookie session = sessionOf(logIn("parent", PASSWORD));
+
+    changePassword(session, "wrong", NEW_PASSWORD).andExpect(status().isUnprocessableContent());
+    changePassword(session, PASSWORD, "too short").andExpect(status().isBadRequest());
+    mvc.perform(
+            put("/api/account/password")
+                .with(csrf(session))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+        .andExpect(status().isBadRequest());
+
+    assertThat(userOf(session)).isEqualTo("parent");
+    logIn("parent", PASSWORD).andExpect(status().isNoContent());
+  }
+
+  @Test
+  void aDeletedAccountIsGoneFromTheDatabase() throws Exception {
+    Cookie session = accountWithChild("parent", "Sunny");
+    Cookie elsewhere = sessionOf(logIn("parent", PASSWORD));
+    Cookie other = accountWithChild("other", "Leaf");
+
+    delete(session, "wrong").andExpect(status().isUnprocessableContent());
+    assertThat(accounts()).isEqualTo(2);
+    delete(session, PASSWORD).andExpect(status().isNoContent());
+
+    for (String table :
+        new String[] {
+          "account", "child", "lesson_result", "SPRING_SESSION", "SPRING_SESSION_ATTRIBUTES"
+        }) {
+      assertThat(jdbc.queryForObject("select count(*) from " + table, Integer.class))
+          .as(table)
+          .isOne();
+    }
+    assertThat(jdbc.queryForList("select nickname from child", String.class))
+        .containsExactly("Leaf");
+    assertThat(jdbc.queryForList("select PRINCIPAL_NAME from SPRING_SESSION", String.class))
+        .containsExactly("other");
+    assertThat(userOf(other)).isEqualTo("other");
+
+    // Somebody else takes the username. The old logins must not work for them.
+    create("parent", NEW_PASSWORD).andExpect(status().isCreated());
+    assertThat(userOf(session)).isNull();
+    assertThat(userOf(elsewhere)).isNull();
+  }
+
+  /**
+   * Spring Session finds the logins of an account by a name that a request which started earlier
+   * can write back, and a login can finish just after the others were removed. Neither may give
+   * access.
+   */
+  @Test
+  void aLoginThatWasNotRemovedDoesNotWorkAfterwards() throws Exception {
+    create("parent", PASSWORD);
+    Cookie here = sessionOf(logIn("parent", PASSWORD));
+    Cookie missed = sessionOf(logIn("parent", PASSWORD));
+    hideFromSearch(missed);
+    changePassword(here, PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+
+    mvc.perform(get("/api/children").cookie(missed)).andExpect(status().isUnauthorized());
+    assertThat(userOf(missed)).isNull();
+
+    Cookie last = sessionOf(logIn("parent", NEW_PASSWORD));
+    Cookie missedAgain = sessionOf(logIn("parent", NEW_PASSWORD));
+    hideFromSearch(missedAgain);
+    delete(last, NEW_PASSWORD).andExpect(status().isNoContent());
+    create("parent", NEW_PASSWORD).andExpect(status().isCreated());
+
+    mvc.perform(get("/api/children").cookie(missedAgain)).andExpect(status().isUnauthorized());
+    assertThat(userOf(missedAgain)).isNull();
+  }
+
+  /** Otherwise a request that started before the change could give the old cookie access again. */
+  @Test
+  void aNewPasswordGivesANewSessionAndNotOnlyANewId() throws Exception {
+    create("parent", PASSWORD);
+    Cookie session = sessionOf(logIn("parent", PASSWORD));
+    String before = jdbc.queryForObject("select PRIMARY_ID from SPRING_SESSION", String.class);
+
+    changePassword(session, PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+
+    assertThat(jdbc.queryForList("select PRIMARY_ID from SPRING_SESSION", String.class))
+        .hasSize(1)
+        .doesNotContain(before);
+  }
+
+  /** The password would otherwise be checked for another account than the one that is changed. */
+  @Test
+  void aUsernameIsTheSameHoweverManyTimesItIsNormalized() {
+    String once = AccountService.normalize("J\u030Cones");
+
+    assertThat(AccountService.normalize(once)).isEqualTo(once);
+  }
+
+  private void hideFromSearch(Cookie session) {
+    String id = new String(Base64.getDecoder().decode(session.getValue()), StandardCharsets.UTF_8);
+    assertThat(
+            jdbc.update("update SPRING_SESSION set PRINCIPAL_NAME = 'z' where SESSION_ID = ?", id))
+        .isOne();
+  }
+
+  @Test
+  void guessingThePasswordOfALoggedInAccountHasToWaitToo() throws Exception {
+    create("parent", PASSWORD);
+    Cookie session = sessionOf(logIn("parent", PASSWORD));
+    for (int i = 0; i < 3; i++) delete(session, "wrong");
+    for (int i = 0; i < 2; i++) changePassword(session, "wrong", NEW_PASSWORD);
+
+    delete(session, PASSWORD)
+        .andExpect(status().isTooManyRequests())
+        .andExpect(header().exists("Retry-After"));
+    changePassword(session, PASSWORD, NEW_PASSWORD).andExpect(status().isTooManyRequests());
+    assertThat(accounts()).isOne();
+  }
+
+  @Test
+  void theAccountCannotBeReadOrChangedWithoutLoginOrToken() throws Exception {
+    create("parent", PASSWORD);
+    Cookie session = sessionOf(logIn("parent", PASSWORD));
+    String passwords = passwords(PASSWORD, NEW_PASSWORD);
+
+    mvc.perform(get("/api/account/data")).andExpect(status().isUnauthorized());
+    for (var request :
+        List.of(
+            (Supplier<MockHttpServletRequestBuilder>) () -> put("/api/account/password"),
+            () -> post("/api/account/delete"))) {
+      mvc.perform(
+              request.get().with(csrf()).contentType(MediaType.APPLICATION_JSON).content(passwords))
+          .andExpect(status().isUnauthorized());
+      mvc.perform(
+              request
+                  .get()
+                  .cookie(session)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(passwords))
+          .andExpect(status().isForbidden());
+    }
+    assertThat(userOf(session)).isEqualTo("parent");
+  }
+
+  private Cookie accountWithChild(String username, String nickname) throws Exception {
+    create(username, PASSWORD);
+    jdbc.update(
+        "insert into child (account_id, nickname, animal)"
+            + " select id, ?, 'owl' from account where username = ?",
+        nickname,
+        username);
+    jdbc.update(
+        "insert into lesson_result select id, 'read', 'food-1', 2, '2026-01-02' from child"
+            + " where nickname = ?",
+        nickname);
+    return sessionOf(logIn(username, PASSWORD));
+  }
+
+  private String userOf(Cookie session) throws Exception {
+    return JsonPath.read(bodyOf(mvc.perform(get("/api/account").cookie(session))), "$.username");
+  }
+
+  private ResultActions changePassword(Cookie session, String old, String next) throws Exception {
+    return mvc.perform(
+        put("/api/account/password")
+            .with(csrf(session))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(passwords(old, next)));
+  }
+
+  private ResultActions delete(Cookie session, String password) throws Exception {
+    return mvc.perform(
+        post("/api/account/delete")
+            .with(csrf(session))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(passwords(password, "")));
+  }
+
+  private static String passwords(String password, String next) {
+    return "{\"password\": \"%s\", \"newPassword\": \"%s\"}".formatted(password, next);
+  }
+
+  /** The token together with the cookie of a login. */
+  private RequestPostProcessor csrf(Cookie session) throws Exception {
+    RequestPostProcessor token = csrf();
+    return request -> {
+      request.setCookies(session);
+      return token.postProcessRequest(request);
     };
   }
 

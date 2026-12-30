@@ -19,6 +19,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.savedrequest.NullRequestCache;
@@ -29,9 +30,11 @@ public class SecurityConfig {
   private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
   private final JsonMapper json;
+  private final StoredAccounts accounts;
 
-  public SecurityConfig(JsonMapper json) {
+  public SecurityConfig(JsonMapper json, StoredAccounts accounts) {
     this.json = json;
+    this.accounts = accounts;
   }
 
   @Bean
@@ -62,6 +65,8 @@ public class SecurityConfig {
                 .logoutUrl("/api/logout")
                 .logoutSuccessHandler(
                     new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+        // Before the filter that treats those without a login as visitors.
+        .addFilterBefore(new LoginCheck(accounts), AnonymousAuthenticationFilter.class)
         // The page reads the token from a cookie and sends it in a header. Other sites cannot.
         .csrf(CsrfConfigurer::spa)
         // Otherwise a visitor without an account gets a session.
@@ -73,7 +78,7 @@ public class SecurityConfig {
 
   /** Bcrypt with a salt. The name of the method is stored too, so it can be replaced later. */
   @Bean
-  PasswordEncoder passwordEncoder() {
+  static PasswordEncoder passwordEncoder() {
     return PasswordEncoderFactories.createDelegatingPasswordEncoder();
   }
 
