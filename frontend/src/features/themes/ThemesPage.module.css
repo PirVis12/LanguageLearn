@@ -56,3 +56,11 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+.credits {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin-top: var(--space-4);
+  color: var(--ink);
+}

@@ -30,7 +30,13 @@ const words = Object.entries(colours).map(([id, colour]) => {
     tamil: `ta-${id}`,
     latin: `latin-${id}`,
     meaning: { nb: `nb-${id}`, en: `en-${id}` },
-    picture: { file: `${id}.svg`, source: 'test', author: 'test', licence: 'CC0' },
+    picture: {
+      file: `${id}.svg`,
+      source: `https://example.org/${id}`,
+      author: `author-${id}`,
+      licence: id === 'sun' ? 'CC BY 4.0' : 'CC0',
+      cropped: id === 'sun',
+    },
   }
   writeFileSync(join(dir, 'pictures', `${id}.svg`), picture)
   if (id !== 'secret') {

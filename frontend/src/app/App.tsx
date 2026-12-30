@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router'
+import { CreditsPage } from '../features/credits/CreditsPage'
 import { LessonPage } from '../features/lesson/LessonPage'
 import { ThemesPage } from '../features/themes/ThemesPage'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
@@ -21,6 +22,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<ThemesPage />} />
           <Route path="/lessons/:lessonId" element={<LessonPage />} />
+          <Route path="/credits" element={<CreditsPage />} />
           <Route path="*" element={<Message text={t.pageNotFound} />} />
         </Routes>
       </main>

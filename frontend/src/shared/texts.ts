@@ -28,6 +28,12 @@ const nb = {
   doneText: (count: number) => `Du har øvd på ${count} ord.`,
   playAgain: 'En gang til',
   backToThemes: 'Ferdig',
+  credits: 'Bilder og lisenser',
+  creditsForAdults: 'For voksne. Lenkene åpner andre nettsider i en ny fane.',
+  creditsDrawings: 'Tegningene er laget for denne appen.',
+  photoBy: (author: string) => `Foto: ${author}`,
+  cropped: 'Beskåret og forminsket',
+  originalPhoto: 'Originalbilde',
 }
 
 export type Texts = typeof nb
@@ -60,6 +66,12 @@ const en: Texts = {
   doneText: (count) => `You have practised ${count} words.`,
   playAgain: 'One more time',
   backToThemes: 'Done',
+  credits: 'Pictures and licences',
+  creditsForAdults: 'For adults. The links open other websites in a new tab.',
+  creditsDrawings: 'The drawings were made for this app.',
+  photoBy: (author) => `Photo: ${author}`,
+  cropped: 'Cropped and resized',
+  originalPhoto: 'Original photo',
 }
 
 export const texts: Record<Language, Texts> = { nb, en }
