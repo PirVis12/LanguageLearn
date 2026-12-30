@@ -18,4 +18,4 @@ Then open http://127.0.0.1:5173.
 - Add or approve words: [content/README.md](content/README.md)
 - Add a new kind of exercise: make a file in `frontend/src/features/lesson/exercises/` and add it to `lessonPlan.ts`
 - What we are building: [docs/SPEC.md](docs/SPEC.md)
-- Check that everything works: `./scripts/check.sh`
+- Check that everything works: `./scripts/check.sh`. The first time, and after an update of Playwright, get its test browsers with `cd frontend && npx playwright install chromium firefox webkit`
