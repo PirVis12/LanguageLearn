@@ -95,31 +95,35 @@ for (const [width, height] of [
   [1280, 720],
   [1920, 950],
 ] as const) {
-  test(`all pictures in a lesson are equally large at ${width} x ${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.goto('/read/lessons/test-1')
-    const sizes = new Set<string>()
-    for (let step = 0; step < STEPS; step++) {
-      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
-      const screen = await page.evaluate(() => ({
-        pictures: [...document.querySelectorAll('img[src*="/media/"]')].map((picture) => {
-          const { width, height } = picture.getBoundingClientRect()
-          return `${Math.round(width)} x ${Math.round(height)}`
-        }),
-        width: document.documentElement.scrollWidth,
-        height: document.documentElement.scrollHeight,
-      }))
-      screen.pictures.forEach((size) => sizes.add(size))
-      const title = await page.getByRole('heading', { level: 1 }).innerText()
-      // Everything is on the screen, without scrolling.
-      expect(screen.width, title).toBeLessThanOrEqual(width)
-      expect(screen.height, title).toBeLessThanOrEqual(height)
-      await answer(page, title)
-      await expect(page.getByRole('button', { name: 'Videre' })).toBeInViewport({ ratio: 1 })
-      await page.getByRole('button', { name: 'Videre' }).click()
-    }
-    expect([...sizes]).toHaveLength(1)
-  })
+  for (const track of ['read', 'write']) {
+    test(`all pictures in a lesson on the ${track} map are equally large at ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(`/${track}/lessons/test-1`)
+      const sizes = new Set<string>()
+      for (let step = 0; step < STEPS; step++) {
+        await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+        const screen = await page.evaluate(() => ({
+          pictures: [...document.querySelectorAll('img[src*="/media/"]')].map((picture) => {
+            const { width, height } = picture.getBoundingClientRect()
+            return `${Math.round(width)} x ${Math.round(height)}`
+          }),
+          width: document.documentElement.scrollWidth,
+          height: document.documentElement.scrollHeight,
+        }))
+        screen.pictures.forEach((size) => sizes.add(size))
+        const title = await page.getByRole('heading', { level: 1 }).innerText()
+        // Everything is on the screen, without scrolling.
+        expect(screen.width, title).toBeLessThanOrEqual(width)
+        expect(screen.height, title).toBeLessThanOrEqual(height)
+        await answer(page, title)
+        await expect(page.getByRole('button', { name: 'Videre' })).toBeInViewport({ ratio: 1 })
+        await page.getByRole('button', { name: 'Videre' }).click()
+      }
+      expect([...sizes]).toHaveLength(1)
+    })
+  }
 }
 
 test('a long word stays inside the speech bubble on a phone', async ({ page }) => {
@@ -151,6 +155,7 @@ for (const path of [
   '/read',
   '/write',
   '/read/lessons/test-1',
+  '/write/lessons/test-1',
   '/read/lessons/nope',
   '/account',
   '/credits',

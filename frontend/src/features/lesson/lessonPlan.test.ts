@@ -32,15 +32,21 @@ it.each(['read', 'write'] as const)(
   },
 )
 
-it('lessons on the reading map use every kind of exercise', () => {
-  const all = new Set(Object.values(lessonPlans).flat(2))
+it('lessons on the reading map never ask the child to write', () => {
+  expect(new Set(idsIn('read'))).toEqual(new Set(['read-word', 'choose-word', 'translate']))
+})
 
-  expect(new Set(idsIn('read')).size).toBe(all.size)
+it('the second question about a word is of another kind than the first, on the reading map', () => {
+  const { steps } = startLesson(words, lessonPlans.read)
+
+  for (const word of words) {
+    const kinds = steps.filter((step) => step.word === word).map((step) => step.exercise.id)
+    expect(new Set(kinds).size).toBe(2)
+  }
 })
 
 it('lessons on the writing map are mostly about writing', () => {
-  const writing = (id: string) => id === 'build-word'
+  const writing = idsIn('write').filter((id) => id === 'build-word')
 
-  expect(idsIn('write').filter(writing).length).toBeGreaterThan(idsIn('write').length / 2)
-  expect(idsIn('read').filter(writing).length).toBeLessThan(idsIn('read').length / 2)
+  expect(writing.length).toBeGreaterThan(idsIn('write').length / 2)
 })
