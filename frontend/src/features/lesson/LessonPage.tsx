@@ -92,6 +92,10 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
       />
     )
   }
+  // Here and not in the exercises, so that a new kind of exercise cannot forget it.
+  const unapproved = (step.options.length > 0 ? step.options : [step.word]).filter(
+    (word) => !word.approved,
+  )
   return (
     <div className={styles.lesson}>
       <Scene />
@@ -102,6 +106,11 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
           </svg>
         </button>
         <progress aria-label={t.progress} value={state.index} max={state.steps.length} />
+        {unapproved.length > 0 && (
+          <p className={styles.notApproved}>
+            {t.notApproved}: {unapproved.map((word) => word.latin).join(', ')}
+          </p>
+        )}
       </div>
       <step.exercise.View key={state.index} word={step.word} options={step.options} onNext={next} />
     </div>

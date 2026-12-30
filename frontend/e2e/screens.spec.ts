@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { answer } from './helpers'
+import { STEPS, answer } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
 
@@ -99,7 +99,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height })
     await page.goto('/read/lessons/test-1')
     const sizes = new Set<string>()
-    for (let step = 0; step < 15; step++) {
+    for (let step = 0; step < STEPS; step++) {
       await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
       const screen = await page.evaluate(() => ({
         pictures: [...document.querySelectorAll('img[src*="/media/"]')].map((picture) => {
@@ -134,19 +134,16 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
   })
   await page.goto('/read/lessons/test-1')
 
-  for (const title of ['Et nytt ord', 'Hva betyr ordet?']) {
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
-    const word = page.getByText('sunnywaterfall')
-    const space = await word.evaluate((element) => {
-      const range = document.createRange()
-      range.selectNodeContents(element)
-      const text = range.getBoundingClientRect()
-      const bubble = element.closest('[class*="speech"]')?.getBoundingClientRect()
-      return bubble && Math.min(text.left - bubble.left, bubble.right - text.right)
-    })
-    expect(space, title).toBeGreaterThan(3)
-    if (title === 'Et nytt ord') await page.getByRole('button', { name: 'Videre' }).click()
-  }
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva betyr ordet?')
+  const word = page.getByText('sunnywaterfall')
+  const space = await word.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const text = range.getBoundingClientRect()
+    const bubble = element.closest('[class*="speech"]')?.getBoundingClientRect()
+    return bubble && Math.min(text.left - bubble.left, bubble.right - text.right)
+  })
+  expect(space).toBeGreaterThan(3)
 })
 
 for (const path of [

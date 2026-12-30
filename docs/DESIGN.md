@@ -72,6 +72,6 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 ## Rules
 
 - One task and one main button per screen.
-- The picture is the largest thing on a word card. Photos are square with one clear subject.
+- The picture is the largest thing in a question about a picture. Photos are square with one clear subject.
 - Every instruction has an icon and few words.
 - Movement is short and gentle, and is turned off when the device asks for reduced motion.
