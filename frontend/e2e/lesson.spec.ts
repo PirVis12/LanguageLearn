@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { answer, expectAccessible, pressTab, pressWithKeyboard } from './helpers'
+import { STEPS, answer, expectAccessible, pressTab, pressWithKeyboard } from './helpers'
 
 test('a child takes a whole lesson, and the stars are kept', async ({ page }) => {
   await page.goto('/read')
@@ -12,13 +12,14 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
   const checked = new Set<string>()
   const seen = new Set<string>()
 
-  // Three words in five exercises.
-  for (let step = 0; step < 15; step++) {
+  for (let step = 0; step < STEPS; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const title = await heading.innerText()
 
-    const learned = await answer(page, title)
-    if (learned) seen.add(learned)
+    if (title === 'Hva betyr ordet?') {
+      seen.add(await page.locator('main [lang=ta]').first().innerText())
+    }
+    await answer(page, title)
     if (!checked.has(title)) await expectAccessible(page)
     checked.add(title)
     await next.click()
@@ -138,12 +139,10 @@ test('hints help without giving the answer, and only approved ones are shown', a
   const hint = page.getByRole('button', { name: 'Hint' })
   const checked = new Set<string>()
 
-  for (let step = 0; step < 15; step++) {
+  for (let step = 0; step < STEPS; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const title = await heading.innerText()
-    if (title === 'Et nytt ord') {
-      await expect(hint).toHaveCount(0)
-    } else if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
+    if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
       await hint.click()
       await expect(page.locator('[data-hint]')).toHaveText(/^Starter med: t/)
       await expect(page.locator('[data-hint]')).toBeFocused()
@@ -159,7 +158,10 @@ test('hints help without giving the answer, and only approved ones are shown', a
     await answer(page, title)
     await page.getByRole('button', { name: 'Videre' }).click()
   }
-  expect(checked.size).toBe(4)
+  // Which word is translated is random, and only one has a hint about its meaning.
+  for (const title of ['Hva betyr ordet?', 'Hvilket ord passer?', 'Skriv ordet på tamil']) {
+    expect(checked).toContain(title)
+  }
   // A hint costs no stars.
   await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
 })
@@ -171,7 +173,7 @@ test('a whole lesson can be taken with only the keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await press(page.getByRole('button', { name: 'Start' }))
 
-  for (let step = 0; step < 15; step++) {
+  for (let step = 0; step < STEPS; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const heading = page.getByRole('heading', { level: 1 })
     await expect(heading).toBeFocused()
@@ -218,14 +220,14 @@ test('the writing map has its own lessons and stars, and is remembered', async (
 
   await page.getByRole('button', { name: 'Start' }).click()
   const titles: string[] = []
-  for (let step = 0; step < 15; step++) {
+  for (let step = 0; step < STEPS; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const title = await page.getByRole('heading', { level: 1 }).innerText()
     titles.push(title)
     await answer(page, title)
     await page.getByRole('button', { name: 'Videre' }).click()
   }
-  expect(titles.filter((title) => title === 'Skriv ordet på tamil')).toHaveLength(9)
+  expect(titles.filter((title) => title === 'Skriv ordet på tamil')).toHaveLength(4)
   await page.getByRole('button', { name: 'Gå videre' }).click()
   await expect(page).toHaveURL('/write')
   await expect(page.getByRole('status')).toContainText('Leksjon 2')

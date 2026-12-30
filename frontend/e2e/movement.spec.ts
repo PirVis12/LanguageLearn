@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { answer, expectAccessible } from './helpers'
+import { STEPS, answer, expectAccessible } from './helpers'
 
 /** Movement that never ends by itself. */
 function endless(page: Page) {
@@ -50,7 +50,7 @@ test('nothing moves for those who asked their device for less motion', async ({ 
 
 test('a lesson has no movement that goes on and on', async ({ page }) => {
   await page.goto('/read/lessons/test-1')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Et nytt ord')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva betyr ordet?')
   expect(await endless(page)).toBe(0)
 })
 
@@ -67,7 +67,7 @@ test('a place on the map reacts, and can do it again', async ({ page }) => {
 
 test('the next lesson opens in front of the child, but only once', async ({ page }) => {
   await page.goto('/read/lessons/test-1')
-  for (let step = 0; step < 15; step++) {
+  for (let step = 0; step < STEPS; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
     await page.getByRole('button', { name: 'Videre' }).click()

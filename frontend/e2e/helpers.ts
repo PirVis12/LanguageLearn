@@ -6,15 +6,16 @@ export async function expectAccessible(page: Page) {
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
 }
 
-/** Does one step of a lesson right. Returns the word if the step shows a new one. */
+/** The test lessons have three words, and ask about each of them twice. */
+export const STEPS = 6
+
+/** Does one step of a lesson right. */
 export async function answer(
   page: Page,
   title: string,
   press: (button: Locator) => Promise<void> = (button) => button.click(),
 ) {
   const word = page.locator('main [lang=ta]').first()
-  if (title === 'Et nytt ord') return word.innerText()
-
   if (title === 'Hva betyr ordet?' || title === 'Oversett til norsk') {
     const tamil = await word.innerText()
     await press(page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }))
@@ -30,7 +31,6 @@ export async function answer(
     await press(page.getByRole('button', { name: 'Sjekk' }))
   }
   await expect(page.getByText(/Supert!|Kjempebra!|Riktig!|Så flink!/)).toBeVisible()
-  return undefined
 }
 
 /**

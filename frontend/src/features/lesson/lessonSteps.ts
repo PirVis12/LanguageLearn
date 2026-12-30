@@ -29,8 +29,8 @@ export function shuffle<T>(items: T[]): T[] {
 
 /** An exercise is left out if the lesson has too few words to choose from. */
 export function startLesson(words: Word[], plan: Exercise[][]): LessonState {
-  function stepFor(exercise: Exercise, word: Word): Step[] {
-    if (words.length < exercise.optionCount) return []
+  function stepFor(exercise: Exercise | undefined, word: Word): Step[] {
+    if (!exercise || words.length < exercise.optionCount) return []
     if (exercise.optionCount === 0) return [{ exercise, word, options: [] }]
     const others = shuffle(words.filter((other) => other !== word))
     const options = shuffle([word, ...others.slice(0, exercise.optionCount - 1)])
@@ -38,21 +38,25 @@ export function startLesson(words: Word[], plan: Exercise[][]): LessonState {
   }
 
   const steps = plan.flatMap((round, index) =>
-    (index === 0 ? words : shuffle(words)).flatMap((word) =>
-      round.flatMap((exercise) => stepFor(exercise, word)),
+    (index === 0 ? words : shuffle(words)).flatMap((word, turn) =>
+      stepFor(round[turn % round.length], word),
     ),
   )
   return { steps, index: 0, mistakes: 0 }
 }
 
-/** Goes to the next step. A wrong answer brings the question back later, in a new order. */
+/**
+ * Goes to the next step. A wrong answer brings the question back later, in a new order. The first
+ * question about a word also teaches it, so a wrong answer there does not count as a mistake.
+ */
 export function nextStep(state: LessonState, wasRight: boolean): LessonState {
   const step = state.steps[state.index]
   const next = { ...state, index: state.index + 1 }
   if (wasRight || !step) return next
   const steps = [...state.steps]
   steps.splice(next.index + RETRY_AFTER, 0, { ...step, options: shuffle(step.options) })
-  return { ...next, steps, mistakes: state.mistakes + 1 }
+  const seenBefore = state.steps.slice(0, state.index).some(({ word }) => word === step.word)
+  return { ...next, steps, mistakes: state.mistakes + (seenBefore ? 1 : 0) }
 }
 
 export function starsFor(mistakes: number): number {

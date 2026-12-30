@@ -32,17 +32,16 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. Children read, write and translate. Lessons on the reading map use all five kinds of exercise. Lessons on the writing map have the same words, but most of the questions are about writing them. The kinds are:
+Each theme has two lessons of five words. Children read, write and translate. A lesson starts with a question at once, and asks about each word twice, so it has ten questions. Lessons on the reading map use all four kinds of exercise. Lessons on the writing map have the same words, but most of the questions are about writing them. The kinds are:
 
-1. **Meet the word:** picture, Tamil script, Latin spelling and meaning.
-2. **Read the word, choose the picture:** one word, three pictures.
-3. **See the picture, choose the word:** one picture, three words.
-4. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
-5. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
+1. **Read the word, choose the picture:** one word, three pictures.
+2. **See the picture, choose the word:** one picture, three words.
+3. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
+4. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
 
 - A wrong answer shows the right one kindly, and the word returns later in the lesson. There are no lives and no timers.
 - Questions have a hint button. When the child has to know the meaning, the hint describes the word in Tamil. When the child has to find or write the word, it shows how the word starts, unless that would be the whole word. Hints cost no stars.
-- A finished lesson gives 1-3 stars: 3 with no wrong answers, 2 with one or two, otherwise 1. A replay never lowers the stars.
+- A finished lesson gives 1-3 stars: 3 with no wrong answers, 2 with one or two, otherwise 1. A wrong answer the first time a word appears in the lesson does not count, because the child may never have seen it. A replay never lowers the stars.
 
 ### F3. Room for new exercises
 - A new kind of exercise is one new file and one line in the lesson plan. The lesson, stars and progress work without changes.

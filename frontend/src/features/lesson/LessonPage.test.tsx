@@ -24,3 +24,27 @@ it('a lesson that cannot be loaded has a way back to the map', async () => {
 
   expect(screen.getByText('the map')).toBeInTheDocument()
 })
+
+it('an unapproved word is marked in every exercise', async () => {
+  const words = ['sun', 'leaf', 'wave'].map((id) => ({
+    id,
+    tamil: `ta-${id}`,
+    latin: `latin-${id}`,
+    meaning: { nb: `nb-${id}`, en: `en-${id}` },
+    pictureUrl: `/${id}.jpg`,
+    hint: null,
+    approved: id !== 'leaf',
+  }))
+  const lesson = { id: 'food-1', themeId: 'food', words }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(lesson)))
+  render(
+    <MemoryRouter initialEntries={['/write/lessons/food-1']}>
+      <Routes>
+        <Route path="/write/lessons/:lessonId" element={<LessonPage track="write" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  // With three words, all of them are used in every question.
+  expect(await screen.findByText('Not approved: latin-leaf')).toBeInTheDocument()
+})
