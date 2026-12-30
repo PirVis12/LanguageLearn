@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -40,22 +41,23 @@ public class AccountController {
   }
 
   @GetMapping("/data")
-  public AccountData data(Principal account) {
-    return control.findEverything(account.getName());
+  public AccountData data(@AuthenticationPrincipal AccountUser account) {
+    return control.findEverything(account);
   }
 
   @PutMapping("/password")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void changePassword(
-      Principal account,
+      @AuthenticationPrincipal AccountUser account,
       @RequestBody PasswordRequest passwords,
       HttpServletRequest request,
       HttpServletResponse response) {
-    control.changePassword(account.getName(), passwords);
+    control.changePassword(account, passwords);
     // A new session, and not only a new id for this one. A request that started earlier could write
     // the old id back, and then an old copy of the cookie would work again.
     request.getSession().invalidate();
-    AccountUser user = service.findUser(account.getName());
+    // By id, because the username can belong to somebody else a moment after an account is deleted.
+    AccountUser user = service.findUser(account.getAccountId());
     var login =
         UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
     login.eraseCredentials();
@@ -68,8 +70,10 @@ public class AccountController {
   @PostMapping("/delete")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(
-      Principal account, @RequestBody PasswordRequest passwords, HttpServletRequest request) {
-    control.delete(account.getName(), passwords);
+      @AuthenticationPrincipal AccountUser account,
+      @RequestBody PasswordRequest passwords,
+      HttpServletRequest request) {
+    control.delete(account, passwords);
     request.getSession().invalidate();
     SecurityContextHolder.clearContext();
   }

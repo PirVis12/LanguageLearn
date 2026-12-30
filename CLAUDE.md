@@ -2,7 +2,7 @@
 - Everything: `./scripts/check.sh` (needs Docker)
 - One backend test: `cd backend && ./mvnw test -Dtest=ContentFilesTest`
 - One frontend test: `cd frontend && npx vitest run src/features/lesson/lessonSteps.test.ts`
-- Browser tests: build the backend, then `./scripts/e2e.sh`
+- Browser tests: build the backend, then `./scripts/e2e.sh`, which builds the page itself
 - Start the app: `./scripts/start.sh`, or with `--dev` to see unapproved words
 - Fix formatting: `cd backend && ./mvnw spotless:apply`, `cd frontend && npm run format`
 
@@ -21,6 +21,8 @@
 # Gotchas
 - The database volume holds accounts and exists nowhere else. Never delete it, and never run `docker compose down -v` on the project `languagelearn`
 - The database can hold unapproved words from development mode. `ContentImporter` must finish before the web server starts
+- The page has a strict content security policy: no inline code, no `data:` pictures, nothing from other sites. `npm run dev` does not have it, so check with `./scripts/start.sh` or the browser tests
+- A new address in the API must be listed in `EveryAddressTest`
 - An address in the API needs login until it is listed as public in `SecurityConfig`
 - TypeScript stays on 6.0 until typescript-eslint supports 7
 - `ContentFiles.fingerprint` and `frontend/e2e/createContent.ts` must calculate the same fingerprint. Changing it removes every approval

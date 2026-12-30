@@ -1,6 +1,7 @@
 package com.languagelearn.account;
 
 import com.languagelearn.child.ChildService;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,36 +29,46 @@ public class AccountControl {
     this.transaction = transaction;
   }
 
-  public AccountData findEverything(String username) {
+  public AccountData findEverything(AccountUser user) {
+    long account = user.getAccountId();
     var childData =
-        children.findAll(username).stream()
+        children.findAll(account).stream()
             .map(child ->
                 new AccountData.ChildData(
-                    child.nickname(), child.animal(), children.findResults(username, child.id())))
+                    child.nickname(), child.animal(), children.findResults(account, child.id())))
             .toList();
     return new AccountData(
-        username, accounts.createdAt(username), accounts.findLogins(username), childData);
+        user.getUsername(),
+        accounts.createdAt(account),
+        accounts.findLogins(user.getUsername()),
+        childData);
   }
 
   /** Logs out everywhere, also here. */
-  public void changePassword(String username, PasswordRequest request) {
+  public void changePassword(AccountUser user, PasswordRequest request) {
     String next = request.newPassword() == null ? "" : request.newPassword();
     AccountService.requireGoodPassword(next);
-    requirePassword(username, request);
+    requirePassword(user, request);
     String hash = passwords.encode(next);
-    transaction.executeWithoutResult(status -> accounts.changePassword(username, hash));
+    boolean changed =
+        Boolean.TRUE.equals(
+            transaction.execute(
+                status -> accounts.changePassword(user.getAccountId(), user.getUsername(), hash)));
+    if (!changed) throw new BadCredentialsException("The account was deleted");
   }
 
-  public void delete(String username, PasswordRequest request) {
-    requirePassword(username, request);
-    transaction.executeWithoutResult(status -> accounts.delete(username));
+  public void delete(AccountUser user, PasswordRequest request) {
+    requirePassword(user, request);
+    transaction.executeWithoutResult(
+        status -> accounts.delete(user.getAccountId(), user.getUsername()));
   }
 
   /**
    * With the same wait as at login, since a child can use a computer where an adult is logged in.
    */
-  private void requirePassword(String username, PasswordRequest request) {
+  private void requirePassword(AccountUser user, PasswordRequest request) {
     login.authenticate(
-        UsernamePasswordAuthenticationToken.unauthenticated(username, request.password()));
+        UsernamePasswordAuthenticationToken.unauthenticated(
+            user.getUsername(), request.password()));
   }
 }

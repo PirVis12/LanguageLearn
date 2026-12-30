@@ -1,0 +1,26 @@
+name: Dependencies
+# Tells GitHub about every Java library, also those that others bring along, so that it can warn
+# about known security holes. It needs to write, so it is kept apart from CI and runs only on main.
+on:
+  push:
+    branches: [main]
+    paths: [backend/pom.xml, .github/workflows/dependencies.yml]
+permissions: {}
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Fixed versions, because this job may write.
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1
+        with:
+          directory: backend

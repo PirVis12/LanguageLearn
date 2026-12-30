@@ -31,5 +31,6 @@ export default defineConfig({
     locale: 'nb-NO',
     screenshot: 'only-on-failure',
   },
-  webServer: { command: 'npm run dev', url, reuseExistingServer: false },
+  // Built, as the children use it, so that its security headers are tested too.
+  webServer: { command: 'npm run build && npm run preview', url, reuseExistingServer: false },
 })

@@ -1,4 +1,5 @@
 dist
+dist-app
 playwright-report
 test-results
 package-lock.json

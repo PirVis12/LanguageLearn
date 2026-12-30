@@ -22,6 +22,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -67,6 +68,12 @@ public class SecurityConfig {
                     new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
         // Before the filter that treats those without a login as visitors.
         .addFilterBefore(new LoginCheck(accounts), AnonymousAuthenticationFilter.class)
+        // For answers from the API. The page itself gets its headers in frontend/vite.config.ts.
+        .headers(headers ->
+            headers
+                .contentSecurityPolicy(
+                    policy -> policy.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+                .referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER)))
         // The page reads the token from a cookie and sends it in a header. Other sites cannot.
         .csrf(CsrfConfigurer::spa)
         // Otherwise a visitor without an account gets a session.

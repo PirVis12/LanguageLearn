@@ -82,11 +82,15 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 ### F10. Control over the account
 - The account page shows in simple words everything that is stored, and lets the adult download it as a file. Password hashes and login cookies are never shown.
 - The adult can change the password with the old one. The account is then logged out everywhere else.
-- The adult can delete the account with the password. The account, the children, their stars and all logins are then gone from the database, and cannot be restored.
+- The adult can delete the account with the password. The account, the children, their stars and all logins are then gone from the database. Only a backup from before still has them.
 - Wrong passwords here have to wait in the same way as at login, because a child can use a computer where an adult is logged in.
 - A forgotten password is replaced with `scripts/reset-password.sh` on the computer that runs the app.
 
+### F11. Backup
+- The owner can save all accounts, children and stars in a file, and bring them back, also when `.env` is lost. Bringing them back replaces everything, asks first, and saves what was there.
+
 ### Quality
+- The page only loads files from the app itself. The browser enforces it with a content security policy.
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
 - One exception: in the Colours theme, telling the colours apart is the task itself. Its lessons keep colours apart that look alike with red-green or blue-yellow colour blindness. A child who sees no colours at all cannot do the picture exercises there.
 - Touch targets are at least 56 px.
