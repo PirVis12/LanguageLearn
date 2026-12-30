@@ -6,7 +6,8 @@ import { readWord } from './exercises/readWord'
 import { translate } from './exercises/translate'
 
 /**
- * What a lesson consists of on each map. The reading map never asks the child to write.
+ * What a lesson consists of on each map. The reading map never asks the child to write, and the
+ * writing map asks for nothing else.
  *
  * Each round asks about every word once, and the words take turns between the exercises in that
  * round. So a lesson has one question per word in each round, and another exercise in a round does
@@ -14,5 +15,5 @@ import { translate } from './exercises/translate'
  */
 export const lessonPlans: Record<Track, Exercise[][]> = {
   read: [[readWord], [chooseWord, translate]],
-  write: [[chooseWord, buildWord], [buildWord]],
+  write: [[buildWord], [buildWord]],
 }
