@@ -20,6 +20,11 @@ public class LessonController {
     return service.findThemes();
   }
 
+  @GetMapping("/credits")
+  public List<CreditResponse> credits() {
+    return service.findCredits();
+  }
+
   @GetMapping("/lessons/{id}")
   public LessonResponse lesson(@PathVariable String id) {
     return service.findLesson(id);

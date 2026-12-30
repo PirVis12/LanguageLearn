@@ -22,7 +22,8 @@
             "file": "rice.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bap_(cooked_rice)_2.jpg",
             "author": "plusstory1",
-            "licence": "CC BY 4.0"
+            "licence": "CC BY 4.0",
+            "cropped": true
           }
         },
         {
@@ -37,7 +38,8 @@
             "file": "water.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Glass_of_Water_(50838445027).jpg",
             "author": "Alabama Extension",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -52,7 +54,8 @@
             "file": "milk.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Milk_2.jpg",
             "author": "Daria-Yakovleva",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -67,7 +70,8 @@
             "file": "banana.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bananas_on_countertop.JPG",
             "author": "N734LQ",
-            "licence": "Public domain"
+            "licence": "Public domain",
+            "cropped": true
           }
         },
         {
@@ -82,7 +86,8 @@
             "file": "mango.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:A_ripe_yellow_mango_2025.jpg",
             "author": "Saidismailanik",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         }
       ]
@@ -102,7 +107,8 @@
             "file": "coconut.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:-i---i-_(39707689464).jpg",
             "author": "Vinnie Cartabiano",
-            "licence": "CC BY 2.0"
+            "licence": "CC BY 2.0",
+            "cropped": true
           }
         },
         {
@@ -117,7 +123,8 @@
             "file": "egg.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:2016-08-03_00-42-29_recup.jpg",
             "author": "Thomas Bresson",
-            "licence": "CC BY 4.0"
+            "licence": "CC BY 4.0",
+            "cropped": true
           }
         },
         {
@@ -132,7 +139,8 @@
             "file": "fish.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Frozen_fresh_mackerel.jpg",
             "author": "Fumikas Sagisavas",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -147,7 +155,8 @@
             "file": "bread.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Bread_slices.jpg",
             "author": "Saral Shots",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -162,7 +171,8 @@
             "file": "tea.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:A_cup_of_warm_tea.jpg",
             "author": "Fitrah 9131",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         }
       ]

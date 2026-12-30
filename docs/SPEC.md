@@ -72,7 +72,7 @@ Each theme has two lessons of five words. Children read, write and translate. Th
 | Colours | red, blue, green, yellow, white, black, orange, pink, brown, purple | Illustrated |
 | Body | head, eye, ear, nose, mouth, hand, leg, hair, tooth, stomach | Illustrated |
 
-- Photos must be public domain, CC0 or CC BY. Source, author and licence are stored with each one and shown on a credits page. Files are kept in the project, never linked from other sites.
+- Photos must be public domain, CC0 or CC BY. Source, author, licence and whether it was cropped are stored with each one and shown on a credits page, linked from the home screen. The page is for adults, since its links open other sites. Drawings made for the app share one line there. Files are kept in the project, never linked from other sites.
 
 ## Data model
 
@@ -81,7 +81,7 @@ On the server, no personal data:
 - **Theme:** id, order, name (nb, en), picture
 - **Lesson:** id, theme, order
 - **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), picture, approval
-- **Picture:** file, description (nb, en), source, author, licence
+- **Picture:** file, description (nb, en), source, author, licence, cropped
 - **Approval:** date, and a fingerprint of the content that was approved
 
 On the device only:

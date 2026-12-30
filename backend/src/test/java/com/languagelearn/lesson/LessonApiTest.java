@@ -2,6 +2,7 @@ package com.languagelearn.lesson;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -86,6 +87,32 @@ class LessonApiTest {
   }
 
   @Test
+  void creditsListTheApprovedPhotosAndNotTheDrawings() throws Exception {
+    mvc.perform(get("/api/credits"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[*].wordId", contains("one", "two")))
+        .andExpect(jsonPath("$[0].meaning.nb").value("nb-one"))
+        .andExpect(jsonPath("$[0].pictureUrl").value("/media/pictures/one.jpg"))
+        .andExpect(jsonPath("$[0].source").value("https://example.org/one"))
+        .andExpect(jsonPath("$[0].author").value("author-one"))
+        .andExpect(jsonPath("$[0].licence").value("CC BY 4.0"))
+        .andExpect(
+            jsonPath("$[0].licenceUrl").value("https://creativecommons.org/licenses/by/4.0/"))
+        .andExpect(jsonPath("$[0].cropped").value(true))
+        .andExpect(jsonPath("$[1].licenceUrl").value(nullValue()))
+        .andExpect(jsonPath("$[1].cropped").value(false));
+  }
+
+  @Test
+  void aThemeDoesNotShowThePictureOfAnUnapprovedWord(@TempDir Path other) throws Exception {
+    new TestContent(other).theme("one", "two", "three", "four").approve("two", "three", "four");
+    importContent(other, false);
+
+    mvc.perform(get("/api/themes"))
+        .andExpect(jsonPath("$[0].pictureUrl").value("/media/pictures/two.jpg"));
+  }
+
+  @Test
   void anUnknownLessonIsNotFound() throws Exception {
     mvc.perform(get("/api/lessons/nope"))
         .andExpect(status().isNotFound())
@@ -104,6 +131,10 @@ class LessonApiTest {
   }
 
   private void importContent(boolean showUnapproved) {
+    importContent(dir, showUnapproved);
+  }
+
+  private void importContent(Path dir, boolean showUnapproved) {
     var importer = new ContentImporter(new ContentProperties(dir, showUnapproved), themes);
     transaction.executeWithoutResult(status -> importer.run(null));
   }

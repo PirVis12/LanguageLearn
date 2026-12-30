@@ -70,3 +70,20 @@ test('the language can be changed and is remembered', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'What do you want to learn?' })).toBeVisible()
 })
+
+test('an adult finds the picture credits with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
+  const link = page.getByRole('link', { name: 'Bilder og lisenser' })
+  for (let i = 0; i < 10 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press('Tab')
+  }
+  await expect(link).toBeFocused()
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Bilder og lisenser' })).toBeFocused()
+  await expect(page.getByText('author-sun')).toBeVisible()
+  await expect(page.getByText('author-secret')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^CC BY 4.0/ })).toHaveCount(1)
+  await expectAccessible(page)
+})

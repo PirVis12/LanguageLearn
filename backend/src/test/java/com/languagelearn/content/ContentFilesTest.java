@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ContentFilesTest {
@@ -49,6 +50,35 @@ class ContentFilesTest {
     assertThatThrownBy(() -> content.files().readThemes())
         .isInstanceOf(InvalidContentException.class)
         .hasMessageContaining("missing or invalid picture: one.jpg");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "CC BY 4.0, CC BY-NC 4.0, unknown licence",
+    "https://example.org/one, javascript:alert(1), needs an https link",
+    "'\"cropped\": true', '\"other\": true', needs to say whether the photo is cropped"
+  })
+  void aPhotoThatCannotBeCreditedIsRejected(String text, String changed, String problem)
+      throws IOException {
+    Path file = dir.resolve("themes/food.json");
+    Files.writeString(file, Files.readString(file).replace(text, changed));
+
+    assertThatThrownBy(() -> content.files().readThemes())
+        .isInstanceOf(InvalidContentException.class)
+        .hasMessageContaining(problem);
+  }
+
+  @Test
+  void aThemePhotoMustBelongToAWordSoThatItIsCredited() throws IOException {
+    Files.writeString(dir.resolve("pictures/other.jpg"), "a photo nobody is credited for");
+    Path file = dir.resolve("themes/food.json");
+    Files.writeString(
+        file,
+        Files.readString(file).replace("\"picture\": \"one.jpg\"", "\"picture\": \"other.jpg\""));
+
+    assertThatThrownBy(() -> content.files().readThemes())
+        .isInstanceOf(InvalidContentException.class)
+        .hasMessageContaining("food uses a photo that belongs to none of its words: other.jpg");
   }
 
   @Test

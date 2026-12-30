@@ -1,11 +1,14 @@
 package com.languagelearn.content;
 
 import com.languagelearn.content.ThemeFile.LessonEntry;
+import com.languagelearn.content.ThemeFile.PictureEntry;
 import com.languagelearn.content.ThemeFile.WordEntry;
 import com.languagelearn.lesson.Lesson;
+import com.languagelearn.lesson.Picture;
 import com.languagelearn.lesson.Theme;
 import com.languagelearn.lesson.ThemeRepository;
 import com.languagelearn.lesson.Word;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -52,8 +55,8 @@ public class ContentImporter implements ApplicationRunner {
   }
 
   private Theme toTheme(ThemeFile file, Map<String, Approval> approvals) {
-    var theme =
-        new Theme(file.id(), file.position(), file.name().nb(), file.name().en(), file.picture());
+    var lessons = new ArrayList<Lesson>();
+    var shownPictures = new ArrayList<String>();
     for (LessonEntry entry : file.lessons()) {
       List<WordEntry> visible =
           entry.words().stream()
@@ -65,9 +68,20 @@ public class ContentImporter implements ApplicationRunner {
       }
       var lesson = new Lesson(entry.id());
       visible.forEach(word -> lesson.addWord(toWord(word, files.isApproved(word, approvals))));
-      theme.addLesson(lesson);
+      lessons.add(lesson);
+      visible.forEach(word -> shownPictures.add(word.picture().file()));
     }
+    var picture = themePicture(file, shownPictures);
+    var theme = new Theme(file.id(), file.position(), file.name().nb(), file.name().en(), picture);
+    lessons.forEach(theme::addLesson);
     return theme;
+  }
+
+  /** The picture of a hidden word is not approved or credited, so another word lends its own. */
+  private static String themePicture(ThemeFile file, List<String> shownPictures) {
+    boolean hidden =
+        file.hasWordWithPicture(file.picture()) && !shownPictures.contains(file.picture());
+    return hidden && !shownPictures.isEmpty() ? shownPictures.getFirst() : file.picture();
   }
 
   private Word toWord(WordEntry word, boolean approved) {
@@ -77,7 +91,16 @@ public class ContentImporter implements ApplicationRunner {
         word.latin(),
         word.meaning().nb(),
         word.meaning().en(),
-        word.picture().file(),
+        toPicture(word.picture()),
         approved);
+  }
+
+  private Picture toPicture(PictureEntry picture) {
+    return new Picture(
+        picture.file(),
+        picture.source(),
+        picture.author(),
+        picture.licence(),
+        Boolean.TRUE.equals(picture.cropped()));
   }
 }

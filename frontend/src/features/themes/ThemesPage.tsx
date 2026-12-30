@@ -39,6 +39,9 @@ export function ThemesPage() {
           </li>
         ))}
       </ul>
+      <Link to="/credits" className={styles.credits}>
+        {t.credits}
+      </Link>
     </>
   )
 }

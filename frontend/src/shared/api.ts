@@ -23,6 +23,18 @@ export interface Lesson {
   words: Word[]
 }
 
+/** Who made a photo. */
+export interface Credit {
+  wordId: string
+  meaning: Text
+  pictureUrl: string
+  source: string
+  author: string
+  licence: string
+  licenceUrl: string | null
+  cropped: boolean
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -44,4 +56,8 @@ export function getThemes(signal: AbortSignal) {
 
 export function getLesson(id: string, signal: AbortSignal) {
   return getJson(`/api/lessons/${encodeURIComponent(id)}`, signal) as Promise<Lesson>
+}
+
+export function getCredits(signal: AbortSignal) {
+  return getJson('/api/credits', signal) as Promise<Credit[]>
 }
