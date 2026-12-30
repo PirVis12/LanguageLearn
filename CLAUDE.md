@@ -18,6 +18,8 @@
 - Nothing about the child leaves the computer that runs the app: no analytics or requests to other sites. Accounts are optional, for adults only, and store as little as possible (ADR 6)
 
 # Gotchas
+- The database volume holds accounts and exists nowhere else. Never delete it, and never run `docker compose down -v` on the project `languagelearn`
+- An address in the API needs login until it is listed as public in `SecurityConfig`
 - TypeScript stays on 6.0 until typescript-eslint supports 7
 - `ContentFiles.fingerprint` and `frontend/e2e/createContent.ts` must calculate the same fingerprint. Changing it removes every approval
 

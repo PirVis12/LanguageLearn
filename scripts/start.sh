@@ -5,6 +5,16 @@ cd "$(dirname "$0")/.."
 
 profile=default
 if [ "${1:-}" = "--dev" ]; then profile=dev; fi
+
+# The database gets its own password on each computer.
+if ! grep -qsE '^MYSQL_PASSWORD=.+' .env; then
+  if docker volume inspect "${COMPOSE_PROJECT_NAME:-languagelearn}_database" >/dev/null 2>&1; then
+    echo "The database has accounts, but its password is missing: .env has no MYSQL_PASSWORD." >&2
+    echo "Put the old .env back. Without it, see 'If .env is lost' in README.md." >&2
+    exit 1
+  fi
+  (umask 077 && printf '\nMYSQL_PASSWORD=%s\n' "$(openssl rand -hex 24)" >>.env)
+fi
 if [ -f .env ]; then
   set -a
   # shellcheck disable=SC1091

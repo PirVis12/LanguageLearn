@@ -6,13 +6,17 @@ services:
       MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
       MYSQL_DATABASE: ${MYSQL_DATABASE:-languagelearn}
       MYSQL_USER: ${MYSQL_USER:-languagelearn}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-only}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Start the app with ./scripts/start.sh, which creates the password}
     ports:
       - '127.0.0.1:${MYSQL_PORT:-3307}:3306'
-    # No volume: the content folder is the source, and is loaded again at every start.
+    volumes:
+      # The accounts are only here. Lessons are loaded from the content folder at every start.
+      - database:/var/lib/mysql
     healthcheck:
       # Over TCP, because MySQL's temporary setup server only answers on the socket.
       test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
       interval: 2s
       timeout: 5s
       retries: 60
+volumes:
+  database:

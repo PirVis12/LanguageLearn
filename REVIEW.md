@@ -2,7 +2,7 @@
 
 The worst failure in this project is that a child learns wrong Tamil: an unapproved word, or a picture that belongs to another word. Always report that as important. Also report as important:
 
-- anything that sends data about the child off the device
+- anything that sends data about the child away from the computer that runs the app, or stores more about a person than docs/SPEC.md lists
 - anything that costs money or could start to
 - a change to `content/approvals.json` that did not come from the content owner
 
