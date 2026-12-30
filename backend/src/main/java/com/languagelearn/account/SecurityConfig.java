@@ -73,7 +73,7 @@ public class SecurityConfig {
 
   /** Bcrypt with a salt. The name of the method is stored too, so it can be replaced later. */
   @Bean
-  PasswordEncoder passwordEncoder() {
+  static PasswordEncoder passwordEncoder() {
     return PasswordEncoderFactories.createDelegatingPasswordEncoder();
   }
 

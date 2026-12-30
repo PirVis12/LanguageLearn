@@ -39,10 +39,7 @@ public class AccountService {
     if (!isUsername(username)) {
       throw new InvalidAccountException("The username must be 3-30 letters or digits");
     }
-    if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
-        || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-      throw new InvalidAccountException("The password is too short or too long");
-    }
+    requireGoodPassword(password);
     var account = new Account(username, passwords.encode(password), Instant.now());
     try {
       accounts.saveAndFlush(account);
@@ -64,6 +61,13 @@ public class AccountService {
                 .authorities("ACCOUNT")
                 .build())
         .orElseThrow(() -> new UsernameNotFoundException("No such account"));
+  }
+
+  static void requireGoodPassword(String password) {
+    if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
+        || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+      throw new InvalidAccountException("The password is too short or too long");
+    }
   }
 
   static boolean isUsername(String normalized) {

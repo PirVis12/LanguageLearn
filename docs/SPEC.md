@@ -79,6 +79,13 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 - "Delete my progress" affects only the child who plays.
 - One account can never read or change the children of another.
 
+### F10. Control over the account
+- The account page shows in simple words everything that is stored, and lets the adult download it as a file. Password hashes and login cookies are never shown.
+- The adult can change the password with the old one. The account is then logged out everywhere else.
+- The adult can delete the account with the password. The account, the children, their stars and all logins are then gone from the database, and cannot be restored.
+- Wrong passwords here have to wait in the same way as at login, because a child can use a computer where an adult is logged in.
+- A forgotten password is replaced with `scripts/reset-password.sh` on the computer that runs the app.
+
 ### Quality
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
 - One exception: in the Colours theme, telling the colours apart is the task itself. Its lessons keep colours apart that look alike with red-green or blue-yellow colour blindness. A child who sees no colours at all cannot do the picture exercises there.

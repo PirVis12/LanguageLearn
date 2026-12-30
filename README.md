@@ -17,6 +17,8 @@ Then open http://127.0.0.1:5173.
 
 Accounts are stored in a database on your computer. The first start creates a random password for the database in the file `.env`. Do not share that file, and do not delete it.
 
+**If you forget the password of an account**, run `./scripts/reset-password.sh` on the computer that runs the app. It asks for a new password and logs the account out everywhere.
+
 **If `.env` is lost**, the accounts cannot be opened. If you have no copy, start again without the old accounts. This deletes all of them: `docker rm -f languagelearn-mysql-1 && docker volume rm languagelearn_database`.
 
 ## More

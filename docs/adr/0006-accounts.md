@@ -15,7 +15,7 @@
 - Every address in the API needs login unless it is on a short list of public ones.
 - MySQL gets a permanent volume. `start.sh` creates a random database password in `.env` the first time.
 
-**Consequence:** The database is no longer only a copy of the content folder, so deleting its volume deletes the accounts. If `.env` is lost, the database cannot be opened with a new password. A forgotten account password cannot be reset by email, so #26 adds a command for it. Creating an account shows whether a username is taken.
+**Consequence:** The database is no longer only a copy of the content folder, so deleting its volume deletes the accounts. If `.env` is lost, the database cannot be opened with a new password. A forgotten account password cannot be reset by email, so `scripts/reset-password.sh` replaces it. Whoever can read `.env` can use that script, but they can already read the database. Creating an account shows whether a username is taken.
 
 **Rejected:** Login with Google or others, because it sends data to them. Tokens in browser storage, because any script on the page could read them. Sessions in memory, because every restart would log everyone out. Argon2, because it needs one more library and bcrypt is good enough here.
 
