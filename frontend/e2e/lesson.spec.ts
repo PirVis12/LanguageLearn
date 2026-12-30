@@ -229,3 +229,30 @@ for (const [width, height] of [
     expect([...sizes]).toHaveLength(1)
   })
 }
+
+test('a long word stays inside the speech bubble on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  // As wide as the longest real words.
+  await page.route('/api/lessons/test-1', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      body: (await response.text()).replaceAll('ta-sun', 'sunnywaterfall'),
+    })
+  })
+  await page.goto('/lessons/test-1')
+
+  for (const title of ['Et nytt ord', 'Hva betyr ordet?']) {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    const word = page.getByText('sunnywaterfall')
+    const space = await word.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const text = range.getBoundingClientRect()
+      const bubble = element.closest('[class*="speech"]')?.getBoundingClientRect()
+      return bubble && Math.min(text.left - bubble.left, bubble.right - text.right)
+    })
+    expect(space, title).toBeGreaterThan(3)
+    if (title === 'Et nytt ord') await page.getByRole('button', { name: 'Videre' }).click()
+  }
+})

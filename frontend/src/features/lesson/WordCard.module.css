@@ -34,3 +34,10 @@
   background: var(--hibiscus);
   color: var(--white);
 }
+
+/* The longest words just fit in the speech bubble. */
+@media (max-width: 480px) {
+  .tamil {
+    font-size: 1.5rem;
+  }
+}

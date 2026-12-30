@@ -99,3 +99,14 @@
     flex: 1 1 100%;
   }
 }
+
+/* Room for the longest words between the friend and the elephant. */
+@media (max-width: 480px) {
+  .asking {
+    gap: 0.625rem;
+  }
+
+  .friend {
+    width: 3rem;
+  }
+}

@@ -31,7 +31,11 @@ function LoadedLesson({ lessonId }: { lessonId: string }) {
         action={{ label: t.chooseTheme, onClick: () => void navigate('/') }}
       />
     ) : (
-      <Message text={t.loadFailed} action={{ label: t.tryAgain, onClick: lesson.retry }} />
+      <Message
+        text={t.loadFailed}
+        action={{ label: t.tryAgain, onClick: lesson.retry }}
+        otherAction={{ label: t.toMap, onClick: () => void navigate('/') }}
+      />
     )
   }
   return (

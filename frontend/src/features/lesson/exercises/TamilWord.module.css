@@ -16,3 +16,10 @@
 .large span {
   font-size: clamp(var(--text-m), 2vw, var(--text-xl));
 }
+
+/* The longest words just fit in the speech bubble. */
+@media (max-width: 480px) {
+  .large strong {
+    font-size: 1.5rem;
+  }
+}
