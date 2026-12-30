@@ -30,6 +30,7 @@ fi
 docker compose up -d --wait mysql
 [ -d frontend/node_modules ] || (cd frontend && npm ci)
 (cd backend && ./mvnw -q -B -DskipTests package)
+(cd frontend && ./node_modules/.bin/vite build --logLevel warn)
 
 # Stops both programs, however this script ends.
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
@@ -42,5 +43,5 @@ until curl -sf "http://127.0.0.1:${BACKEND_PORT:-8080}/api/themes" >/dev/null; d
   sleep 0.5
 done
 echo "Open http://127.0.0.1:${FRONTEND_PORT:-5173}. Stop with Ctrl+C."
-(cd frontend && exec ./node_modules/.bin/vite) &
+(cd frontend && exec ./node_modules/.bin/vite preview) &
 wait $!
