@@ -1,0 +1,14 @@
+.player {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  padding: var(--space-1);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.player img {
+  display: block;
+  width: 100%;
+}

@@ -44,6 +44,19 @@
   right: clamp(var(--space-3), 3vw, var(--space-5));
 }
 
+.player {
+  position: absolute;
+  left: clamp(var(--space-3), 3vw, var(--space-5));
+}
+
+/* No room in the bar, so the child's animal is just above it. */
+@media (max-width: 799px) {
+  .player {
+    bottom: calc(100% + var(--space-2));
+    left: var(--space-2);
+  }
+}
+
 /* The button for the movement needs the right side. */
 @media (max-width: 600px) {
   .startBar:has(.movement) {
@@ -55,6 +68,10 @@
     min-width: 8rem;
     padding-inline: var(--space-3);
   }
+}
+
+.saving p {
+  padding: var(--space-3) clamp(var(--space-3), 5vw, var(--space-6)) 0;
 }
 
 .footer {

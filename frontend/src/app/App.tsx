@@ -4,6 +4,7 @@ import { AccountPage } from '../features/account/AccountPage'
 import { CreditsPage } from '../features/credits/CreditsPage'
 import { LandingPage } from '../features/landing/LandingPage'
 import { LessonPage } from '../features/lesson/LessonPage'
+import { PlayerGate } from '../features/players/PlayerGate'
 import { ThemesPage } from '../features/themes/ThemesPage'
 import { APP_NAME } from '../shared/appName'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
@@ -44,7 +45,7 @@ export function App() {
 /** The address can name a map that does not exist. */
 function OnTrack({ show }: { show: (track: Track) => ReactNode }) {
   const track = toTrack(useParams().track)
-  return track ? show(track) : <NotFound />
+  return track ? <PlayerGate>{show(track)}</PlayerGate> : <NotFound />
 }
 
 function NotFound() {

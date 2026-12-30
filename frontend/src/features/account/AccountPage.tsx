@@ -6,6 +6,10 @@ import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import type { Texts } from '../../shared/texts'
 import { useLoad } from '../../shared/useLoad'
+import { Children } from '../players/Children'
+import { usePlayers } from '../players/players'
+import { forgetChildren, sendEverything } from '../progress/childCopy'
+import { savePlayer } from '../progress/progress'
 import styles from './AccountPage.module.css'
 
 // The same rules as in AccountService, so that most mistakes are explained before sending.
@@ -28,6 +32,7 @@ export function AccountPage() {
 function Account({ loggedInAs }: { loggedInAs: string | null }) {
   const [username, setUsername] = useState(loggedInAs)
   const [isNew, setIsNew] = useState(false)
+  const { refresh } = usePlayers()
 
   if (username !== null) {
     return (
@@ -36,20 +41,40 @@ function Account({ loggedInAs }: { loggedInAs: string | null }) {
         onLogOut={() => {
           setIsNew(false)
           setUsername(null)
+          void refresh()
         }}
       />
     )
   }
-  return <AccountForm isNew={isNew} onSwitch={setIsNew} onLogIn={setUsername} />
+  return (
+    <AccountForm
+      isNew={isNew}
+      onSwitch={setIsNew}
+      onLogIn={(name) => {
+        setUsername(name)
+        void refresh()
+      }}
+    />
+  )
 }
 
 function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => void }) {
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
+  const [unsent, setUnsent] = useState(false)
 
-  async function leave() {
+  /** The copies of the stars are removed, so that nothing about the children is left here. */
+  async function leave(evenIfUnsent: boolean) {
+    setProblem(undefined)
     try {
+      if (!(await sendEverything()) && !evenIfUnsent) {
+        setUnsent(true)
+        setProblem(t.players.unsent)
+        return
+      }
       await logOut()
+      savePlayer(undefined)
+      await forgetChildren()
       onLogOut()
     } catch {
       setProblem(t.loadFailed)
@@ -64,9 +89,11 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
       <p>
         {t.account.loggedInAs} <strong>{username}</strong>
       </p>
-      <p>{t.account.starsStay}</p>
+      <Children />
       <Problem text={problem} />
-      <Button onClick={() => void leave()}>{t.account.logOut}</Button>
+      <Button look="quiet" onClick={() => void leave(unsent)}>
+        {unsent ? t.players.logOutAnyway : t.account.logOut}
+      </Button>
     </div>
   )
 }

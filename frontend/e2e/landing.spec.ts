@@ -15,7 +15,9 @@ test('someone new understands what this is, and starts with the keyboard', async
     await expect(page.getByRole('heading', { name })).toBeVisible()
   }
   await expect(page.getByText('Ingen kjøp og ingen reklame.')).toBeVisible()
-  await expect(page.getByText('Stjerner og valg lagres bare på denne enheten.')).toBeVisible()
+  await expect(
+    page.getByText('Uten konto lagres stjerner og valg bare i denne nettleseren.'),
+  ).toBeVisible()
   await expectAccessible(page)
 
   await pressWithKeyboard(page, start)
