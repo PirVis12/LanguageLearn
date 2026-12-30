@@ -63,7 +63,8 @@ class LessonApiTest {
         .andExpect(jsonPath("$[0].id").value("food"))
         .andExpect(jsonPath("$[0].name.nb").value("Mat"))
         .andExpect(jsonPath("$[0].pictureUrl").value("/media/pictures/one.jpg"))
-        .andExpect(jsonPath("$[0].lessonIds", contains("food-1")));
+        .andExpect(jsonPath("$[0].lessons[*].id", contains("food-1")))
+        .andExpect(jsonPath("$[0].lessons[0].pictureUrl").value("/media/pictures/one.jpg"));
   }
 
   @Test
