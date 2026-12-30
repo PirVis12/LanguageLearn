@@ -21,14 +21,16 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 ## Version 1 features
 
 ### F1. Choose a theme
-- The home screen is a map inspired by the Tamil north of Sri Lanka. Each theme has its own place, and a road leads past all lessons.
+- There are two maps with the same themes and words: one for reading and one for writing. The child switches between them at the top of the screen, and the app opens the one used last.
+- Each map has its own stars and locked lessons, and the maps look different: palms grow on the reading map, and pencils on the writing map.
+- A map is inspired by the Tamil north of Sri Lanka. Each theme has its own place, and a road leads past all lessons.
 - The elephant stands at the lesson the child has come to. After a lesson it walks on to the next one.
 - A lesson opens when the one before it has at least 2 stars. A lesson that has stars never closes again. Pressing a locked lesson explains what is needed.
 - The map fills the screen on a computer. On a phone it is tall, and the page follows the elephant.
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. Children read, write and translate. There are five kinds of exercise:
+Each theme has two lessons of five words. Children read, write and translate. Lessons on the reading map use all five kinds of exercise. Lessons on the writing map have the same words, but most of the questions are about writing them. The kinds are:
 
 1. **Meet the word:** picture, Tamil script, Latin spelling and meaning.
 2. **Read the word, choose the picture:** one word, three pictures.
@@ -89,8 +91,8 @@ On the server, no personal data:
 
 On the device only:
 
-- **Settings:** language
-- **Lesson result:** lesson id, best stars, date finished
+- **Settings:** language, and the map used last
+- **Lesson result:** map, lesson id, best stars, date finished
 
 ## Out of scope for version 1
 

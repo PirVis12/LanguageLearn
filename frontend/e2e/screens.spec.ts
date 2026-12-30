@@ -15,6 +15,7 @@ for (const [width, height] of [
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Prøve, Leksjon 1' })).toBeInViewport()
+    await expect(page.getByRole('link', { name: 'Skrive' })).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
@@ -44,7 +45,7 @@ for (const [width, height] of [
 ] as const) {
   test(`all pictures in a lesson are equally large at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/lessons/test-1')
+    await page.goto('/read/lessons/test-1')
     const sizes = new Set<string>()
     for (let step = 0; step < 15; step++) {
       await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
@@ -79,7 +80,7 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
       body: (await response.text()).replaceAll('ta-sun', 'sunnywaterfall'),
     })
   })
-  await page.goto('/lessons/test-1')
+  await page.goto('/read/lessons/test-1')
 
   for (const title of ['Et nytt ord', 'Hva betyr ordet?']) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
@@ -96,7 +97,14 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
   }
 })
 
-for (const path of ['/', '/lessons/test-1', '/lessons/nope', '/credits', '/nope']) {
+for (const path of [
+  '/read',
+  '/write',
+  '/read/lessons/test-1',
+  '/read/lessons/nope',
+  '/credits',
+  '/nope',
+]) {
   test(`${path} does not scroll sideways on a small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await page.goto(path)

@@ -1,3 +1,5 @@
+import type { Track } from './track'
+
 export type Language = 'nb' | 'en'
 
 const nb = {
@@ -7,7 +9,11 @@ const nb = {
   loadFailed: 'Oi, noe gikk galt.',
   tryAgain: 'Prøv igjen',
   lessonNotFound: 'Vi fant ikke denne leksjonen.',
-  chooseTheme: 'Hva vil du lære?',
+  chooseMap: 'Velg kart',
+  maps: {
+    read: { name: 'Lese', title: 'Hva vil du lære?' },
+    write: { name: 'Skrive', title: 'Hva vil du skrive?' },
+  } satisfies Record<Track, { name: string; title: string }>,
   noThemes: 'Det er ingen leksjoner her ennå.',
   lesson: (number: number) => `Leksjon ${number}`,
   stars: (count: number) => `${count} av 3 stjerner`,
@@ -45,7 +51,7 @@ const nb = {
   originalPhoto: 'Originalbilde',
   deleteProgress: 'Slett fremgangen',
   areYouSure: 'Er du sikker?',
-  deleteProgressText: 'Alle stjernene blir borte, og de kan ikke hentes tilbake.',
+  deleteProgressText: 'Stjernene på alle kartene blir borte, og de kan ikke hentes tilbake.',
   confirmDelete: 'Ja, slett',
   cancel: 'Avbryt',
   progressDeleted: 'Fremgangen er slettet.',
@@ -60,7 +66,11 @@ const en: Texts = {
   loadFailed: 'Oops, something went wrong.',
   tryAgain: 'Try again',
   lessonNotFound: 'We could not find this lesson.',
-  chooseTheme: 'What do you want to learn?',
+  chooseMap: 'Choose a map',
+  maps: {
+    read: { name: 'Read', title: 'What do you want to learn?' },
+    write: { name: 'Write', title: 'What do you want to write?' },
+  },
   noThemes: 'There are no lessons here yet.',
   lesson: (number) => `Lesson ${number}`,
   stars: (count) => `${count} of 3 stars`,
@@ -98,7 +108,7 @@ const en: Texts = {
   originalPhoto: 'Original photo',
   deleteProgress: 'Delete my progress',
   areYouSure: 'Are you sure?',
-  deleteProgressText: 'All the stars will be gone, and you cannot get them back.',
+  deleteProgressText: 'The stars on all the maps will be gone, and you cannot get them back.',
   confirmDelete: 'Yes, delete',
   cancel: 'Cancel',
   progressDeleted: 'The progress has been deleted.',

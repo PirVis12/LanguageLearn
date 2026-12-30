@@ -12,6 +12,7 @@
 - In Latin spelling, ழ is written `zh`, as the owner decided
 - Tamil you write is a draft. Say so, and never describe it as correct
 - A new kind of exercise is a file in `frontend/src/features/lesson/exercises/` plus a line in `lessonPlan.ts`. If it needs a change in `LessonPage` or `lessonSteps`, extend the `Exercise` type instead of adding a special case
+- A new map, such as one for listening, starts with its id in `frontend/src/shared/track.ts`. The type checker shows what else it needs
 - Tests use made-up words instead of Tamil, so nobody mistakes them for checked content
 - Everything must be free with no risk of a bill: no paid services, and no free tiers that need a payment card
 - Nothing about the child leaves the device: no accounts, analytics, or requests to other sites

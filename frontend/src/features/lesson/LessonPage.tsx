@@ -3,79 +3,85 @@ import { useNavigate, useParams } from 'react-router'
 import { ApiError, getLesson, type Word } from '../../shared/api'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
+import type { Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
 import { loadProgress, saveResult } from '../progress/progress'
 import { STARS_TO_UNLOCK } from '../progress/unlock'
 import { DoneStep } from './DoneStep'
 import styles from './LessonPage.module.css'
-import { lessonPlan } from './lessonPlan'
+import { lessonPlans } from './lessonPlan'
 import { WorldContext, worldFor } from './world/world'
 import { Scene } from './world/Scene'
 import { nextStep, startLesson, starsFor, type LessonState } from './lessonSteps'
 
-export function LessonPage() {
+export function LessonPage({ track }: { track: Track }) {
   const { lessonId = '' } = useParams()
-  return <LoadedLesson key={lessonId} lessonId={lessonId} />
+  return <LoadedLesson key={`${track} ${lessonId}`} track={track} lessonId={lessonId} />
 }
 
-function LoadedLesson({ lessonId }: { lessonId: string }) {
+interface LessonProps {
+  track: Track
+  lessonId: string
+}
+
+function LoadedLesson({ track, lessonId }: LessonProps) {
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const toMap = () => void navigate(`/${track}`)
   const lesson = useLoad((signal) => getLesson(lessonId, signal))
 
   if (lesson.status === 'loading') return <Message text={t.loading} />
   if (lesson.status === 'failed') {
     return lesson.error instanceof ApiError && lesson.error.status === 404 ? (
-      <Message
-        text={t.lessonNotFound}
-        action={{ label: t.chooseTheme, onClick: () => void navigate('/') }}
-      />
+      <Message text={t.lessonNotFound} action={{ label: t.toMap, onClick: toMap }} />
     ) : (
       <Message
         text={t.loadFailed}
         action={{ label: t.tryAgain, onClick: lesson.retry }}
-        otherAction={{ label: t.toMap, onClick: () => void navigate('/') }}
+        otherAction={{ label: t.toMap, onClick: toMap }}
       />
     )
   }
   return (
     <WorldContext value={worldFor(lesson.data.themeId)}>
-      <RunningLesson lessonId={lessonId} words={lesson.data.words} />
+      <RunningLesson track={track} lessonId={lessonId} words={lesson.data.words} />
     </WorldContext>
   )
 }
 
-type Action = { type: 'next'; wasRight: boolean } | { type: 'restart'; words: Word[] }
+type Action = { type: 'next'; wasRight: boolean } | { type: 'restart'; words: Word[]; track: Track }
 
 function reduce(state: LessonState, action: Action): LessonState {
   return action.type === 'next'
     ? nextStep(state, action.wasRight)
-    : startLesson(action.words, lessonPlan)
+    : startLesson(action.words, lessonPlans[action.track])
 }
 
-function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] }) {
+function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[] }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reduce, words, (initial) => startLesson(initial, lessonPlan))
+  const [state, dispatch] = useReducer(reduce, words, (initial) =>
+    startLesson(initial, lessonPlans[track]),
+  )
   const step = state.steps[state.index]
   const stars = starsFor(state.mistakes)
 
   function next(wasRight: boolean) {
-    if (state.index === state.steps.length - 1 && wasRight) saveResult(lessonId, stars)
+    if (state.index === state.steps.length - 1 && wasRight) saveResult(track, lessonId, stars)
     dispatch({ type: 'next', wasRight })
   }
 
   // The map starts from here, so that the elephant can walk on from this lesson.
-  const toMap = () => void navigate('/', { state: { from: lessonId } })
+  const toMap = () => void navigate(`/${track}`, { state: { from: lessonId } })
 
   if (!step) {
     return (
       <DoneStep
-        canGoOn={(loadProgress()[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
+        canGoOn={(loadProgress(track)[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
         stars={stars}
         wordCount={words.length}
         onAgain={() => {
-          dispatch({ type: 'restart', words })
+          dispatch({ type: 'restart', words, track })
         }}
         onLeave={toMap}
       />

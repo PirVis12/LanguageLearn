@@ -2,8 +2,8 @@ import type { Theme } from '../../../shared/api'
 import { useLanguage } from '../../../shared/language'
 import { Elephant } from '../../../shared/Elephant'
 import { Stars } from '../../../shared/Stars'
-import palmyra from './art/palmyra.svg'
-import { landmarkFor } from './landmarks'
+import type { Track } from '../../../shared/track'
+import { landmarkFor, plants } from './landmarks'
 import { STOP_LIFT, STOP_SIZE, type MapLayout } from './layout'
 import styles from './LessonMap.module.css'
 import { useWalk } from './useWalk'
@@ -19,6 +19,7 @@ export interface Stop {
 }
 
 interface LessonMapProps {
+  track: Track
   layout: MapLayout
   stops: Stop[]
   /** Where the elephant is, or is walking to. */
@@ -26,7 +27,7 @@ interface LessonMapProps {
   onPick: (stop: Stop) => void
 }
 
-export function LessonMap({ layout, stops, selected, onPick }: LessonMapProps) {
+export function LessonMap({ track, layout, stops, selected, onPick }: LessonMapProps) {
   const { language, t } = useLanguage()
   const { scale } = layout
   const walker = useWalk(
@@ -36,8 +37,8 @@ export function LessonMap({ layout, stops, selected, onPick }: LessonMapProps) {
   const themes = [...new Set(stops.map((stop) => stop.theme))]
 
   return (
-    <div className={styles.map} style={{ height: layout.height * scale }}>
-      <Ground layout={layout} themes={themes} />
+    <div className={styles.map} data-track={track} style={{ height: layout.height * scale }}>
+      <Ground track={track} layout={layout} themes={themes} />
       <ul className={styles.list}>
         {themes.map((theme, themeIndex) => {
           const sign = layout.places[themeIndex]?.sign
@@ -99,7 +100,7 @@ export function LessonMap({ layout, stops, selected, onPick }: LessonMapProps) {
   }
 }
 
-/** Palms by the road: how far across, and how far down a wide map or a theme on a tall one. */
+/** Palms, or what the map has instead, by the road: how far across, and how far down a wide map or a theme on a tall one. */
 const WIDE_PALMS = [
   [0.012, 0.56],
   [0.2, 0.3],
@@ -115,7 +116,13 @@ const WIDE_PALMS = [
   [0.985, 0.6],
 ] as const
 
-function Ground({ layout, themes }: { layout: MapLayout; themes: Theme[] }) {
+interface GroundProps {
+  track: Track
+  layout: MapLayout
+  themes: Theme[]
+}
+
+function Ground({ track, layout, themes }: GroundProps) {
   const { width, height, wide, places, stops, roadPath } = layout
   const palms = wide
     ? WIDE_PALMS.map(([x, y]) => ({ x: x * width, y: y * height, size: 1 }))
@@ -151,7 +158,7 @@ function Ground({ layout, themes }: { layout: MapLayout; themes: Theme[] }) {
       {palms.map(({ x, y, size }) => (
         <image
           key={`${x} ${y}`}
-          href={palmyra}
+          href={plants[track]}
           x={x - 50 * size}
           y={y - 170 * size}
           width={100 * size}

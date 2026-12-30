@@ -11,10 +11,10 @@ afterEach(() => {
 it('a lesson that cannot be loaded has a way back to the map', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
   render(
-    <MemoryRouter initialEntries={['/lessons/food-1']}>
+    <MemoryRouter initialEntries={['/read/lessons/food-1']}>
       <Routes>
-        <Route path="/" element={<p>the map</p>} />
-        <Route path="/lessons/:lessonId" element={<LessonPage />} />
+        <Route path="/read" element={<p>the map</p>} />
+        <Route path="/read/lessons/:lessonId" element={<LessonPage track="read" />} />
       </Routes>
     </MemoryRouter>,
   )

@@ -4,36 +4,41 @@ import { getThemes, type Theme } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
+import { saveTrack, type Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
 import { useScreenSize } from '../../shared/useScreenSize'
 import { DeleteProgress } from '../progress/DeleteProgress'
-import { loadProgress } from '../progress/progress'
+import { hasProgress, loadProgress } from '../progress/progress'
 import { isOpen, nextLesson, STARS_TO_UNLOCK } from '../progress/unlock'
 import { createLayout, wideMapHeight } from './map/layout'
 import { LessonMap, type Stop } from './map/LessonMap'
 import styles from './ThemesPage.module.css'
 
-export function ThemesPage() {
+export function ThemesPage({ track }: { track: Track }) {
   const { t } = useLanguage()
   const themes = useLoad(getThemes)
+
+  useEffect(() => {
+    saveTrack(track)
+  }, [track])
 
   if (themes.status === 'loading') return <Message text={t.loading} />
   if (themes.status === 'failed') {
     return <Message text={t.loadFailed} action={{ label: t.tryAgain, onClick: themes.retry }} />
   }
   if (themes.data.length === 0) return <Message text={t.noThemes} />
-  return <Home themes={themes.data} />
+  return <Home key={track} track={track} themes={themes.data} />
 }
 
 type Notice = { type: 'locked'; before: Stop } | { type: 'deleted' }
 
-function Home({ themes }: { themes: Theme[] }) {
+function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { language, t } = useLanguage()
   const navigate = useNavigate()
   const title = useRef<HTMLHeadingElement>(null)
   const screen = useScreenSize()
   const mapHeight = wideMapHeight(screen.width, screen.height)
-  const [progress, setProgress] = useState(loadProgress)
+  const [progress, setProgress] = useState(() => loadProgress(track))
   const [notice, setNotice] = useState<Notice>()
 
   const lessonIds = themes.flatMap((theme) => theme.lessons.map((lesson) => lesson.id))
@@ -73,7 +78,7 @@ function Home({ themes }: { themes: Theme[] }) {
   }, [from, next])
 
   function start(id: string) {
-    void navigate(`/lessons/${id}`)
+    void navigate(`/${track}/lessons/${id}`)
   }
 
   function pick(stop: Stop) {
@@ -89,7 +94,7 @@ function Home({ themes }: { themes: Theme[] }) {
   }
 
   function showDeleted() {
-    setProgress(loadProgress())
+    setProgress(loadProgress(track))
     setSelected(lessonIds[0] ?? '')
     setNotice({ type: 'deleted' })
     // The button that had focus disappears together with the stars.
@@ -99,9 +104,9 @@ function Home({ themes }: { themes: Theme[] }) {
   return (
     <>
       <h1 ref={title} tabIndex={-1} className={styles.title}>
-        {t.chooseTheme}
+        {t.maps[track].title}
       </h1>
-      <LessonMap layout={layout} stops={stops} selected={selected} onPick={pick} />
+      <LessonMap track={track} layout={layout} stops={stops} selected={selected} onPick={pick} />
       <div className={styles.startBar}>
         <p role="status">
           {notice?.type === 'deleted' && t.progressDeleted}
@@ -135,7 +140,7 @@ function Home({ themes }: { themes: Theme[] }) {
         <Link to="/credits" className={styles.credits}>
           {t.credits}
         </Link>
-        {Object.keys(progress).length > 0 && <DeleteProgress onDeleted={showDeleted} />}
+        {hasProgress() && <DeleteProgress onDeleted={showDeleted} />}
       </div>
     </>
   )
