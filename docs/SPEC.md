@@ -32,7 +32,7 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. Children read, write and translate. A lesson starts with a question at once, and asks about each word twice, so it has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, but most of the questions are about writing them. The kinds are:
+Each theme has two lessons of five words. Children read, write and translate. A lesson starts with a question at once, and asks about each word twice, so it has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, and only use kind 3. The kinds are:
 
 1. **Read the word, choose the picture:** one word, three pictures.
 2. **See the picture, choose the word:** one picture, three words.

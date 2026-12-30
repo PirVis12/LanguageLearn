@@ -45,8 +45,6 @@ it('the second question about a word is of another kind than the first, on the r
   }
 })
 
-it('lessons on the writing map are mostly about writing', () => {
-  const writing = idsIn('write').filter((id) => id === 'build-word')
-
-  expect(writing.length).toBeGreaterThan(idsIn('write').length / 2)
+it('lessons on the writing map only ask the child to write', () => {
+  expect(new Set(idsIn('write'))).toEqual(new Set(['build-word']))
 })
