@@ -118,7 +118,7 @@ On the server:
 - **Account:** username, hashed password, date created
 - **Child:** account, nickname, animal
 - **Result:** child, map, lesson id, best stars, date finished
-- **Session:** who is logged in, and when it was last used
+- **Session:** who is logged in, since when, and when it was last used
 
 On the device only:
 

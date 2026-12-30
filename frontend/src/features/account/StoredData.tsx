@@ -7,7 +7,7 @@ import { onSync } from '../progress/childCopy'
 import styles from './AccountPage.module.css'
 
 /** Shows everything that is stored, in simple words. The username is at the top of the page. */
-export function StoredData() {
+export function StoredData({ passwordChanges }: { passwordChanges: number }) {
   const { t, language } = useLanguage()
   const { list } = usePlayers()
   const [version, setVersion] = useState(0)
@@ -20,7 +20,7 @@ export function StoredData() {
 
   useEffect(() => onSync(loadAgain), [])
 
-  // Again when a child is changed, or stars have been sent. What is shown stays until then.
+  // Again when a child or the password is changed, or stars have been sent. What is shown stays until then.
   useEffect(() => {
     const controller = new AbortController()
     getAccountData(controller.signal).then(
@@ -36,7 +36,7 @@ export function StoredData() {
     return () => {
       controller.abort()
     }
-  }, [list, version])
+  }, [list, version, passwordChanges])
 
   return (
     <section className={styles.section}>

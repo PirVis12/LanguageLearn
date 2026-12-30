@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import com.languagelearn.TestcontainersConfiguration;
+import com.languagelearn.account.AccountService;
 import com.languagelearn.content.ContentImporter;
 import com.languagelearn.content.TestContent;
 import java.io.IOException;
@@ -49,6 +50,7 @@ class ChildApiTest {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ContentImporter importer;
+  @Autowired AccountService accounts;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {
@@ -211,7 +213,7 @@ class ChildApiTest {
       if (!address.get(0).equals("GET")) {
         mvc.perform(
                 request(HttpMethod.valueOf(address.get(0)), address.get(1))
-                    .with(user("parent"))
+                    .with(user(accounts.findUser("parent")))
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(address.get(2)))
             .andExpect(status().isForbidden());
@@ -247,7 +249,10 @@ class ChildApiTest {
 
   private ResultActions as(String username, String method, String path, String body)
       throws Exception {
-    var request = request(HttpMethod.valueOf(method), path).with(user(username)).with(csrf());
+    var request =
+        request(HttpMethod.valueOf(method), path)
+            .with(user(accounts.findUser(username)))
+            .with(csrf());
     if (body != null) request.contentType(MediaType.APPLICATION_JSON).content(body);
     return mvc.perform(request);
   }

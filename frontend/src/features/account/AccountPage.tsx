@@ -20,7 +20,7 @@ import { forgetChild, sendEverything } from '../progress/childCopy'
 import styles from './AccountPage.module.css'
 import { ChangePassword } from './ChangePassword'
 import { DeleteAccount } from './DeleteAccount'
-import { explain, isAllowed } from './password'
+import { explain, isAllowed, isLoggedOut } from './password'
 import { PasswordField } from './PasswordField'
 import { StoredData } from './StoredData'
 
@@ -63,6 +63,9 @@ function Account({ loggedInAs }: { loggedInAs: string | null }) {
         onDeleted={() => {
           leave(t.account.deleted)
         }}
+        onLoggedOut={() => {
+          leave(t.account.loggedOut)
+        }}
       />
     )
   }
@@ -83,13 +86,15 @@ interface LoggedInProps {
   username: string
   onLogOut: () => void
   onDeleted: () => void
+  onLoggedOut: () => void
 }
 
-function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
+function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps) {
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
   const [unsent, setUnsent] = useState(false)
   const [changing, setChanging] = useState(false)
+  const [passwordChanges, setPasswordChanges] = useState(0)
   const [notice, setNotice] = useState('')
   const control = useRef<HTMLHeadingElement>(null)
   const { forget } = usePlayers()
@@ -114,8 +119,9 @@ function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
       setTimeout(() => {
         URL.revokeObjectURL(url)
       }, 60_000)
-    } catch {
-      setProblem(t.loadFailed)
+    } catch (error) {
+      if (isLoggedOut(error)) onLoggedOut()
+      else setProblem(t.loadFailed)
     }
   }
 
@@ -134,8 +140,9 @@ function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
       forget()
       for (const child of children) await forgetChild(child)
       onLogOut()
-    } catch {
-      setProblem(t.loadFailed)
+    } catch (error) {
+      if (isLoggedOut(error)) onLoggedOut()
+      else setProblem(t.loadFailed)
     }
   }
 
@@ -148,7 +155,7 @@ function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
         {t.account.loggedInAs} <strong>{username}</strong>
       </p>
       <Children />
-      <StoredData />
+      <StoredData passwordChanges={passwordChanges} />
       <section className={styles.section}>
         <h2 ref={control} tabIndex={-1}>
           {t.account.control}
@@ -157,7 +164,9 @@ function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
         {changing && (
           <ChangePassword
             username={username}
+            onLoggedOut={onLoggedOut}
             onDone={() => {
+              setPasswordChanges(passwordChanges + 1)
               closeForm(t.account.passwordChanged)
             }}
             onCancel={() => {
@@ -181,7 +190,7 @@ function LoggedIn({ username, onLogOut, onDeleted }: LoggedInProps) {
           <Button look="quiet" onClick={() => void download()}>
             {t.account.download}
           </Button>
-          <DeleteAccount onDeleted={onDeleted} />
+          <DeleteAccount onDeleted={onDeleted} onLoggedOut={onLoggedOut} />
           <Button look="quiet" onClick={() => void leave(unsent)}>
             {unsent ? t.players.logOutAnyway : t.account.logOut}
           </Button>

@@ -8,9 +8,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * Accounts together with their logins, which Spring Session stores by username. They must change in
- * one transaction: a login that is left could be used by whoever takes the username next. Also used
- * by {@link ResetPasswordCommand}, without the rest of the app.
+ * Accounts together with their logins, which Spring Session stores by username. Logins that are
+ * missed here are refused by {@link LoginCheck}. Also used by {@link ResetPasswordCommand}, without
+ * the rest of the app.
  */
 @Repository
 public class StoredAccounts {
@@ -46,18 +46,23 @@ public class StoredAccounts {
         .list();
   }
 
-  /**
-   * @param keep the id of a session that stays logged in, or an empty text for none
-   */
-  public void changePassword(String username, String hash, String keep) {
+  /** Whether the account still exists, with the password it had at the login. */
+  boolean isCurrent(AccountUser user) {
+    return jdbc.sql("select password_hash from account where id = :id")
+        .param("id", user.accountId())
+        .query(String.class)
+        .optional()
+        .filter(user::hasPassword)
+        .isPresent();
+  }
+
+  /** Logs out everywhere. */
+  public void changePassword(String username, String hash) {
     jdbc.sql("update account set password_hash = :hash where username = :username")
         .param("hash", hash)
         .param("username", username)
         .update();
-    jdbc.sql("delete" + LOGINS + " and SESSION_ID <> :keep")
-        .param("username", username)
-        .param("keep", keep)
-        .update();
+    jdbc.sql("delete" + LOGINS).param("username", username).update();
   }
 
   /** The children and their stars go with the account, see V6__children.sql. */

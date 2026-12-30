@@ -147,6 +147,7 @@ const nb = {
     deleteText:
       'Kontoen, barna og alle stjernene deres blir borte, og de kan ikke hentes tilbake. Skriv passordet for å slette.',
     deleted: 'Kontoen er slettet.',
+    loggedOut: 'Du er logget ut. Logg inn igjen for å fortsette.',
   },
   credits: 'Bilder og lisenser',
   creditsForAdults: 'For voksne. Lenkene åpner andre nettsider i en ny fane.',
@@ -309,6 +310,7 @@ const en: Texts = {
     deleteText:
       'The account, the children and all their stars will be gone, and you cannot get them back. Write the password to delete.',
     deleted: 'The account has been deleted.',
+    loggedOut: 'You are logged out. Log in again to go on.',
   },
   credits: 'Pictures and licences',
   creditsForAdults: 'For adults. The links open other websites in a new tab.',

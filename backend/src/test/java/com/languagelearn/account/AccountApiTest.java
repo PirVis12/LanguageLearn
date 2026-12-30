@@ -15,8 +15,10 @@ import com.languagelearn.TestcontainersConfiguration;
 import com.languagelearn.content.TestContent;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -397,6 +399,61 @@ class AccountApiTest {
     create("parent", NEW_PASSWORD).andExpect(status().isCreated());
     assertThat(userOf(session)).isNull();
     assertThat(userOf(elsewhere)).isNull();
+  }
+
+  /**
+   * Spring Session finds the logins of an account by a name that a request which started earlier
+   * can write back, and a login can finish just after the others were removed. Neither may give
+   * access.
+   */
+  @Test
+  void aLoginThatWasNotRemovedDoesNotWorkAfterwards() throws Exception {
+    create("parent", PASSWORD);
+    Cookie here = sessionOf(logIn("parent", PASSWORD));
+    Cookie missed = sessionOf(logIn("parent", PASSWORD));
+    hideFromSearch(missed);
+    changePassword(here, PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+
+    mvc.perform(get("/api/children").cookie(missed)).andExpect(status().isUnauthorized());
+    assertThat(userOf(missed)).isNull();
+
+    Cookie last = sessionOf(logIn("parent", NEW_PASSWORD));
+    Cookie missedAgain = sessionOf(logIn("parent", NEW_PASSWORD));
+    hideFromSearch(missedAgain);
+    delete(last, NEW_PASSWORD).andExpect(status().isNoContent());
+    create("parent", NEW_PASSWORD).andExpect(status().isCreated());
+
+    mvc.perform(get("/api/children").cookie(missedAgain)).andExpect(status().isUnauthorized());
+    assertThat(userOf(missedAgain)).isNull();
+  }
+
+  /** Otherwise a request that started before the change could give the old cookie access again. */
+  @Test
+  void aNewPasswordGivesANewSessionAndNotOnlyANewId() throws Exception {
+    create("parent", PASSWORD);
+    Cookie session = sessionOf(logIn("parent", PASSWORD));
+    String before = jdbc.queryForObject("select PRIMARY_ID from SPRING_SESSION", String.class);
+
+    changePassword(session, PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+
+    assertThat(jdbc.queryForList("select PRIMARY_ID from SPRING_SESSION", String.class))
+        .hasSize(1)
+        .doesNotContain(before);
+  }
+
+  /** The password would otherwise be checked for another account than the one that is changed. */
+  @Test
+  void aUsernameIsTheSameHoweverManyTimesItIsNormalized() {
+    String once = AccountService.normalize("J\u030Cones");
+
+    assertThat(AccountService.normalize(once)).isEqualTo(once);
+  }
+
+  private void hideFromSearch(Cookie session) {
+    String id = new String(Base64.getDecoder().decode(session.getValue()), StandardCharsets.UTF_8);
+    assertThat(
+            jdbc.update("update SPRING_SESSION set PRINCIPAL_NAME = 'z' where SESSION_ID = ?", id))
+        .isOne();
   }
 
   @Test

@@ -5,16 +5,17 @@ import { focusOnMount } from '../../shared/focusOnMount'
 import { useLanguage } from '../../shared/language'
 import { Problem } from '../../shared/Problem'
 import styles from './AccountPage.module.css'
-import { explain, isAllowed } from './password'
+import { explain, isAllowed, isLoggedOut } from './password'
 import { PasswordField } from './PasswordField'
 
 interface ChangePasswordProps {
   username: string
   onDone: () => void
+  onLoggedOut: () => void
   onCancel: () => void
 }
 
-export function ChangePassword({ username, onDone, onCancel }: ChangePasswordProps) {
+export function ChangePassword({ username, onDone, onLoggedOut, onCancel }: ChangePasswordProps) {
   const { t } = useLanguage()
   const [old, setOld] = useState('')
   const [next, setNext] = useState('')
@@ -35,6 +36,10 @@ export function ChangePassword({ username, onDone, onCancel }: ChangePasswordPro
       await changePassword(old, next)
       onDone()
     } catch (error) {
+      if (isLoggedOut(error)) {
+        onLoggedOut()
+        return
+      }
       setProblem(explain(error, t))
       setSending(false)
     }

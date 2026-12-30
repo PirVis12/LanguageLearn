@@ -10,7 +10,7 @@
 - An account has a username and a password. The app asks for no email address or real name. Later a child on the account can have a nickname, an animal and stars, and nothing more.
 - Everything is stored in MySQL on the computer that runs the app. Nothing is sent to anyone else, and [ADR 5](0005-hosting.md) still applies.
 - Spring Security handles login. Passwords are stored as bcrypt hashes, are at least 12 characters, and at most 72 bytes because bcrypt ignores the rest.
-- The browser holds only a random session cookie that JavaScript cannot read. Sessions are stored in MySQL with Spring Session, so a restart of the app does not log anyone out. A session ends after 30 days without use.
+- The browser holds only a random session cookie that JavaScript cannot read. Sessions are stored in MySQL with Spring Session, so a restart of the app does not log anyone out. A session ends after 30 days without use. It also belongs to one account id and one password, which is checked on every request, so that it never works after a new password or for somebody who takes the username of a deleted account.
 - After five wrong passwords for a username, the next attempts have to wait, longer each time. This applies to usernames that do not exist too, so the wait does not reveal which ones do.
 - Every address in the API needs login unless it is on a short list of public ones.
 - MySQL gets a permanent volume. `start.sh` creates a random database password in `.env` the first time.

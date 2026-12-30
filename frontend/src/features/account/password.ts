@@ -12,6 +12,11 @@ export function isAllowed(password: string) {
   )
 }
 
+/** The login has run out, or was ended from another place. A wrong password is 422 here. */
+export function isLoggedOut(error: unknown) {
+  return error instanceof ApiError && error.status === 401
+}
+
 export function explain(error: unknown, t: Texts) {
   if (!(error instanceof ApiError)) return t.loadFailed
   switch (error.status) {

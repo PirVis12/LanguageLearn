@@ -39,15 +39,13 @@ public class AccountControl {
         username, accounts.createdAt(username), accounts.findLogins(username), childData);
   }
 
-  /**
-   * @param session stays logged in, and all others are logged out
-   */
-  public void changePassword(String username, PasswordRequest request, String session) {
+  /** Logs out everywhere, also here. */
+  public void changePassword(String username, PasswordRequest request) {
     String next = request.newPassword() == null ? "" : request.newPassword();
     AccountService.requireGoodPassword(next);
     requirePassword(username, request);
     String hash = passwords.encode(next);
-    transaction.executeWithoutResult(status -> accounts.changePassword(username, hash, session));
+    transaction.executeWithoutResult(status -> accounts.changePassword(username, hash));
   }
 
   public void delete(String username, PasswordRequest request) {

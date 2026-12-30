@@ -202,3 +202,42 @@ it('deletes the account only with the password, and leaves nothing in the browse
   expect(screen.getByRole('heading', { name: 'Log in' })).toHaveFocus()
   expect(localStorage.getItem('languagelearn.child.1')).toBeNull()
 })
+
+it('loads what is stored again after a new password, since the other logins are gone', async () => {
+  answers({ ...loggedIn, 'PUT /api/account/password': [status(204)] })
+  render(<AccountPage />)
+  await screen.findByText(/^Sunny: /)
+  const loads = () => server.mock.calls.filter(([path]) => path === '/api/account/data').length
+  const before = loads()
+  await userEvent.click(screen.getByRole('button', { name: 'Change the password' }))
+  await userEvent.type(screen.getByLabelText('New password'), PASSWORD)
+  await userEvent.click(screen.getByRole('button', { name: 'Save the password' }))
+
+  await vi.waitFor(() => {
+    expect(loads()).toBe(before + 1)
+  })
+})
+
+it.each(['Delete the account', 'Change the password', 'Download everything'])(
+  'goes to the login when it was ended from another place: %s',
+  async (action) => {
+    answers(loggedIn)
+    render(<AccountPage />)
+    await screen.findByText(/^Sunny: /)
+    answers({
+      'GET /api/children': [status(401)],
+      'GET /api/account/data': [status(401)],
+      'PUT /api/account/password': [status(401)],
+    })
+    await userEvent.click(screen.getByRole('button', { name: action }))
+    if (action === 'Delete the account') {
+      await userEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
+    } else if (action === 'Change the password') {
+      await userEvent.type(screen.getByLabelText('New password'), PASSWORD)
+      await userEvent.click(screen.getByRole('button', { name: 'Save the password' }))
+    }
+
+    expect(await screen.findByText(/You are logged out/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Log in' })).toHaveFocus()
+  },
+)
