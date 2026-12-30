@@ -127,17 +127,17 @@ export function deleteResults(child: number) {
   })
 }
 
-function childrenHere() {
-  return Object.keys(localStorage)
-    .filter((key) => key.startsWith(PREFIX))
-    .map((key) => Number(key.slice(PREFIX.length)))
+const hasUnsent = (child: number) => toList(read(child).unsent).length > 0
+
+export function sendUnsent(children: number[]) {
+  for (const child of children.filter(hasUnsent)) void sync(child)
 }
 
 /** Before logging out. The answer is false if some stars are only in this browser. */
-export async function sendEverything() {
+export async function sendEverything(children: number[]) {
   let everything = true
-  for (const child of childrenHere()) {
-    if (toList(read(child).unsent).length > 0 && !(await sync(child))) everything = false
+  for (const child of children.filter(hasUnsent)) {
+    if (!(await sync(child))) everything = false
   }
   return everything
 }
@@ -149,8 +149,4 @@ export function forgetChild(child: number) {
     setWaiting(false)
     return Promise.resolve()
   })
-}
-
-export async function forgetChildren() {
-  for (const child of childrenHere()) await forgetChild(child)
 }

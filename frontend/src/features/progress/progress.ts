@@ -2,7 +2,7 @@ import { tracks, type Track } from '../../shared/track'
 import { addResults, deleteResults, progressOf } from './childCopy'
 import { best, onEachMap, toProgress, type Progress } from './results'
 
-const PLAYER = 'languagelearn.player'
+export const PLAYER = 'languagelearn.player'
 
 /** The child who plays on this device, or undefined when nobody is chosen or there is no account. */
 export function loadPlayer(): number | undefined {

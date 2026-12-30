@@ -8,8 +8,7 @@ import type { Texts } from '../../shared/texts'
 import { useLoad } from '../../shared/useLoad'
 import { Children } from '../players/Children'
 import { usePlayers } from '../players/players'
-import { forgetChildren, sendEverything } from '../progress/childCopy'
-import { savePlayer } from '../progress/progress'
+import { forgetChild, sendEverything } from '../progress/childCopy'
 import styles from './AccountPage.module.css'
 
 // The same rules as in AccountService, so that most mistakes are explained before sending.
@@ -62,19 +61,21 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
   const [unsent, setUnsent] = useState(false)
+  const { list, forget } = usePlayers()
 
   /** The copies of the stars are removed, so that nothing about the children is left here. */
   async function leave(evenIfUnsent: boolean) {
     setProblem(undefined)
+    const children = list.map((child) => child.id)
     try {
-      if (!(await sendEverything()) && !evenIfUnsent) {
+      if (!(await sendEverything(children)) && !evenIfUnsent) {
         setUnsent(true)
         setProblem(t.players.unsent)
         return
       }
       await logOut()
-      savePlayer(undefined)
-      await forgetChildren()
+      forget()
+      for (const child of children) await forgetChild(child)
       onLogOut()
     } catch {
       setProblem(t.loadFailed)

@@ -63,13 +63,13 @@ it('stars that cannot be sent are kept, and are sent later by themselves', async
   await vi.advanceTimersByTimeAsync(0)
   expect(isWaiting()).toBe(true)
   expect(loadProgress('read')['food-1']?.stars).toBe(3)
-  expect(await sendEverything()).toBe(false)
+  expect(await sendEverything([1])).toBe(false)
 
   online = true
   await vi.advanceTimersByTimeAsync(31_000)
   expect(stored['1']).toHaveLength(1)
   expect(isWaiting()).toBe(false)
-  expect(await sendEverything()).toBe(true)
+  expect(await sendEverything([1])).toBe(true)
   expect(sent).toHaveLength(1)
 })
 

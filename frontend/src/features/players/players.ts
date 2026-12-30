@@ -12,6 +12,8 @@ export interface Players {
   choose: (child: Child | undefined) => void
   /** Call after logging in or out, and after a change to the children. */
   refresh: () => Promise<void>
+  /** After logging out: nobody plays, and no names are left on the screen. */
+  forget: () => void
 }
 
 export const PlayersContext = createContext<Players>({
@@ -20,6 +22,7 @@ export const PlayersContext = createContext<Players>({
   player: undefined,
   choose: () => undefined,
   refresh: () => Promise.resolve(),
+  forget: () => undefined,
 })
 
 export function usePlayers() {
