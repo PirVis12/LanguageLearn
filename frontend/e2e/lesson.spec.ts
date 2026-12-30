@@ -133,66 +133,80 @@ test('the next lesson opens with two stars', async ({ page }) => {
   await expect(page).toHaveURL('/read/lessons/test-2')
 })
 
-test('hints help without giving the answer, and only approved ones are shown', async ({ page }) => {
-  await page.goto('/read/lessons/test-1')
-  const heading = page.getByRole('heading', { level: 1 })
-  const hint = page.getByRole('button', { name: 'Hint' })
-  const checked = new Set<string>()
-
-  for (let step = 0; step < STEPS; step++) {
-    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
-    const title = await heading.innerText()
-    if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
-      await hint.click()
-      await expect(page.locator('[data-hint]')).toHaveText(/^Starter med: t/)
-      await expect(page.locator('[data-hint]')).toBeFocused()
-      checked.add(title)
-    } else if ((await page.locator('main [lang=ta]').innerText()) === 'ta-sun') {
-      await hint.click()
-      await expect(page.getByText('clue-sun', { exact: true })).toBeVisible()
-      if (!checked.has(title)) await expectAccessible(page)
-      checked.add(title)
-    } else {
-      await expect(hint).toHaveCount(0)
-    }
-    await answer(page, title)
-    await page.getByRole('button', { name: 'Videre' }).click()
-  }
-  // Which word is translated is random, and only one has a hint about its meaning.
-  for (const title of ['Hva betyr ordet?', 'Hvilket ord passer?', 'Skriv ordet på tamil']) {
-    expect(checked).toContain(title)
-  }
-  // A hint costs no stars.
-  await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
-})
-
-test('a whole lesson can be taken with only the keyboard', async ({ page }) => {
-  const press = (button: Locator) => pressWithKeyboard(page, button)
-
-  await page.goto('/read')
-  await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
-  await press(page.getByRole('button', { name: 'Start' }))
-
-  for (let step = 0; step < STEPS; step++) {
-    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+for (const [track, titles] of [
+  ['read', ['Hva betyr ordet?', 'Hvilket ord passer?']],
+  ['write', ['Hvilket ord passer?', 'Skriv ordet på tamil']],
+] as const) {
+  test(`hints on the ${track} map help without giving the answer, and only approved ones are shown`, async ({
+    page,
+  }) => {
+    await page.goto(`/${track}/lessons/test-1`)
     const heading = page.getByRole('heading', { level: 1 })
-    await expect(heading).toBeFocused()
+    const hint = page.getByRole('button', { name: 'Hint' })
+    const checked = new Set<string>()
 
-    // Every button, in the order they are on the screen. The way out comes before the heading.
-    await pressTab(page, true)
-    for (const button of await page.locator('button:enabled').all()) {
-      await expect(button).toBeFocused()
-      await expect(button).toHaveCSS('outline-style', 'solid')
-      await pressTab(page)
+    for (let step = 0; step < STEPS; step++) {
+      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+      const title = await heading.innerText()
+      if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
+        await hint.click()
+        await expect(page.locator('[data-hint]')).toHaveText(/^Starter med: t/)
+        await expect(page.locator('[data-hint]')).toBeFocused()
+        checked.add(title)
+      } else if ((await page.locator('main [lang=ta]').innerText()) === 'ta-sun') {
+        await hint.click()
+        await expect(page.getByText('clue-sun', { exact: true })).toBeVisible()
+        if (!checked.has(title)) await expectAccessible(page)
+        checked.add(title)
+      } else {
+        await expect(hint).toHaveCount(0)
+      }
+      await answer(page, title)
+      await page.getByRole('button', { name: 'Videre' }).click()
     }
-    await answer(page, await heading.innerText(), press)
-    await press(page.getByRole('button', { name: 'Videre' }))
-  }
+    // Which word is translated is random, and only one has a hint about its meaning.
+    for (const title of titles) {
+      expect(checked).toContain(title)
+    }
+    // A hint costs no stars.
+    await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
+  })
+}
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hurra!')
-  await press(page.getByRole('button', { name: 'Gå videre' }))
-  await expect(page.getByRole('status')).toContainText('Leksjon 2')
-})
+for (const [track, question] of [
+  ['read', 'Hva vil du lære?'],
+  ['write', 'Hva vil du skrive?'],
+] as const) {
+  test(`a whole lesson on the ${track} map can be taken with only the keyboard`, async ({
+    page,
+  }) => {
+    const press = (button: Locator) => pressWithKeyboard(page, button)
+
+    await page.goto(`/${track}`)
+    await expect(page.getByRole('heading', { name: question })).toBeVisible()
+    await press(page.getByRole('button', { name: 'Start' }))
+
+    for (let step = 0; step < STEPS; step++) {
+      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+      const heading = page.getByRole('heading', { level: 1 })
+      await expect(heading).toBeFocused()
+
+      // Every button, in the order they are on the screen. The way out comes before the heading.
+      await pressTab(page, true)
+      for (const button of await page.locator('button:enabled').all()) {
+        await expect(button).toBeFocused()
+        await expect(button).toHaveCSS('outline-style', 'solid')
+        await pressTab(page)
+      }
+      await answer(page, await heading.innerText(), press)
+      await press(page.getByRole('button', { name: 'Videre' }))
+    }
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hurra!')
+    await press(page.getByRole('button', { name: 'Gå videre' }))
+    await expect(page.getByRole('status')).toContainText('Leksjon 2')
+  })
+}
 
 test('the writing map has its own lessons and stars, and is remembered', async ({ page }) => {
   await page.goto('/read')
