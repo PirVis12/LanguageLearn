@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { getLesson, type Word } from '../../shared/api'
 import { APP_NAME } from '../../shared/appName'
@@ -32,6 +32,11 @@ export function LandingPage() {
   const [moving, toggleMovement] = useMovement()
   const mango = useWord('food-1', 'mango')
   const peacock = useWord('animals-2', 'peacock')
+
+  // The map that led here can be scrolled far down.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
 
   return (
     <div className={styles.landing} data-moving={moving}>

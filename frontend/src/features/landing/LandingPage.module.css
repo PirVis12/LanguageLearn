@@ -165,7 +165,7 @@
 }
 
 /* A phone held sideways: the elephant stands beside the button. */
-@media (max-height: 535px) {
+@media (min-width: 700px) and (max-height: 535px) {
   .hero {
     gap: var(--space-1);
     padding: 4.5rem var(--space-3) var(--space-4);
