@@ -18,7 +18,9 @@ test('every page has security headers, and works with them', async ({ page }) =>
     expect(headers['x-content-type-options'], path).toBe('nosniff')
     expect(headers['x-frame-options'], path).toBe('DENY')
     expect(headers['referrer-policy'], path).toBe('no-referrer')
-    await expect(page.getByRole('heading').first()).toBeVisible()
+    // The page has been drawn, so its own code was allowed to run.
+    await expect(page.locator('main')).not.toContainText('Laster')
+    await expect(page.locator('main')).not.toBeEmpty()
   }
   await page.goto('/write/lessons/test-1')
   for (let step = 0; step < STEPS; step++) {
@@ -30,31 +32,30 @@ test('every page has security headers, and works with them', async ({ page }) =>
   expect(refused).toEqual([])
 })
 
-test('the browser refuses code in the page and requests to other sites', async ({ page }) => {
+test('the browser refuses code in the page, and everything from other sites', async ({ page }) => {
   await page.goto('/read')
   // Nothing is sent, because the browser stops it. The address does not exist either.
   const result = await page.evaluate(async () => {
+    const refused = new Set<string>()
+    document.addEventListener('securitypolicyviolation', (event) => {
+      // Some browsers say script-src-elem.
+      refused.add(event.effectiveDirective.replace('-elem', ''))
+    })
     const script = document.createElement('script')
     script.textContent = 'document.title = "changed"'
-    document.body.append(script)
+    const picture = document.createElement('img')
+    picture.src = 'https://elsewhere.invalid/picture.png'
+    document.body.append(script, picture)
     const sent = await fetch('https://elsewhere.invalid/').then(
       () => true,
       () => false,
     )
-    const reasons = await new Promise<string[]>((resolve) => {
-      const found: string[] = []
-      document.addEventListener('securitypolicyviolation', (event) => {
-        found.push(event.effectiveDirective)
-        if (found.length === 2) resolve(found)
-      })
-      const picture = document.createElement('img')
-      picture.src = 'https://elsewhere.invalid/picture.png'
-      document.body.append(picture)
-      void fetch('https://elsewhere.invalid/').catch(() => undefined)
-    })
-    return { sent, title: document.title, reasons: reasons.sort() }
+    for (let i = 0; i < 40 && refused.size < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    return { sent, title: document.title, refused: [...refused].sort() }
   })
   expect(result.sent).toBe(false)
   expect(result.title).not.toBe('changed')
-  expect(result.reasons).toEqual(['connect-src', 'img-src'])
+  expect(result.refused).toEqual(['connect-src', 'img-src', 'script-src'])
 })

@@ -25,7 +25,7 @@ Accounts are stored in a database on your computer. The first start creates a ra
 2. Run `./scripts/start.sh`, which creates a new `.env` and an empty database, and stop it with Ctrl+C
 3. Run `./scripts/restore.sh` with the backup
 
-Without a backup, do only the first two steps, and start again without the old accounts.
+Without a backup, do only the first two steps, and start again without the old accounts. Then also delete the data the browser has stored for the app, so that old stars do not end up with a new child.
 
 ## Backup
 
@@ -36,17 +36,19 @@ Without a backup, do only the first two steps, and start again without the old a
 
 Take a backup now and then, and before you update the app. Keep a copy outside the computer, for example on a USB stick, because a backup on the same disk is lost with it.
 
+Only restore files that you made yourself, because a file from others can contain anything.
+
 A backup is not encrypted. It has nicknames, stars, usernames and password hashes, so keep it as safe as the computer itself. An account that is deleted in the app is still in older backups until you delete those files.
 
 ## How the data is protected
 
 - Everything is stored on the computer that runs the app, and only that computer can open it. Nothing is sent to others.
-- About a child, the app stores a nickname, an animal and stars. About an adult, it stores a username and a password hash. The account page shows all of it.
-- Passwords are stored as bcrypt hashes. After five wrong ones, each new attempt has to wait.
+- About a child, the app stores a nickname, an animal and stars. About an adult, it stores a username and a password hash. It also stores where the account is logged in, and when that was last used. The account page shows this in simple words, and the download has every detail.
+- Passwords are stored as bcrypt hashes. After five wrong ones, each new attempt has to wait. A restart of the app starts the count again.
 - The login is a random cookie that the code on the page cannot read. It ends after 30 days without use, and when the password is changed.
 - Every address needs login unless it is listed as public, and an account only reaches its own children. A test finds every address and checks this.
 - The browser refuses to load anything that does not come from the app, and other sites cannot show the app inside theirs.
-- GitHub warns about known security holes in the libraries, and stops passwords and keys from being pushed.
+- GitHub warns about known security holes in the libraries, and stops known kinds of keys from being pushed. Git ignores `.env` and the backups.
 
 Whoever can use your user on the computer can read `.env`, the database and the backups. Use a password on the computer, and turn on disk encryption.
 

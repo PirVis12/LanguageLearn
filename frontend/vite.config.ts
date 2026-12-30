@@ -38,7 +38,7 @@ export default defineConfig({
   server,
   preview: { ...server, headers },
   // Small pictures would otherwise be put in the code, which the headers do not allow.
-  build: { assetsInlineLimit: 0 },
+  build: { assetsInlineLimit: 0, outDir: process.env.PAGE_DIR ?? 'dist' },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

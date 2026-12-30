@@ -2,6 +2,9 @@ name: languagelearn
 services:
   mysql:
     image: mysql:8.4
+    # The log of all changes would keep deleted accounts for a month. It is only for copying a database
+    # to another server.
+    command: --skip-log-bin
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
       MYSQL_DATABASE: ${MYSQL_DATABASE:-languagelearn}
@@ -14,7 +17,7 @@ services:
       - database:/var/lib/mysql
     healthcheck:
       # Over TCP, because MySQL's temporary setup server only answers on the socket.
-      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" --silent']
       interval: 2s
       timeout: 5s
       retries: 60

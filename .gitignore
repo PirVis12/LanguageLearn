@@ -7,5 +7,6 @@ node_modules/
 # Nicknames and password hashes
 backups/
 frontend/dist/
+frontend/dist-app/
 frontend/test-results/
 frontend/playwright-report/

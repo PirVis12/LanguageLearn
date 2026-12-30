@@ -8,7 +8,7 @@
 - `backup.sh` saves the database as a plain SQL file for the user of the computer, without the logins. `restore.sh` saves what is there first, and then replaces everything.
 - Accounts are recognised by id and not by username, since a username can be taken again after an account is deleted.
 
-**Consequence:** Starting the app takes a few seconds more. Code in the page, `data:` pictures and files from other sites do not work. A deleted account is still in older backups.
+**Consequence:** Starting the app takes a few seconds more. Code in the page, `data:` pictures and files from other sites do not work. A deleted account is still in older backups. MySQL's log of all changes is off, since it kept deleted accounts for a month.
 
 **Rejected:** Allowing inline code in the policy, because that removes most of the protection. Encrypted backups, because a lost password would make them useless, and `.env` and the database are readable on the same computer. Automatic backups, because they would keep deleted accounts without anyone noticing.
 

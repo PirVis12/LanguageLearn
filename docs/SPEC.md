@@ -82,7 +82,7 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 ### F10. Control over the account
 - The account page shows in simple words everything that is stored, and lets the adult download it as a file. Password hashes and login cookies are never shown.
 - The adult can change the password with the old one. The account is then logged out everywhere else.
-- The adult can delete the account with the password. The account, the children, their stars and all logins are then gone from the database, and cannot be restored.
+- The adult can delete the account with the password. The account, the children, their stars and all logins are then gone from the database. Only a backup from before still has them.
 - Wrong passwords here have to wait in the same way as at login, because a child can use a computer where an adult is logged in.
 - A forgotten password is replaced with `scripts/reset-password.sh` on the computer that runs the app.
 

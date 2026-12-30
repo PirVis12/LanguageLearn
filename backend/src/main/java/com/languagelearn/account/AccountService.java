@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -51,8 +52,15 @@ public class AccountService {
 
   /** For Spring Security. */
   public AccountUser findUser(String username) {
-    return accounts
-        .findByUsername(normalize(username))
+    return toUser(accounts.findByUsername(normalize(username)));
+  }
+
+  AccountUser findUser(long id) {
+    return toUser(accounts.findById(id));
+  }
+
+  private static AccountUser toUser(Optional<Account> found) {
+    return found
         .map(account ->
             new AccountUser(account.getId(), account.getUsername(), account.getPasswordHash()))
         .orElseThrow(() -> new UsernameNotFoundException("No such account"));

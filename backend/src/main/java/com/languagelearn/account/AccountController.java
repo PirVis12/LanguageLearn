@@ -56,7 +56,8 @@ public class AccountController {
     // A new session, and not only a new id for this one. A request that started earlier could write
     // the old id back, and then an old copy of the cookie would work again.
     request.getSession().invalidate();
-    AccountUser user = service.findUser(account.getUsername());
+    // By id, because the username can belong to somebody else a moment after an account is deleted.
+    AccountUser user = service.findUser(account.getAccountId());
     var login =
         UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
     login.eraseCredentials();

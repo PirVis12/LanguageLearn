@@ -28,15 +28,21 @@ if [ -f .env ]; then
 fi
 
 docker compose up -d --wait mysql
+# Older versions had a log of all changes, also about accounts that are deleted. It is off now, see
+# compose.yaml, but MySQL leaves the old files.
+docker compose exec -T mysql sh -c 'rm -f /var/lib/mysql/binlog.[0-9]* /var/lib/mysql/binlog.index'
 [ -d frontend/node_modules ] || (cd frontend && npm ci)
 (cd backend && ./mvnw -q -B -DskipTests package)
+# Copies of their own, so that the checks can build again while the app is open.
+cp backend/target/backend-0.0.1-SNAPSHOT.jar backend/target/app.jar
+export PAGE_DIR=dist-app
 (cd frontend && ./node_modules/.bin/vite build --logLevel warn)
 
 # Stops both programs, however this script ends.
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 trap 'exit 130' INT TERM
 CONTENT_DIR="$PWD/content" SPRING_PROFILES_ACTIVE="$profile" \
-  java -jar backend/target/backend-0.0.1-SNAPSHOT.jar &
+  java -jar backend/target/app.jar &
 backend=$!
 until curl -sf "http://127.0.0.1:${BACKEND_PORT:-8080}/api/themes" >/dev/null; do
   kill -0 "$backend" 2>/dev/null || { echo "The backend did not start. See the message above." >&2; exit 1; }
