@@ -54,9 +54,13 @@ export function LessonMap({
   )
   const trick = useTricks(moving)
   const opened = useRef<HTMLLIElement>(null)
+  const shown = useRef<string>(undefined)
 
-  // On a tall map, the lesson that opens can be below the screen.
+  // On a tall map, the lesson that opens can be below the screen. Only once, because the page
+  // follows the elephant after that.
   useEffect(() => {
+    if (shown.current === opening) return
+    shown.current = opening
     if (layout.wide || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     opened.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, [layout, opening])

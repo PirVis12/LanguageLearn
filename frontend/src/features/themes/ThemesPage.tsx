@@ -48,8 +48,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { pathname } = location
   const state: unknown = location.state
   // Only the first time, so that a lesson does not open again when the page is loaded again.
-  const [{ from, opening }] = useState(() => arrival(state, lessonIds, progress))
-  const target = opening ?? next
+  const [{ from, opened }] = useState(() => arrival(state, lessonIds, progress))
+  const [opening, setOpening] = useState(opened)
+  const target = opened ?? next
   const [selected, setSelected] = useState(from ?? next)
   const [moving, setMoving] = useState(loadMovement)
 
@@ -71,7 +72,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
       open: isOpen(lessonIds, lesson.id, progress),
     })),
   )
-  const here = stops.find((stop) => stop.id === selected)
+  // The new lesson can be started at once, although the elephant waits until the padlock has opened.
+  const chosen = selected === from && opening !== undefined ? opening : selected
+  const here = stops.find((stop) => stop.id === chosen)
 
   useEffect(() => {
     if (state !== null) void navigate(pathname, { replace: true, state: null })
@@ -86,12 +89,12 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
       () => {
         setSelected((current) => (current === from ? target : current))
       },
-      opening && !calm ? 2400 : 700,
+      opened && !calm ? 2400 : 700,
     )
     return () => {
       clearTimeout(timer)
     }
-  }, [from, opening, target])
+  }, [from, opened, target])
 
   function start(id: string) {
     void navigate(`/${track}/lessons/${id}`)
@@ -106,12 +109,14 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
     } else {
       setNotice(undefined)
       setSelected(stop.id)
+      if (stop.id !== opening) setOpening(undefined)
     }
   }
 
   function showDeleted() {
     setProgress(loadProgress(track))
     setSelected(lessonIds[0] ?? '')
+    setOpening(undefined)
     setNotice({ type: 'deleted' })
     // The button that had focus disappears together with the stars.
     title.current?.focus()
@@ -155,7 +160,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         ) : (
           <Button
             onClick={() => {
-              start(selected)
+              start(chosen)
             }}
           >
             {t.start}
@@ -192,12 +197,12 @@ function arrival(
   state: unknown,
   lessonIds: string[],
   progress: ReturnType<typeof loadProgress>,
-): { from?: string | undefined; opening?: string | undefined } {
+): { from?: string | undefined; opened?: string | undefined } {
   if (typeof state !== 'object' || state === null || !('from' in state)) return {}
   const from = lessonIds.find((id) => id === state.from)
   if (from === undefined || !('opened' in state) || state.opened !== true) return { from }
   const after = lessonIds[lessonIds.indexOf(from) + 1]
   // A lesson that already has stars was open before.
   const isNew = after !== undefined && !progress[after] && isOpen(lessonIds, after, progress)
-  return { from, opening: isNew ? after : undefined }
+  return { from, opened: isNew ? after : undefined }
 }

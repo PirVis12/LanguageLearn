@@ -83,3 +83,30 @@ test('the next lesson opens in front of the child, but only once', async ({ page
   await expect(page.getByRole('status')).not.toContainText('Ny leksjon!')
   await expect(page.locator('[data-opening]')).toHaveCount(0)
 })
+
+test('turning the phone shows the elephant, and not a lesson that opened earlier', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 420 })
+  await page.goto('/read')
+  await page.evaluate(() => {
+    const result = { stars: 2, finishedOn: '2026-01-02' }
+    localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+    // What the app leaves in the history when the child comes from a lesson.
+    history.replaceState({ usr: { from: 'test-1', opened: true }, key: 'test', idx: 0 }, '')
+  })
+  await page.reload()
+  const second = page.getByRole('button', { name: 'Prøve, Leksjon 2', exact: true })
+  await expect(second).toHaveAttribute('aria-current', 'step')
+  const first = page.getByRole('button', { name: 'Prøve, Leksjon 1' })
+  await first.click()
+  await expect(first).toHaveAttribute('aria-current', 'step')
+  await expect(page.locator('.walking')).toHaveCount(0)
+
+  await page.setViewportSize({ width: 380, height: 420 })
+  // Long enough for a smooth scroll to go somewhere else.
+  await page.waitForTimeout(800)
+  await expect(first).toBeInViewport()
+  const { top } = await first.evaluate((button) => button.getBoundingClientRect())
+  expect(top).toBeGreaterThan(-20)
+})
