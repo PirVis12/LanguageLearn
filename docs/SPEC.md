@@ -16,7 +16,7 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 
 1. **Only approved Tamil reaches a child.** This is the worst thing that can go wrong.
 2. **Free, with no risk of a bill.** No paid service, no free trial, and nothing that requires a payment card.
-3. **Nothing about the child leaves the device.** No accounts, analytics, adverts or third-party requests.
+3. **Nothing about the child leaves the computer that runs the app.** No analytics, adverts or third-party requests. An account is optional, belongs to an adult, and stores as little as possible. Without one, everything stays in the browser. See [ADR 6](adr/0006-accounts.md).
 
 ## Version 1 features
 

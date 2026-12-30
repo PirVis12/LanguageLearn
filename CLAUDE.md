@@ -15,7 +15,7 @@
 - A new map, such as one for listening, starts with its id in `frontend/src/shared/track.ts`. The type checker shows what else it needs
 - Tests use made-up words instead of Tamil, so nobody mistakes them for checked content
 - Everything must be free with no risk of a bill: no paid services, and no free tiers that need a payment card
-- Nothing about the child leaves the device: no accounts, analytics, or requests to other sites
+- Nothing about the child leaves the computer that runs the app: no analytics or requests to other sites. Accounts are optional, for adults only, and store as little as possible (ADR 6)
 
 # Gotchas
 - TypeScript stays on 6.0 until typescript-eslint supports 7
