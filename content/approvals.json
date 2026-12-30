@@ -3,200 +3,400 @@
     "date" : "2026-12-30",
     "fingerprint" : "8c8dbd3032e911f1b10e7cf9ad9268d88d30ddc07b5058d6c0ba5ccb986903e0"
   },
+  "baby/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "2426a5e1d283fd2bcefad1c59de64560eb128b325b526f12791ba71e0024e8da"
+  },
   "banana" : {
     "date" : "2026-12-30",
     "fingerprint" : "868846290523eaf932c94f231e05222d661bee8850841996344277ac7458433f"
+  },
+  "banana/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "fa3ab77d4f04c26ef0838d43c4be6e2edc593e76a97888f21fbc3b46bb4cb9af"
   },
   "black" : {
     "date" : "2026-12-30",
     "fingerprint" : "bbe0d2cfb94e040e3c5b346761f5033867e6e4e40212f7e1c022fd8763c40ec9"
   },
+  "black/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "da7e65ab9aeb444d6110391e13d9febff7955634323c2d8d58e7c3e17c5d7f61"
+  },
   "blue" : {
     "date" : "2026-12-30",
     "fingerprint" : "6138a15e1a863e8390226ac0740cb443f35f69459bb5d937e48373e488552305"
+  },
+  "blue/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "21d7fea5942187628dad49f76bb38a7037e9087669cfc4a633ad3994ca7c5fe6"
   },
   "bread" : {
     "date" : "2026-12-30",
     "fingerprint" : "e7f58eab4c71c03675029c5f7d5c1ae63a6a8ef5c1a42c9ddfe2ac1037302196"
   },
+  "bread/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "1a29737c52245e462c9b3757f51098abd1e31e99b25342ca377dbafa2d4ba68a"
+  },
   "brown" : {
     "date" : "2026-12-30",
     "fingerprint" : "f9a82d994271d681eb73fb97f4341dca434f4e3ebc58a39c02de503d93199ee1"
+  },
+  "brown/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "e08bb01593ae277ce12a451b2f359f42b61a6b04cf5ea0d0ba2611429f4c0f1d"
   },
   "cat" : {
     "date" : "2026-12-30",
     "fingerprint" : "f2017891181b9baf3fd2b962155efb91e31cfd8485d02493a0258acbf3e8ef0e"
   },
+  "cat/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6d8d35fa065a340ccd34ee978f7cb71f1a4338d5684d2232b9660b61e1b8a843"
+  },
   "coconut" : {
     "date" : "2026-12-30",
     "fingerprint" : "a61f8736267261a5fbe4530118d6087211ec3e1e75f9ba2e114b48bca2ee36c4"
+  },
+  "coconut/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "71befcb56db1a1988e104cb94604c7a64390f44103194cdae6cd22baa186e6eb"
   },
   "cow" : {
     "date" : "2026-12-30",
     "fingerprint" : "cc34b595c4533511438c7b3ad1042ca9c6513908304412854c7d06791224116d"
   },
+  "cow/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "d6726dac9ea2082ab62fb487e98fe7eed226e6ea42ba930063fdeaf7d58066fe"
+  },
   "crow" : {
     "date" : "2026-12-30",
     "fingerprint" : "01b327bc2b63e20da72fb55bc1558147bc5e9502877498bf22943d58a9ed38ef"
+  },
+  "crow/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "d042d28232ede9aab83d12c8905661f638376dfd4f07ea80bc4bd432499f4585"
   },
   "dog" : {
     "date" : "2026-12-30",
     "fingerprint" : "66b90beb2e95beed376a30ef6de933578135a2ba1bb1d5b9fcae0fec17b16518"
   },
+  "dog/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8ede4c6ff6b31ee0dc74184aa3ea5afa302168cff1e5a4c4320914e24122a31c"
+  },
   "ear" : {
     "date" : "2026-12-30",
     "fingerprint" : "9d5cd839cdb949f3884bf4703ee2c04aebeebef96b86c91d3910d79ae2314beb"
+  },
+  "ear/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "ebaa4e45f311f65d3b5a6ae8ec37a652096a5b6d676c93f8761686270193b5ed"
   },
   "egg" : {
     "date" : "2026-12-30",
     "fingerprint" : "93d8ee302a4529181ff091f7593e5b0d66c04bff54dfd0b70a4bc934db96ff0b"
   },
+  "egg/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "1553be2ca317e4a76235b72ff39f962fe3c8f99aa649853511ddf95912fbbec3"
+  },
   "elephant" : {
     "date" : "2026-12-30",
     "fingerprint" : "6d7af2902724fe34608438dab02a2698d5418ff874de15355331d6105a6514e2"
+  },
+  "elephant/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "dc67e52014784798bdb4a7efcd9df7877c6bb62c64beea69c1f9d55d1d041fd0"
   },
   "eye" : {
     "date" : "2026-12-30",
     "fingerprint" : "bacf5f8567047261921a1e30137d924c70f9be3a3e05f7af5c36aaecdca52e51"
   },
+  "eye/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "81e2c852e5d3748d846be163e4e580404ed2a21739368c49cf6f08d9b1622d72"
+  },
   "father" : {
     "date" : "2026-12-30",
     "fingerprint" : "f9c38323f3fe99c795cb349c4cddef16964ee173d4381e3921d2ca3b5ef4b934"
+  },
+  "father/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "64d1d23dce0183473f164a917f5e1aad8d3380027f1a259a0967b97520ec2a6c"
   },
   "fish" : {
     "date" : "2026-12-30",
     "fingerprint" : "94e4667c211ff32bacd4855d086bf8217644ebe8e7822ea48dd8e49add30d45c"
   },
+  "fish/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "55f95c2c05481ba415605692de9399687eabee2349e25adf802b1ee90b237537"
+  },
   "goat" : {
     "date" : "2026-12-30",
     "fingerprint" : "cd931f2652b08b1f5692e5a63d9a017a240bbd73736a038e84d30388ef082fd6"
+  },
+  "goat/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "3eb14fd2322dd4c1877f43d1fbcfb3da61c5effb6f5c8b81cd59ddc0086c5c73"
   },
   "grandfather" : {
     "date" : "2026-12-30",
     "fingerprint" : "89885d769888ba988e36d54696435e3288ffb10b2c64d36f061d38dc041274c4"
   },
+  "grandfather/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "cacc3b347f3b3e42b0b3ebb31a725956796261d7fdb993b52de7fb5e33aa9450"
+  },
   "grandmother" : {
     "date" : "2026-12-30",
     "fingerprint" : "bf53f8d39dee647af3603d4604a5fdc9427a00ee2bc7a0693dc471380a1c7872"
+  },
+  "grandmother/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "509ca8724440d7effda4cce8d3cb3058a2cb839214cb7e1c96e7c8fdc31c9fac"
   },
   "green" : {
     "date" : "2026-12-30",
     "fingerprint" : "2d90509eca600c134ba37d946ee4f44e040600fd1bf4891cb528186c1e2125e0"
   },
+  "green/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "88cf2a28e1ccafa63821b1603bd8f077f4638a2ef5bd986fdae2cc98eba27f26"
+  },
   "hair" : {
     "date" : "2026-12-30",
     "fingerprint" : "50522db3c0b4b8cc01bc7b98b95172c00063bdfe140b3c7acdc5216e41f34ad6"
+  },
+  "hair/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "80cba723e03009c6bf1d1f417f130bb3626c11e917a331edfcb105ca022c7a5f"
   },
   "hand" : {
     "date" : "2026-12-30",
     "fingerprint" : "059900ac8a5bdd7db56e327ba97475343ca1d6112980a781ff64db7eeea21528"
   },
+  "hand/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "071bdad259bd25540f7b6da8a799b135580024400a5162306c21f345415137af"
+  },
   "head" : {
     "date" : "2026-12-30",
     "fingerprint" : "9659d027327d0ffc0c9a0ed6e753d11785ebf691d204d6eb9e9f6dc641d9894a"
+  },
+  "head/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "2fef5d97652e4daff15ee8bbbd7d856ad6e7229b3e429c79655ffbbbce4ca8cc"
   },
   "hen" : {
     "date" : "2026-12-30",
     "fingerprint" : "fc4684789db8e240ecd6b083312d0718ff3d482d28bfc717f5de6640243bfcb8"
   },
+  "hen/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f70daa1b7abc056f20b2079e17accc6670a9b74e5ee75b3a61b059b523fa6d7e"
+  },
   "leg" : {
     "date" : "2026-12-30",
     "fingerprint" : "8be2d1a9414322b247503613e88ccdfd19e239bed780e79b7e58d6feb91decf8"
+  },
+  "leg/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "a5446fbe605828b2df423574156fd256d5f83de5a2fc9540fbc33c3563b8ea03"
   },
   "mango" : {
     "date" : "2026-12-30",
     "fingerprint" : "06a065d32be98e86378763de377ce1e02a5b7a3ce022de9467b3064c15a92d89"
   },
+  "mango/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "392b6e4c18d799d0463fd3ff2530143a1c9f7de7c362e7bca1e296c2e49ee301"
+  },
   "milk" : {
     "date" : "2026-12-30",
     "fingerprint" : "381dd0c487461b429b48b07a8753983a4a212d61e48ba7daa06aa89a9e5a40e7"
+  },
+  "milk/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8a1487eb8216091361d934917b88502675ac7054676310e863a2dee5bf3fce9a"
   },
   "monkey" : {
     "date" : "2026-12-30",
     "fingerprint" : "5f170b56650e60f82cc5c59bae6db0d6ee136dac09d1103b8ea484600450ba64"
   },
+  "monkey/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "c454db37ee9f9d1ee0362e5a7517bf932ab00740144d146fd8026151a9d2ee68"
+  },
   "mother" : {
     "date" : "2026-12-30",
     "fingerprint" : "faf295dfa9e734e0ca3fdd8d0e25f060d9343555f1351da99019658e14e11807"
+  },
+  "mother/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "7b201ad47724e1da5b80549a3e8824b21141b67dd309a757f74d2c132124fdbc"
   },
   "mouth" : {
     "date" : "2026-12-30",
     "fingerprint" : "79e983d623524adb0c2610ef513678a9d02543677622886c4300ba9239f5cbb1"
   },
+  "mouth/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "5069a94db890dd29e2149b349de6047f5861cb225e30b7afe4717e6caa998105"
+  },
   "nose" : {
     "date" : "2026-12-30",
     "fingerprint" : "e4976991cf80843e1d5eb99d95fd12a4b02d17681fe5a969b821f1c4e8e0949c"
+  },
+  "nose/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "9690aece361e6af6ac4053136ad7f2ac0c967554c4303897418368c3b2563941"
   },
   "older-brother" : {
     "date" : "2026-12-30",
     "fingerprint" : "c544f925f1649ae91670a5b69b6c5b9637f4561fc51968fce936f8ecb38839ae"
   },
+  "older-brother/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "3e63edeee86c3750bd06ba93d90cc8f92584fd9c503bd9a8adcfa7f96b7f924a"
+  },
   "older-sister" : {
     "date" : "2026-12-30",
     "fingerprint" : "2f326caf38769981bc99ad0b1364c5f1e6697f388de392bdc94c29ebf97b82b3"
+  },
+  "older-sister/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "0d32ac28d9d9bb798000b8188fc3e2f3b6ddc4eae9b49b020d65794de92bd9d1"
   },
   "orange" : {
     "date" : "2026-12-30",
     "fingerprint" : "b57b63d1e54ac28fc3c34cc88ab7b4fde19869f15d5eb475690e2d63821ef358"
   },
+  "orange/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "ffbb2b9efc5707f1d7f711672e2af024458533742353dbfd2e5fd5796974dc35"
+  },
   "peacock" : {
     "date" : "2026-12-30",
     "fingerprint" : "343a5cd7360792339b28248838b1f1e790f13613fe6aa91252e9bad667331f28"
+  },
+  "peacock/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "d5f7e69539b2a9f19c5fba340475bac4e080daaaf54d7bde43b00de0d0854a07"
   },
   "pink" : {
     "date" : "2026-12-30",
     "fingerprint" : "3819209a5d3bb9a6e8d0ddfa70f59984b57dcd97b96774099feabffcc29f6342"
   },
+  "pink/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "4a582452118be119087e2bd4601983832afa5027c1b3c19b9b1336bc5dcc67bd"
+  },
   "purple" : {
     "date" : "2026-12-30",
     "fingerprint" : "8846d4f21a2040a11325bab210dcf09d3987e7a4ef4d37b3a2a7796e0f19a646"
+  },
+  "purple/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "b5ba9c3d4959b5d51934c1d0d2aad36f38b9c45c199a010ff6d58a6d034bcdb1"
   },
   "red" : {
     "date" : "2026-12-30",
     "fingerprint" : "6f28faafe5f5764bc6b171845ff0928364b64c9ada4f7dbed274d1c9268678f5"
   },
+  "red/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "f627e488edb3e49786264d75a2a4aa5d48e22223f588aa27953666069487fcf9"
+  },
   "rice" : {
     "date" : "2026-12-30",
     "fingerprint" : "b6065441b1b0d5b303f2e09cd799cc4f871c7acc48b690f5fe36faedf46f1f0d"
+  },
+  "rice/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "650564363a2968b9be06a756d9174106abcb8b4b965ead3e7bd60b6cf94e9ad2"
   },
   "snake" : {
     "date" : "2026-12-30",
     "fingerprint" : "fe01fa50653e1b73a526ef1ba5170281cc0502be029ff2a3b927f957beae915e"
   },
+  "snake/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "73471d71d4be2d4db10bb94303cc94da7c8eca80b56954f7a8888abd0c676b16"
+  },
   "stomach" : {
     "date" : "2026-12-30",
     "fingerprint" : "6bab3f42823afffc523ed156682b4346c0c5d384519f36371eb6f6975d2baf68"
+  },
+  "stomach/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "3d2fbf88fef2e9f6b7a5f84e25400018f3cf32cfa06a1dc8a5a436ae029e10ec"
   },
   "tea" : {
     "date" : "2026-12-30",
     "fingerprint" : "b4db5cab9c63de0fe096ed33de49c07f4e062cf5e84bd19b631157e6142b37bf"
   },
+  "tea/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "4b0af135a8c7709b9428636dcacb418d2e439ce34d04a3d9d3280428ab5e421c"
+  },
   "tooth" : {
     "date" : "2026-12-30",
     "fingerprint" : "1f487f085d53c430df08cdacbb17370d64d5ccccfc8efc410b82c79e9a42845d"
+  },
+  "tooth/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "db2046c77c6f31c9fc1dfee5ad31b082d742edc19ebdd4333683608e49bab3c6"
   },
   "water" : {
     "date" : "2026-12-30",
     "fingerprint" : "ad231005c3c050b297677effc7b53ea70162224372d7bef85e43a0078cc2f0da"
   },
+  "water/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "c05240a4e4c46f5979b90420911d8ec121332a89f12411311682af4e46833e22"
+  },
   "white" : {
     "date" : "2026-12-30",
     "fingerprint" : "41e41fb45c7b0bbedd06d8036e362c0462544bf3ac80adbcd810826557a4f3f9"
+  },
+  "white/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "6bfe114b28511fc8bd8a3a082fcd1de9af0112cc34add92edb42e911ce5e0559"
   },
   "whole-family" : {
     "date" : "2026-12-30",
     "fingerprint" : "08106cce46ab810d15a96a5243aa45dd67b6fe93da37251909a25f627e2b4698"
   },
+  "whole-family/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "35ba9382874a7cfc489a9af575a399030e921e9dacce82a5a29b8add1e773d9a"
+  },
   "yellow" : {
     "date" : "2026-12-30",
     "fingerprint" : "2777a819237568739a50e4399bd264056de1c7ee028fe68220b1959a9eaf357e"
+  },
+  "yellow/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "8535d721896b6d743025c9541b4bd6ba99d8a48b7a38101c8269643913f8d764"
   },
   "younger-brother" : {
     "date" : "2026-12-30",
     "fingerprint" : "f799e0cb3e53410044685d34f3ce105a948a9f9991dc80b03f4b3105236209a9"
   },
+  "younger-brother/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "0817f32118ddf84842d107741cfa51646148ce8091a8ddeaecfea8c794df844e"
+  },
   "younger-sister" : {
     "date" : "2026-12-30",
     "fingerprint" : "a38ba986acafe1658333930cab94325eeba3f27e411303bdc4d87911283efa3a"
+  },
+  "younger-sister/hint" : {
+    "date" : "2026-12-30",
+    "fingerprint" : "e54a7bf3c14cafe44dbbd5b6718e216571aa7429d7bfe9ea653b09b93e499c50"
   }
 }
