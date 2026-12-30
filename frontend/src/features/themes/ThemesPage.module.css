@@ -57,10 +57,23 @@
   text-decoration: none;
 }
 
+.status:not(:empty) {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-m);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
 .credits {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch);
-  margin-top: var(--space-4);
   color: var(--ink);
 }

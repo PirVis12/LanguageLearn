@@ -87,3 +87,53 @@ test('an adult finds the picture credits with the keyboard', async ({ page }) =>
   await expect(page.getByRole('link', { name: /^CC BY 4.0/ })).toHaveCount(1)
   await expectAccessible(page)
 })
+
+test.describe('deleting the progress', () => {
+  const stars = (page: Page, count: number) =>
+    page.getByRole('img', { name: `${count} av 3 stjerner` })
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/')
+    await expect(stars(page, 0)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Slett fremgangen' })).toHaveCount(0)
+    await page.evaluate(() => {
+      const result = { stars: 2, finishedOn: '2026-01-02' }
+      localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+      localStorage.setItem('languagelearn.language', 'nb')
+    })
+    await page.reload()
+    await expect(stars(page, 2)).toBeVisible()
+  })
+
+  test('the stars can be deleted, and the language is kept', async ({ page }) => {
+    await page.getByRole('button', { name: 'Slett fremgangen' }).click()
+    await expectAccessible(page)
+    await expect(page.getByRole('dialog', { name: 'Er du sikker?' })).toBeVisible()
+    await page.getByRole('button', { name: 'Ja, slett' }).click()
+
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(page.getByRole('status')).toHaveText('Fremgangen er slettet.')
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(stars(page, 0)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Slett fremgangen' })).toHaveCount(0)
+
+    await page.reload()
+    await expect(stars(page, 0)).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('languagelearn.language'))).toBe('nb')
+  })
+
+  test('Cancel and Escape close the dialog and go back to the button', async ({ page }) => {
+    const open = page.getByRole('button', { name: 'Slett fremgangen' })
+    for (const close of [
+      () => page.getByRole('button', { name: 'Avbryt' }).click(),
+      () => page.keyboard.press('Escape'),
+    ]) {
+      await open.click()
+      await expect(page.getByRole('button', { name: 'Avbryt' })).toBeFocused()
+      await close()
+      await expect(page.getByRole('dialog')).toBeHidden()
+      await expect(open).toBeFocused()
+    }
+    await expect(stars(page, 2)).toBeVisible()
+  })
+})

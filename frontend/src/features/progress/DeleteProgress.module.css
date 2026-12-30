@@ -1,0 +1,27 @@
+.dialog {
+  width: min(100% - 2 * var(--space-3), 28rem);
+  padding: var(--space-4);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: var(--ink);
+  opacity: 0.6;
+}
+
+.dialog h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-l);
+  line-height: 1.2;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
