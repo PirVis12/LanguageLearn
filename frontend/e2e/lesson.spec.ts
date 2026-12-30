@@ -133,9 +133,15 @@ test.describe('deleting the progress', () => {
     await page.getByRole('button', { name: 'Slett fremgangen' }).click()
     const confirm = page.getByRole('dialog').getByRole('button', { name: 'Slett' })
     await confirm.click()
-    await expect(page.getByRole('alert')).toHaveText('Det var ikke riktig. Prøv denne:')
+    await expect(page.getByRole('alert')).toHaveText(/^Det var ikke riktig. Prøv \d × \d.$/)
+    const firstAlert = await page.getByRole('alert').elementHandle()
     await page.getByRole('textbox').fill('1')
     await confirm.click()
+
+    // A screen reader only reads a new alert, and it must hold the question that is now asked.
+    await expect.poll(() => firstAlert.evaluate((alert) => alert.isConnected)).toBe(false)
+    const asked = /\d × \d/.exec(await page.locator('label').innerText())?.[0] ?? 'no question'
+    await expect(page.getByRole('alert')).toContainText(asked)
 
     await expect(page.getByRole('textbox')).toBeFocused()
     await expect(page.getByRole('textbox')).toHaveValue('')

@@ -17,18 +17,18 @@ export function DeleteProgress({ onDeleted }: { onDeleted: () => void }) {
   const titleId = useId()
   const [question, setQuestion] = useState(newQuestion)
   const [answer, setAnswer] = useState('')
-  const [wrong, setWrong] = useState(false)
+  const [mistakes, setMistakes] = useState(0)
 
-  function ask(afterWrongAnswer: boolean) {
+  function ask(mistakes: number) {
     setQuestion(newQuestion())
     setAnswer('')
-    setWrong(afterWrongAnswer)
+    setMistakes(mistakes)
   }
 
   function confirm(event: SubmitEvent) {
     event.preventDefault()
     if (Number(answer) !== question.a * question.b) {
-      ask(true)
+      ask(mistakes + 1)
       input.current?.focus()
       return
     }
@@ -42,7 +42,7 @@ export function DeleteProgress({ onDeleted }: { onDeleted: () => void }) {
       <Button
         look="quiet"
         onClick={() => {
-          ask(false)
+          ask(0)
           dialog.current?.showModal()
         }}
       >
@@ -52,9 +52,10 @@ export function DeleteProgress({ onDeleted }: { onDeleted: () => void }) {
         <form onSubmit={confirm} className={styles.form}>
           <h2 id={titleId}>{t.deleteProgressTitle}</h2>
           <p>{t.deleteProgressText}</p>
-          {wrong && (
-            <p role="alert" className={styles.wrong}>
-              {t.deleteProgressWrong}
+          {mistakes > 0 && (
+            // The key makes it a new alert each time, so that screen readers read it again.
+            <p key={mistakes} role="alert" className={styles.wrong}>
+              {t.deleteProgressWrong(question.a, question.b)}
             </p>
           )}
           <label className={styles.question}>
