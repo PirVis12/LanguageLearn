@@ -9,7 +9,8 @@ const PIECES = 20
 /** How the elephant moves, and what it does with its trunk or ears meanwhile. */
 const celebrations = [
   { move: 'somersault', trick: 'flap' },
-  { move: 'bounce', trick: 'flap' },
+  // The trick is the whole movement.
+  { move: 'hop', trick: 'hop' },
   { move: 'twirl', trick: 'wave' },
   { move: 'rock', trick: 'wave' },
 ] as const satisfies { move: string; trick: Trick }[]
