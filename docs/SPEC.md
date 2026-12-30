@@ -63,8 +63,14 @@ Each theme has two lessons of five words. Children read, write and translate. Le
 
 ### F7. Front page
 - The app opens on a front page with its name in Tamil, the elephant, and one sentence about what it is. One large button leads to the map used last. It says "Continue" to a child who has played before.
-- Below that, it shows how the app works, and tells parents that it is free, has no adverts and no login, and stores stars and choices only on the device. This must always match what the app does.
+- Below that, it shows how the app works, and tells parents that it is free, has no adverts and works without an account, and stores stars and choices only on the device. This must always match what the app does.
 - Tamil words there come from the API like all others, so that a word that loses its approval disappears from it. The page works without them.
+
+### F8. Account for adults
+- An adult can create an account with a username and a password, log in and log out. The app asks for no email address or real name, and works the same without an account.
+- The adult stays logged in until 30 days pass without use, also when the app or computer restarts.
+- A wrong username and a wrong password give the same message. After five wrong passwords, each new attempt has to wait longer.
+- Stars are not stored on the account yet.
 
 ### Quality
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
@@ -88,13 +94,15 @@ Each theme has two lessons of five words. Children read, write and translate. Le
 
 ## Data model
 
-On the server, no personal data:
+On the server:
 
 - **Theme:** id, order, name (nb, en), picture
 - **Lesson:** id, theme, order
 - **Word:** id, lesson, order, Tamil script, Latin spelling, meaning (nb, en), hint, picture, approval
 - **Picture:** file, description (nb, en), source, author, licence, cropped
 - **Approval:** date, and a fingerprint of the content that was approved
+- **Account:** username, hashed password, date created. The only thing here about a person
+- **Session:** who is logged in, and when it was last used
 
 On the device only:
 
@@ -103,7 +111,7 @@ On the device only:
 
 ## Out of scope for version 1
 
-- Accounts, parent or teacher views, and progress across devices
+- Parent or teacher views, and progress across devices
 - Sound, listening, recording and speaking. See [ADR 4](adr/0004-audio.md)
 - Teaching the Tamil letters one by one, and writing them by hand
 - A separate mode for ages 11-16, grammar and sentences

@@ -155,6 +155,7 @@ for (const path of [
   '/write',
   '/read/lessons/test-1',
   '/read/lessons/nope',
+  '/account',
   '/credits',
   '/nope',
 ]) {
