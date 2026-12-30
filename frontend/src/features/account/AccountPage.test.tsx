@@ -74,6 +74,26 @@ it.each([
   expect(screen.getByLabelText('Username')).toHaveValue('parent')
 })
 
+it('a new account that cannot log in yet goes on to the login, and is not created again', async () => {
+  answers({
+    'GET /api/account': [account(null)],
+    'POST /api/account': [status(201)],
+    'POST /api/login': [status(500)],
+  })
+  render(<AccountPage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Create an account' }))
+  await fillIn('parent', PASSWORD, 'Create an account')
+
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent('Oops')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  const created = server.mock.calls.filter(
+    ([path, init]) => path === '/api/account' && init?.method === 'POST',
+  )
+  expect(created).toHaveLength(1)
+  expect(screen.getByLabelText('Username')).toHaveValue('parent')
+})
+
 it('says so when the username is taken', async () => {
   answers({ 'GET /api/account': [account(null)], 'POST /api/account': [status(409)] })
   render(<AccountPage />)

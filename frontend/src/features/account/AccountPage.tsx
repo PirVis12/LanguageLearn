@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react'
 import { ApiError, createAccount, getAccount, logIn, logOut } from '../../shared/api'
 import { Button } from '../../shared/Button'
+import { focusOnMount } from '../../shared/focusOnMount'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import type { Texts } from '../../shared/texts'
@@ -11,10 +12,6 @@ import styles from './AccountPage.module.css'
 const USERNAME = /^[\p{L}\p{M}\p{N}._-]{3,30}$/u
 const MIN_PASSWORD_LENGTH = 12
 const MAX_PASSWORD_BYTES = 72
-
-function focus(heading: HTMLElement | null) {
-  heading?.focus()
-}
 
 /** For adults. The app works without an account. */
 export function AccountPage() {
@@ -43,16 +40,7 @@ function Account({ loggedInAs }: { loggedInAs: string | null }) {
       />
     )
   }
-  return (
-    <AccountForm
-      key={String(isNew)}
-      isNew={isNew}
-      onSwitch={() => {
-        setIsNew(!isNew)
-      }}
-      onLogIn={setUsername}
-    />
-  )
+  return <AccountForm isNew={isNew} onSwitch={setIsNew} onLogIn={setUsername} />
 }
 
 function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => void }) {
@@ -70,7 +58,7 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
 
   return (
     <div className={styles.account}>
-      <h1 ref={focus} tabIndex={-1} className={styles.title}>
+      <h1 ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {t.account.title}
       </h1>
       <p>
@@ -85,7 +73,7 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
 
 interface AccountFormProps {
   isNew: boolean
-  onSwitch: () => void
+  onSwitch: (isNew: boolean) => void
   onLogIn: (username: string) => void
 }
 
@@ -111,7 +99,11 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
     setProblem(undefined)
     setSending(true)
     try {
-      if (isNew) await createAccount(username, password)
+      if (isNew) {
+        await createAccount(username, password)
+        // The account exists from here, so if the login fails, that is the only thing to try again.
+        onSwitch(false)
+      }
       await logIn(username, password)
       const account = await getAccount()
       if (account.username === null) throw new Error('The login was not kept')
@@ -124,7 +116,7 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
 
   return (
     <form className={styles.account} onSubmit={(event) => void send(event)} noValidate>
-      <h1 ref={focus} tabIndex={-1} className={styles.title}>
+      <h1 key={String(isNew)} ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {isNew ? t.account.create : t.account.logIn}
       </h1>
       <p>{t.account.about}</p>
@@ -177,7 +169,13 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
       <Button type="submit" aria-disabled={sending}>
         {isNew ? t.account.create : t.account.logIn}
       </Button>
-      <Button look="quiet" onClick={onSwitch}>
+      <Button
+        look="quiet"
+        onClick={() => {
+          setProblem(undefined)
+          onSwitch(!isNew)
+        }}
+      >
         {isNew ? t.account.haveAccount : t.account.create}
       </Button>
     </form>
