@@ -50,7 +50,25 @@ export class ApiError extends Error {
   }
 }
 
+let firstToken: Promise<unknown> | undefined
+
+/**
+ * Every request without the token cookie gets a new one. When a page sent several at the same time,
+ * Firefox could go on showing us another token than it sent, and refuse to save anything. So the
+ * first request of a new visitor goes alone, and the others wait for it.
+ */
+async function waitForToken() {
+  if (csrfToken() !== undefined) return
+  firstToken ??= fetch('/api/account')
+    .catch(() => undefined)
+    .finally(() => {
+      firstToken = undefined
+    })
+  await firstToken
+}
+
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
+  await waitForToken()
   const response = await fetch(path, signal ? { signal } : {})
   if (!response.ok) throw new ApiError(response.status)
   return response.json()
@@ -130,21 +148,30 @@ export function removeResults(child: number) {
 
 /** Everything that changes something needs the token from the cookie. Other sites cannot read it. */
 async function send(method: string, path: string, body?: object) {
-  // Any answer from the API brings the cookie, if the browser has lost it.
-  if (csrfToken() === undefined) await getAccount()
-  const headers = new Headers({ 'X-XSRF-TOKEN': csrfToken() ?? '' })
-  const isForm = body instanceof URLSearchParams
-  if (body && !isForm) headers.set('Content-Type', 'application/json')
-  const response = await fetch(path, {
-    method,
-    headers,
-    body: body && !isForm ? JSON.stringify(body) : (body ?? null),
-  })
+  await waitForToken()
+  let response = await sendOnce(method, path, body)
+  if (response.status === 403) {
+    // The token was replaced after it was read, for example by a login in another tab. The API refuses
+    // before it does anything, so it is safe to try again.
+    await getAccount()
+    response = await sendOnce(method, path, body)
+  }
   if (!response.ok) {
     const seconds = Number(response.headers.get('Retry-After'))
     throw new ApiError(response.status, seconds > 0 ? seconds : undefined)
   }
   return response
+}
+
+function sendOnce(method: string, path: string, body?: object) {
+  const headers = new Headers({ 'X-XSRF-TOKEN': csrfToken() ?? '' })
+  const isForm = body instanceof URLSearchParams
+  if (body && !isForm) headers.set('Content-Type', 'application/json')
+  return fetch(path, {
+    method,
+    headers,
+    body: body && !isForm ? JSON.stringify(body) : (body ?? null),
+  })
 }
 
 function csrfToken() {
