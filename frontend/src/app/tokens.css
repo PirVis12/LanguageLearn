@@ -38,7 +38,7 @@
   --radius-card: 1.5rem;
   --touch: 3.5rem;
 
-  /* Also in ThemesPage.tsx, which gives the map the rest of the screen. */
+  /* Also in map/layout.ts, which gives the map the rest of the screen. */
   --header: 5rem;
   --start-bar: 6rem;
 }

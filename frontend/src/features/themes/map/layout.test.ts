@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { createLayout, pointAt, STOP_SIZE } from './layout'
+import { createLayout, pointAt, STOP_SIZE, wideMapHeight } from './layout'
 
 describe.each([
-  ['phone', 360, 560],
-  ['tablet', 820, 1000],
-  ['laptop', 1280, 544],
-  ['large screen', 1920, 774],
+  ['phone', 360, 740],
+  ['phone on its side', 844, 390],
+  ['tablet', 820, 1180],
+  ['laptop', 1280, 720],
+  ['large screen', 1920, 950],
 ])('on a %s', (_, width, height) => {
-  const map = createLayout([2, 2, 2, 2, 2], width, height)
+  const map = createLayout([2, 2, 2, 2, 2], width, wideMapHeight(width, height))
 
   it('every stop is inside the map', () => {
     for (const { x } of map.stops) {
@@ -33,4 +34,8 @@ describe.each([
     })
     expect([...map.distances].sort((a, b) => a - b)).toEqual(map.distances)
   })
+})
+
+it('a tall map does not depend on the height, which changes when the address bar hides', () => {
+  expect(wideMapHeight(360, 740)).toBe(wideMapHeight(360, 680))
 })

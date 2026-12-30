@@ -16,7 +16,7 @@ export function useWalk(layout: MapLayout, stop: number) {
     // On a new layout, such as after turning a phone, there is no way to walk from the old place.
     const start = last.current?.layout === layout ? last.current.distance : target
     const way = target - start
-    const isFirst = last.current === null
+    const isNew = last.current?.layout !== layout
 
     function place(distance: number, facingLeft: boolean) {
       if (!element) return
@@ -24,7 +24,7 @@ export function useWalk(layout: MapLayout, stop: number) {
       element.style.transform = `translate(${x * layout.scale}px, ${y * layout.scale}px) translate(-50%, -88%) scaleX(${facingLeft ? 1 : -1})`
       last.current = { layout, distance }
       // The tall map does not fit on the screen, so the page follows.
-      if (!layout.wide && (isFirst || way !== 0)) {
+      if (!layout.wide && (isNew || way !== 0)) {
         const map = element.parentElement?.getBoundingClientRect().top ?? 0
         window.scrollTo(0, window.scrollY + map + y * layout.scale - window.innerHeight * 0.65)
       }

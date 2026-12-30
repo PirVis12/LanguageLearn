@@ -32,23 +32,33 @@ export interface MapLayout {
 export const STOP_SIZE = 146
 export const STOP_LIFT = 178
 
+/** The height of the header and the start bar, from tokens.css. */
+const AROUND_MAP = 176
 const WIDE_FROM = 800
+/** On a lower map, the lessons would be too small to tap. */
+const WIDE_MIN_HEIGHT = 360
 const WIDE_HEIGHT = 800
 /** With less than this, the lessons would touch each other. */
 const WIDE_MIN_WIDTH = 1560
 const SAMPLES = 40
 
+/** How high a wide map can be on this screen, or null when the screen needs the tall map. */
+export function wideMapHeight(screenWidth: number, screenHeight: number) {
+  const height = screenHeight - AROUND_MAP
+  const wide = screenWidth >= WIDE_FROM && height >= WIDE_MIN_HEIGHT && screenWidth > height
+  return wide ? height : null
+}
+
 export function createLayout(
   lessonCounts: number[],
   screenWidth: number,
-  mapHeight: number,
+  mapHeight: number | null,
 ): MapLayout {
-  const wide = screenWidth >= WIDE_FROM && screenWidth > mapHeight
   const places: MapLayout['places'] = []
   const stops: Point[] = []
   let scale: number, height: number
 
-  if (wide) {
+  if (mapHeight !== null) {
     scale = Math.min(mapHeight / WIDE_HEIGHT, screenWidth / WIDE_MIN_WIDTH)
     height = WIDE_HEIGHT
     const column = screenWidth / scale / lessonCounts.length
@@ -82,6 +92,7 @@ export function createLayout(
     height = top + 75
   }
 
+  const wide = mapHeight !== null
   const width = screenWidth / scale
   const ends = wide
     ? [

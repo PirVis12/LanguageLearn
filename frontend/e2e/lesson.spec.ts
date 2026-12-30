@@ -167,6 +167,7 @@ test('the next lesson opens with two stars', async ({ page }) => {
 
 for (const [width, height] of [
   [360, 740],
+  [844, 390],
   [820, 1180],
   [1280, 720],
   [1920, 950],
@@ -181,3 +182,18 @@ for (const [width, height] of [
     )
   })
 }
+
+test('the elephant stays in view when the screen is turned', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await page.evaluate(() => {
+    const result = { stars: 2, finishedOn: '2026-01-02' }
+    localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+  })
+  await page.reload()
+  await expect(page.getByRole('status')).toContainText('Leksjon 2')
+
+  await page.setViewportSize({ width: 360, height: 420 })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  await expect(page.getByRole('button', { name: 'Prøve, Leksjon 2' })).toBeInViewport()
+})

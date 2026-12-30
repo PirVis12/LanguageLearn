@@ -9,13 +9,9 @@ import { useScreenSize } from '../../shared/useScreenSize'
 import { DeleteProgress } from '../progress/DeleteProgress'
 import { loadProgress } from '../progress/progress'
 import { isOpen, nextLesson, STARS_TO_UNLOCK } from '../progress/unlock'
-import { createLayout } from './map/layout'
+import { createLayout, wideMapHeight } from './map/layout'
 import { LessonMap, type Stop } from './map/LessonMap'
 import styles from './ThemesPage.module.css'
-
-/** The height of the header and the start bar, from tokens.css. */
-const AROUND_MAP = 176
-const MIN_MAP_HEIGHT = 440
 
 export function ThemesPage() {
   const { t } = useLanguage()
@@ -36,6 +32,7 @@ function Home({ themes }: { themes: Theme[] }) {
   const navigate = useNavigate()
   const title = useRef<HTMLHeadingElement>(null)
   const screen = useScreenSize()
+  const mapHeight = wideMapHeight(screen.width, screen.height)
   const [progress, setProgress] = useState(loadProgress)
   const [notice, setNotice] = useState<Notice>()
 
@@ -49,9 +46,9 @@ function Home({ themes }: { themes: Theme[] }) {
       createLayout(
         themes.map((theme) => theme.lessons.length),
         screen.width,
-        Math.max(MIN_MAP_HEIGHT, screen.height - AROUND_MAP),
+        mapHeight,
       ),
-    [themes, screen.width, screen.height],
+    [themes, screen.width, mapHeight],
   )
   const stops: Stop[] = themes.flatMap((theme) =>
     theme.lessons.map((lesson, index) => ({
