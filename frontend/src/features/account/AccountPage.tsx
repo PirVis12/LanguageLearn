@@ -92,6 +92,7 @@ interface LoggedInProps {
 function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps) {
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
+  const [logoutProblem, setLogoutProblem] = useState<string>()
   const [unsent, setUnsent] = useState(false)
   const [changing, setChanging] = useState(false)
   const [passwordChanges, setPasswordChanges] = useState(0)
@@ -127,13 +128,13 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
 
   /** The copies of the stars are removed, so that nothing about the children is left here. */
   async function leave(evenIfUnsent: boolean) {
-    setProblem(undefined)
+    setLogoutProblem(undefined)
     try {
       // From the server, because the list on the screen may not have loaded yet.
       const children = (await getChildren()).map((child) => child.id)
       if (!(await sendEverything(children)) && !evenIfUnsent) {
         setUnsent(true)
-        setProblem(t.players.unsent)
+        setLogoutProblem(t.players.unsent)
         return
       }
       await logOut()
@@ -142,7 +143,7 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
       onLogOut()
     } catch (error) {
       if (isLoggedOut(error)) onLoggedOut()
-      else setProblem(t.loadFailed)
+      else setLogoutProblem(t.loadFailed)
     }
   }
 
@@ -151,11 +152,17 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
       <h1 ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {t.account.title}
       </h1>
-      <p>
-        {t.account.loggedInAs} <strong>{username}</strong>
-      </p>
+      {/* Above everything that loads, since a button that moves while it is pressed does nothing. */}
+      <div className={styles.loggedIn}>
+        <p>
+          {t.account.loggedInAs} <strong>{username}</strong>
+        </p>
+        <Button look="quiet" onClick={() => void leave(unsent)}>
+          {unsent ? t.players.logOutAnyway : t.account.logOut}
+        </Button>
+      </div>
+      <Problem text={logoutProblem} />
       <Children />
-      <StoredData passwordChanges={passwordChanges} />
       <section className={styles.section}>
         <h2 ref={control} tabIndex={-1}>
           {t.account.control}
@@ -191,11 +198,9 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
             {t.account.download}
           </Button>
           <DeleteAccount onDeleted={onDeleted} onLoggedOut={onLoggedOut} />
-          <Button look="quiet" onClick={() => void leave(unsent)}>
-            {unsent ? t.players.logOutAnyway : t.account.logOut}
-          </Button>
         </div>
       </section>
+      <StoredData passwordChanges={passwordChanges} />
     </div>
   )
 }

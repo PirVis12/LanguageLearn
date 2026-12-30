@@ -108,3 +108,31 @@ test('an adult changes the password, downloads everything and deletes the accoun
   await page.getByRole('button', { name: 'Logg inn' }).click()
   await expect(page.getByRole('alert')).toHaveText('Feil brukernavn eller passord.')
 })
+
+test('the log out button does not move while the page is loading', async ({ page }) => {
+  const username = `test-${crypto.randomUUID().slice(0, 13)}`
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Lag en konto' }).click()
+  await fillIn(page, username, PASSWORD)
+  await page.getByRole('button', { name: 'Lag en konto' }).click()
+  await expect(page.getByText('Passordet ditt, men bare')).toBeVisible()
+
+  let answer: () => void = () => undefined
+  const held = new Promise<void>((resolve) => {
+    answer = resolve
+  })
+  for (const path of ['/api/children', '/api/account/data']) {
+    await page.route(path, async (route) => {
+      await held
+      await route.continue()
+    })
+  }
+  await page.reload()
+  const button = page.getByRole('button', { name: 'Logg ut' })
+  await expect(button).toBeVisible()
+  const before = await button.boundingBox()
+  answer()
+  await expect(page.getByText('Passordet ditt, men bare')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Legg til et barn' })).toBeVisible()
+  expect(await button.boundingBox()).toEqual(before)
+})
