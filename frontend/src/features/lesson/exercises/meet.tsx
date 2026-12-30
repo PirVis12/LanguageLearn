@@ -9,6 +9,7 @@ function Meet({ word, onNext }: ExerciseProps) {
   return (
     <StepLayout
       title={t.meet}
+      prompt={<WordCard word={word} />}
       footer={
         <Button
           onClick={() => {
@@ -18,9 +19,7 @@ function Meet({ word, onNext }: ExerciseProps) {
           {t.next}
         </Button>
       }
-    >
-      <WordCard word={word} />
-    </StepLayout>
+    />
   )
 }
 

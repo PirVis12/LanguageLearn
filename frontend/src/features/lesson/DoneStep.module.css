@@ -1,0 +1,96 @@
+.done {
+  display: grid;
+  place-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-3);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) clamp(var(--space-3), 6vw, 4.5rem);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--sand);
+  font-size: var(--text-m);
+  text-align: center;
+}
+
+.panel h1 {
+  font-size: var(--text-xxl);
+  line-height: 1.1;
+}
+
+.friends {
+  display: flex;
+  align-items: end;
+  gap: var(--space-5);
+}
+
+.friends img {
+  width: clamp(3.5rem, 13vw, 11rem);
+}
+
+.panel [role='img'] svg {
+  animation: pop 0.5s 0.25s backwards;
+}
+
+.panel [role='img'] svg:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.panel [role='img'] svg:nth-child(3) {
+  animation-delay: 0.75s;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -2rem;
+  width: 0.875rem;
+  height: 1.375rem;
+  border-radius: 0.25rem;
+  background: var(--mango);
+  animation: fall 2.8s linear both;
+}
+
+.confetti span:nth-child(4n) {
+  background: var(--palm);
+}
+
+.confetti span:nth-child(4n + 1) {
+  background: var(--lotus);
+}
+
+.confetti span:nth-child(4n + 2) {
+  background: var(--grape);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(108vh) rotate(500deg);
+  }
+}

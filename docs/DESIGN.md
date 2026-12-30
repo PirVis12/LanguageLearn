@@ -43,6 +43,14 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - All lesson pictures on the map have the same size. A locked lesson is grey and has a padlock.
 - Earned stars are yellow with a dark outline. Empty ones are also smaller, so nobody needs to see colours to tell them apart.
 
+## Lessons
+
+- A lesson fills the screen, with a background from the place of its theme. The middle of the background is calm, and all text stands on a plain surface.
+- A friend who lives there asks the questions in a speech bubble: a parrot for Food, a monkey for Animals, a grandmother for Family, a peacock for Colours and a crab for Body. The elephant listens on the other side.
+- All pictures in a lesson have the same size, `--pic` in `LessonPage.module.css`. It is as large as the screen allows without scrolling.
+- The bar at the bottom turns green or red after an answer, and always says in words whether it was right.
+- After a right answer the elephant dances, and stars and hearts fly out. After a wrong one it only tilts its head. Nothing moves if the device asks for less motion.
+
 ## Rules
 
 - One task and one main button per screen.

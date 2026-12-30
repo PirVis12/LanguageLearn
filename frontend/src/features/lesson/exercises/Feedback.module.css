@@ -1,16 +1,24 @@
 .right,
 .wrong {
-  width: 100%;
-  padding: var(--space-3);
-  border-radius: var(--radius-button);
-  color: var(--white);
+  flex: 1 1 14rem;
+  text-align: left;
+}
+
+.right strong,
+.wrong strong {
   font-size: var(--text-m);
 }
 
-.right {
-  background: var(--palm);
+.title {
+  font-size: var(--text-l);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.wrong {
-  background: var(--hibiscus);
+.right .title {
+  color: var(--palm);
+}
+
+.wrong .title {
+  color: var(--hibiscus);
 }

@@ -6,13 +6,13 @@
 }
 
 .normal strong {
-  font-size: var(--text-l);
+  font-size: clamp(var(--text-l), 2.2vw, 2.75rem);
 }
 
 .large strong {
-  font-size: var(--text-xl);
+  font-size: clamp(var(--text-xl), 5vw, var(--text-xxl));
 }
 
 .large span {
-  font-size: var(--text-m);
+  font-size: clamp(var(--text-m), 2vw, var(--text-xl));
 }

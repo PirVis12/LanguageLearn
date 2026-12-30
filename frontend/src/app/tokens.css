@@ -9,6 +9,14 @@
   --hibiscus: #b93a32;
   --white: #ffffff;
 
+  /* The bar below a question after an answer */
+  --right-light: #d9f0e4;
+  --wrong-light: #fbe3df;
+
+  /* Only for celebrating */
+  --lotus: #ff6f91;
+  --grape: #8f6fd1;
+
   /* The map */
   --land: #cfe8b4;
   --land-shade: #bfdf9f;

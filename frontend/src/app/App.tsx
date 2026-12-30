@@ -10,6 +10,29 @@ import styles from './App.module.css'
 export function App() {
   const { t } = useLanguage()
   return (
+    <Routes>
+      {/* A lesson fills the screen and has its own way out. */}
+      <Route
+        path="/lessons/:lessonId"
+        element={
+          <main>
+            <LessonPage />
+          </main>
+        }
+      />
+      <Route element={<WithHeader />}>
+        <Route path="/" element={<ThemesPage />} />
+        <Route element={<Page />}>
+          <Route path="/credits" element={<CreditsPage />} />
+          <Route path="*" element={<Message text={t.pageNotFound} />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
+
+function WithHeader() {
+  return (
     <>
       <header className={styles.header}>
         <Link to="/" className={styles.home}>
@@ -24,14 +47,7 @@ export function App() {
         <LanguageSwitch />
       </header>
       <main>
-        <Routes>
-          <Route path="/" element={<ThemesPage />} />
-          <Route element={<Page />}>
-            <Route path="/lessons/:lessonId" element={<LessonPage />} />
-            <Route path="/credits" element={<CreditsPage />} />
-            <Route path="*" element={<Message text={t.pageNotFound} />} />
-          </Route>
-        </Routes>
+        <Outlet />
       </main>
     </>
   )

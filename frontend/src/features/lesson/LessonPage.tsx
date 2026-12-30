@@ -9,6 +9,8 @@ import { STARS_TO_UNLOCK } from '../progress/unlock'
 import { DoneStep } from './DoneStep'
 import styles from './LessonPage.module.css'
 import { lessonPlan } from './lessonPlan'
+import { WorldContext, worldFor } from './world/world'
+import { Scene } from './world/Scene'
 import { nextStep, startLesson, starsFor, type LessonState } from './lessonSteps'
 
 export function LessonPage() {
@@ -32,7 +34,11 @@ function LoadedLesson({ lessonId }: { lessonId: string }) {
       <Message text={t.loadFailed} action={{ label: t.tryAgain, onClick: lesson.retry }} />
     )
   }
-  return <RunningLesson lessonId={lessonId} words={lesson.data.words} />
+  return (
+    <WorldContext value={worldFor(lesson.data.themeId)}>
+      <RunningLesson lessonId={lessonId} words={lesson.data.words} />
+    </WorldContext>
+  )
 }
 
 type Action = { type: 'next'; wasRight: boolean } | { type: 'restart'; words: Word[] }
@@ -72,7 +78,8 @@ function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] })
     )
   }
   return (
-    <>
+    <div className={styles.lesson}>
+      <Scene />
       <div className={styles.top}>
         <button type="button" className={styles.leave} aria-label={t.leaveLesson} onClick={toMap}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -82,6 +89,6 @@ function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] })
         <progress aria-label={t.progress} value={state.index} max={state.steps.length} />
       </div>
       <step.exercise.View key={state.index} word={step.word} options={step.options} onNext={next} />
-    </>
+    </div>
   )
 }

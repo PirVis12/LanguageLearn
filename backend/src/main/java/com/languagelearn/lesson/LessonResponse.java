@@ -2,7 +2,7 @@ package com.languagelearn.lesson;
 
 import java.util.List;
 
-public record LessonResponse(String id, List<WordResponse> words) {
+public record LessonResponse(String id, String themeId, List<WordResponse> words) {
 
   public record WordResponse(
       String id,
@@ -14,7 +14,9 @@ public record LessonResponse(String id, List<WordResponse> words) {
 
   static LessonResponse from(Lesson lesson) {
     return new LessonResponse(
-        lesson.getId(), lesson.getWords().stream().map(LessonResponse::toWord).toList());
+        lesson.getId(),
+        lesson.getTheme().getId(),
+        lesson.getWords().stream().map(LessonResponse::toWord).toList());
   }
 
   private static WordResponse toWord(Word word) {

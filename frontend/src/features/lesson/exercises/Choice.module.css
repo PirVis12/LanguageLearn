@@ -1,12 +1,16 @@
-.options,
-.stacked {
-  display: grid;
-  gap: var(--space-2);
-  width: 100%;
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 3rem);
 }
 
-.options {
-  grid-template-columns: repeat(3, 1fr);
+.stacked {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 3vw, 3rem);
+  width: 100%;
+  max-width: 75rem;
 }
 
 .option,
@@ -16,32 +20,58 @@
   position: relative;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  min-height: 4.5rem;
+  min-height: 3.75rem;
   padding: 0;
   border: 4px solid var(--ink);
   border-radius: var(--radius-card);
   background: var(--white);
+  box-shadow: 0 5px 0 var(--ink);
 }
 
-.options img {
-  width: 100%;
-  aspect-ratio: 1;
+.option:active {
+  box-shadow: none;
+  transform: translateY(5px);
+}
+
+.stacked > button {
+  min-height: clamp(3.75rem, 12vh, 8rem);
+  font-size: clamp(var(--text-s), 1.5vw, 1.75rem);
+}
+
+.options img,
+.picture {
+  width: var(--pic);
+  height: var(--pic);
+  max-width: none;
+  border-radius: 1.2rem;
   object-fit: cover;
+}
+
+.picture {
+  margin: 0 auto;
 }
 
 .answer {
   border-color: var(--palm);
-  box-shadow: inset 0 0 0 3px var(--palm);
+  background: var(--right-light);
+  box-shadow: 0 5px 0 var(--palm);
 }
 
 .mistake {
   border-color: var(--hibiscus);
   border-style: dashed;
+  background: var(--wrong-light);
+  box-shadow: none;
 }
 
 .faded {
-  opacity: 0.5;
+  border-color: var(--muted);
+  box-shadow: none;
+}
+
+/* Not the whole button, because the background would shine through. */
+.faded > * {
+  opacity: 0.4;
 }
 
 .mark {
@@ -57,10 +87,12 @@
   line-height: 2.5rem;
 }
 
-.picture {
-  height: min(14rem, 19vh);
-  aspect-ratio: 1;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-card);
-  object-fit: cover;
+@media (max-width: 799px) {
+  .stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stacked > button {
+    min-height: 3.75rem;
+  }
 }

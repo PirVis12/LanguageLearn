@@ -18,13 +18,23 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
   const [chosen, setChosen] = useState<number[]>([])
   const [answered, setAnswered] = useState(false)
   const written = chosen.map((index) => tiles[index]).join('')
+  const wasRight = written === word.tamil
 
   return (
     <StepLayout
       title={t.buildWord}
+      prompt={
+        <>
+          <img className={choice.picture} src={word.pictureUrl} alt="" />
+          <p className={styles.meaning}>
+            {word.meaning[language]} <span lang="ta-Latn">({word.latin})</span>
+          </p>
+        </>
+      }
+      answer={answered ? (wasRight ? 'right' : 'wrong') : undefined}
       footer={
         answered ? (
-          <Feedback word={word} wasRight={written === word.tamil} onNext={onNext} />
+          <Feedback word={word} wasRight={wasRight} onNext={onNext} />
         ) : (
           <Button
             disabled={chosen.length === 0}
@@ -37,10 +47,6 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
         )
       }
     >
-      <img className={choice.picture} src={word.pictureUrl} alt="" />
-      <p className={styles.meaning}>
-        {word.meaning[language]} <span lang="ta-Latn">({word.latin})</span>
-      </p>
       <p className={styles.written} lang="ta" role="status">
         {written}
       </p>

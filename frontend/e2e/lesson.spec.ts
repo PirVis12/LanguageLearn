@@ -6,6 +6,29 @@ async function expectAccessible(page: Page) {
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
 }
 
+/** Does one step of a lesson right. Returns the word if the step shows a new one. */
+async function answer(page: Page, title: string) {
+  const word = page.locator('main [lang=ta]')
+  if (title === 'Et nytt ord') return word.innerText()
+
+  if (title === 'Hva betyr ordet?' || title === 'Oversett til norsk') {
+    const tamil = await word.innerText()
+    await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
+  } else if (title === 'Hvilket ord passer?') {
+    const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
+    await page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }).click()
+  } else {
+    expect(title).toBe('Skriv ordet på tamil')
+    const id = /nb-(\w+)/.exec(await page.locator('section').innerText())?.[1] ?? ''
+    for (const letter of `ta-${id}`) {
+      await page.getByRole('button', { name: letter, exact: true, pressed: false }).first().click()
+    }
+    await page.getByRole('button', { name: 'Sjekk' }).click()
+  }
+  await expect(page.getByText(/Supert!|Kjempebra!|Riktig!|Så flink!/)).toBeVisible()
+  return undefined
+}
+
 test('a child takes a whole lesson, and the stars are kept', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
@@ -22,32 +45,8 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     const title = await heading.innerText()
 
-    if (title === 'Et nytt ord') {
-      seen.add(await page.locator('main [lang=ta]').innerText())
-    } else if (title === 'Hva betyr ordet?') {
-      const tamil = await page.locator('main [lang=ta]').innerText()
-      await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
-      await expect(page.getByText('Riktig!')).toBeVisible()
-    } else if (title === 'Hvilket ord passer?') {
-      const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
-      await page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }).click()
-      await expect(page.getByText('Riktig!')).toBeVisible()
-    } else if (title === 'Skriv ordet på tamil') {
-      const id = /nb-(\w+)/.exec(await page.locator('section').innerText())?.[1] ?? ''
-      for (const letter of `ta-${id}`) {
-        await page
-          .getByRole('button', { name: letter, exact: true, pressed: false })
-          .first()
-          .click()
-      }
-      await page.getByRole('button', { name: 'Sjekk' }).click()
-      await expect(page.getByText('Riktig!')).toBeVisible()
-    } else {
-      expect(title).toBe('Oversett til norsk')
-      const tamil = await page.locator('main [lang=ta]').innerText()
-      await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
-      await expect(page.getByText('Riktig!')).toBeVisible()
-    }
+    const learned = await answer(page, title)
+    if (learned) seen.add(learned)
     if (!checked.has(title)) await expectAccessible(page)
     checked.add(title)
     await next.click()
@@ -197,3 +196,36 @@ test('the elephant stays in view when the screen is turned', async ({ page }) =>
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
   await expect(page.getByRole('button', { name: 'Prøve, Leksjon 2' })).toBeInViewport()
 })
+
+for (const [width, height] of [
+  [360, 740],
+  [820, 1180],
+  [1280, 720],
+  [1920, 950],
+] as const) {
+  test(`all pictures in a lesson are equally large at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/lessons/test-1')
+    const sizes = new Set<string>()
+    for (let step = 0; step < 15; step++) {
+      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+      const screen = await page.evaluate(() => ({
+        pictures: [...document.querySelectorAll('img[src*="/media/"]')].map((picture) => {
+          const { width, height } = picture.getBoundingClientRect()
+          return `${Math.round(width)} x ${Math.round(height)}`
+        }),
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight,
+      }))
+      screen.pictures.forEach((size) => sizes.add(size))
+      const title = await page.getByRole('heading', { level: 1 }).innerText()
+      // Everything is on the screen, without scrolling.
+      expect(screen.width, title).toBeLessThanOrEqual(width)
+      expect(screen.height, title).toBeLessThanOrEqual(height)
+      await answer(page, title)
+      await expect(page.getByRole('button', { name: 'Videre' })).toBeInViewport({ ratio: 1 })
+      await page.getByRole('button', { name: 'Videre' }).click()
+    }
+    expect([...sizes]).toHaveLength(1)
+  })
+}

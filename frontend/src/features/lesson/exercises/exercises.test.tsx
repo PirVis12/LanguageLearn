@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import type { Word } from '../../../shared/api'
+import { texts } from '../../../shared/texts'
 import { lessonPlan } from '../lessonPlan'
 import { buildWord } from './buildWord'
 import { chooseWord } from './chooseWord'
@@ -29,7 +30,8 @@ it('reading: the right picture is accepted', async () => {
   expect(screen.getByText('ta-sun')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'en-sun' }))
 
-  expect(screen.getByText('Correct!')).toBeInTheDocument()
+  expect(screen.getByText(new RegExp(texts.en.praise.join('|')))).toBeInTheDocument()
+  expect(document.querySelector('[data-mood]')).toHaveAttribute('data-mood', 'happy')
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(onNext).toHaveBeenCalledExactlyOnceWith(true)
 })
@@ -42,6 +44,7 @@ it('choosing: a wrong word shows the right one, and is reported', async () => {
   await userEvent.click(screen.getByRole('button', { name: /ta-leaf/ }))
 
   expect(screen.getByText(/Almost! Here is the right answer/)).toBeInTheDocument()
+  expect(document.querySelector('[data-mood]')).toHaveAttribute('data-mood', 'kind')
   expect(screen.getByRole('button', { name: /ta-wave/ })).toBeDisabled()
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(onNext).toHaveBeenCalledExactlyOnceWith(false)
