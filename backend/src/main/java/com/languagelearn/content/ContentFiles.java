@@ -127,6 +127,10 @@ public class ContentFiles {
         checkCredit(file, word.id(), picture);
       }
     }
+    check(
+        theme.picture().endsWith(".svg") || theme.hasWordWithPicture(theme.picture()),
+        file,
+        theme.id() + " uses a photo that belongs to none of its words: " + theme.picture());
     return theme;
   }
 

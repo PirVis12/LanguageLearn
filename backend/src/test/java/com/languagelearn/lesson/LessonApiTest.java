@@ -104,6 +104,15 @@ class LessonApiTest {
   }
 
   @Test
+  void aThemeDoesNotShowThePictureOfAnUnapprovedWord(@TempDir Path other) throws Exception {
+    new TestContent(other).theme("one", "two", "three", "four").approve("two", "three", "four");
+    importContent(other, false);
+
+    mvc.perform(get("/api/themes"))
+        .andExpect(jsonPath("$[0].pictureUrl").value("/media/pictures/two.jpg"));
+  }
+
+  @Test
   void anUnknownLessonIsNotFound() throws Exception {
     mvc.perform(get("/api/lessons/nope"))
         .andExpect(status().isNotFound())
@@ -122,6 +131,10 @@ class LessonApiTest {
   }
 
   private void importContent(boolean showUnapproved) {
+    importContent(dir, showUnapproved);
+  }
+
+  private void importContent(Path dir, boolean showUnapproved) {
     var importer = new ContentImporter(new ContentProperties(dir, showUnapproved), themes);
     transaction.executeWithoutResult(status -> importer.run(null));
   }

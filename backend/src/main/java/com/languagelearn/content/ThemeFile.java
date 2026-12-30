@@ -6,6 +6,12 @@ import java.util.List;
 public record ThemeFile(
     String id, int position, Text name, String picture, List<LessonEntry> lessons) {
 
+  boolean hasWordWithPicture(String file) {
+    return lessons.stream()
+        .flatMap(lesson -> lesson.words().stream())
+        .anyMatch(word -> word.picture().file().equals(file));
+  }
+
   public record Text(String nb, String en) {}
 
   public record LessonEntry(String id, List<WordEntry> words) {}

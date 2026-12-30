@@ -69,6 +69,19 @@ class ContentFilesTest {
   }
 
   @Test
+  void aThemePhotoMustBelongToAWordSoThatItIsCredited() throws IOException {
+    Files.writeString(dir.resolve("pictures/other.jpg"), "a photo nobody is credited for");
+    Path file = dir.resolve("themes/food.json");
+    Files.writeString(
+        file,
+        Files.readString(file).replace("\"picture\": \"one.jpg\"", "\"picture\": \"other.jpg\""));
+
+    assertThatThrownBy(() -> content.files().readThemes())
+        .isInstanceOf(InvalidContentException.class)
+        .hasMessageContaining("food uses a photo that belongs to none of its words: other.jpg");
+  }
+
+  @Test
   void duplicateIdsAreRejected() throws IOException {
     content.theme("one", "one");
 
