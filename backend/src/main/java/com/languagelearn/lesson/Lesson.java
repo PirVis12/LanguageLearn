@@ -44,6 +44,10 @@ public class Lesson {
     return id;
   }
 
+  public Theme getTheme() {
+    return theme;
+  }
+
   public List<Word> getWords() {
     return words;
   }

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<path d="M0 0H1600V900H0Z" fill="#d8f1f8"/>
+<circle cx="420" cy="170" r="66" fill="#ffd45e"/>
+<path d="M0 430H1600V900H0Z" fill="#7cc9e0"/>
+<path d="M80 500q30-22 60 0t60 0M620 480q30-22 60 0t60 0M1000 530q30-22 60 0t60 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<path d="M0 640Q400 570 800 630T1600 600V900H0Z" fill="#f6e3b0"/>
+<g transform="translate(110 720) scale(2.3)">
+<ellipse cy="2" rx="26" ry="6" fill="#23302b" opacity=".15"/>
+<path d="M-6 0L-4-108H4L7 0Z" fill="#6b5344" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(0 -118) rotate(0)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(45)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(90)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(135)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(180)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(225)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(270)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(315)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<circle cy="-112" r="8" fill="#5b3a2a"/>
+<circle cx="-10" cy="-105" r="7" fill="#5b3a2a"/>
+<circle cx="10" cy="-105" r="7" fill="#5b3a2a"/>
+</g>
+<g transform="translate(250 740) scale(1.7)">
+<ellipse cy="2" rx="26" ry="6" fill="#23302b" opacity=".15"/>
+<path d="M-6 0L-4-108H4L7 0Z" fill="#6b5344" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(0 -118) rotate(0)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(45)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(90)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(135)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(180)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(225)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(270)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#1f6f50" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<path transform="translate(0 -118) rotate(315)" d="M0 0L-15-36-7-32 0-44 7-32 15-36Z" fill="#2c8562" stroke="#23302b" stroke-width="2.500" stroke-linejoin="round"/>
+<circle cy="-112" r="8" fill="#5b3a2a"/>
+<circle cx="-10" cy="-105" r="7" fill="#5b3a2a"/>
+<circle cx="10" cy="-105" r="7" fill="#5b3a2a"/>
+</g>
+<g transform="translate(1400 640) scale(1.7)">
+<path d="M74 14L84-150H124L134 14Z" fill="#fff" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M81-104H127L129-68H79ZM76-30H132L134 14H74Z" fill="#d9483f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M82-150V-182H126V-150Z" fill="#ffd91a" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74-182L104-212 134-182Z" fill="#d9483f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

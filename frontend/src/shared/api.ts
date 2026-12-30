@@ -20,6 +20,7 @@ export interface Word {
 
 export interface Lesson {
   id: string
+  themeId: string
   words: Word[]
 }
 

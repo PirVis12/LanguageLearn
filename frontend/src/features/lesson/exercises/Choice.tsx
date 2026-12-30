@@ -29,9 +29,10 @@ export function Choice(props: ChoiceProps) {
   return (
     <StepLayout
       title={title}
+      prompt={prompt}
+      answer={answered ? (chosen === word.id ? 'right' : 'wrong') : undefined}
       footer={answered && <Feedback word={word} wasRight={chosen === word.id} onNext={onNext} />}
     >
-      {prompt}
       <div className={stacked ? styles.stacked : styles.options}>
         {options.map((option) => (
           <button

@@ -1,25 +1,112 @@
 .step {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  max-width: 34rem;
-  margin: 0 auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   text-align: center;
 }
 
+.task {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(0.5rem, 1.8vh, 1.5rem);
+  padding: var(--space-2) clamp(var(--space-3), 4vw, 4rem);
+}
+
 .step h1 {
-  font-size: var(--text-l);
-  line-height: 1.2;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-button);
+  background: var(--sand);
+  font-size: clamp(var(--text-m), 2.8vw, var(--text-xl));
+  line-height: 1.35;
+}
+
+.asking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.875rem, 2vw, 1.75rem);
+  max-width: 100%;
+}
+
+.friend {
+  flex: none;
+  width: clamp(3.5rem, 13vw, 14rem);
+}
+
+.speech {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-2) clamp(var(--space-2), 2vw, var(--space-4));
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+/* The corner that points at the one who speaks. */
+.speech::before {
+  position: absolute;
+  top: 50%;
+  left: -0.75rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.5rem;
+  border: solid var(--ink);
+  border-width: 0 0 3px 3px;
+  background: var(--white);
+  content: '';
+  transform: rotate(45deg);
 }
 
 .footer {
   /* Keeps the main button in view on small screens. */
   position: sticky;
   bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  min-height: 7rem;
+  padding: var(--space-2) clamp(var(--space-3), 8vw, 10rem) var(--space-3);
+  border-top: 3px solid var(--ink);
   background: var(--sand);
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-2) 0 var(--space-4);
+}
+
+.footer > button {
+  flex: 0 1 17rem;
+}
+
+.footer[data-answer='right'] {
+  background: var(--right-light);
+}
+
+.footer[data-answer='wrong'] {
+  background: var(--wrong-light);
+}
+
+@media (max-height: 480px) {
+  .footer {
+    min-height: 5rem;
+  }
+}
+
+@media (max-width: 799px) {
+  .footer > button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Room for the longest words between the friend and the elephant. */
+@media (max-width: 480px) {
+  .asking {
+    gap: 0.625rem;
+  }
+
+  .friend {
+    width: 3rem;
+  }
 }

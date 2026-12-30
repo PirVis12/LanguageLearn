@@ -1,14 +1,17 @@
 .meaning {
   color: var(--ink);
-  font-size: var(--text-m);
+  font-size: clamp(var(--text-m), 2vw, var(--text-xl));
 }
 
 .written {
-  width: 100%;
-  min-height: 4rem;
-  border-bottom: 4px solid var(--ink);
+  width: min(100%, 34rem);
+  min-height: 3.5rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--white);
   font-size: var(--text-xl);
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .tiles {
@@ -25,6 +28,7 @@
   border: 3px solid var(--ink);
   border-radius: var(--radius-button);
   background: var(--white);
+  box-shadow: 0 5px 0 var(--ink);
   font-size: var(--text-l);
   font-weight: 700;
 }
@@ -33,5 +37,7 @@
   border-style: dashed;
   border-color: var(--muted);
   background: var(--sand);
+  box-shadow: none;
   color: var(--muted);
+  transform: translateY(5px);
 }

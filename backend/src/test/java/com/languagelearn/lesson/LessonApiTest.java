@@ -71,6 +71,7 @@ class LessonApiTest {
   void aLessonContainsOnlyApprovedWordsInOrder() throws Exception {
     mvc.perform(get("/api/lessons/food-1"))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.themeId").value("food"))
         .andExpect(jsonPath("$.words[*].id", contains("one", "two", "three")))
         .andExpect(jsonPath("$.words[0].tamil").value("tamil-one"))
         .andExpect(jsonPath("$.words[0].meaning.en").value("en-one"))
