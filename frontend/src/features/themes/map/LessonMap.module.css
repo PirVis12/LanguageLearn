@@ -1,0 +1,143 @@
+.map {
+  position: relative;
+  overflow: hidden;
+  background: var(--land);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ground path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.shade {
+  fill: var(--land-shade);
+}
+
+.ground .sea {
+  fill: var(--water);
+  stroke: var(--road);
+  stroke-width: 14;
+}
+
+.roadEdge {
+  stroke: var(--road-edge);
+  stroke-width: 58;
+}
+
+.road {
+  stroke: var(--road);
+  stroke-width: 48;
+}
+
+.roadLine {
+  stroke: var(--sand);
+  stroke-width: 5;
+  stroke-dasharray: 16 20;
+}
+
+.postEdge {
+  stroke: var(--ink);
+  stroke-width: 16;
+}
+
+.post {
+  stroke: var(--wood-dark);
+  stroke-width: 9;
+}
+
+.sign {
+  position: absolute;
+  padding: 0 var(--space-3);
+  border: 3px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--wood);
+  font-size: var(--text-m);
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.stop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.stop button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow:
+    0 0 0 5px var(--white),
+    0 6px 0 5px var(--ink);
+}
+
+.stop button:active {
+  transform: translateY(3px);
+}
+
+.stop button:focus-visible {
+  outline-offset: 10px;
+}
+
+.stop button[aria-current] {
+  box-shadow:
+    0 0 0 9px var(--mango),
+    0 6px 0 9px var(--ink);
+}
+
+.stop button[aria-disabled='true'] {
+  background: var(--locked);
+}
+
+.stop button[aria-disabled='true'] img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.stop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stars {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.lock {
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  margin: auto;
+  fill: var(--mango);
+  stroke: var(--ink);
+  pointer-events: none;
+}
+
+.walker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}

@@ -1,7 +1,8 @@
 .stars,
 .large {
   display: inline-flex;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 2px;
 }
 
 .stars svg {
@@ -12,17 +13,18 @@
   width: 4.5rem;
 }
 
-.stars path,
-.large path {
+.earned {
+  fill: var(--mango);
   stroke: var(--ink);
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linejoin: round;
 }
 
-.earned {
-  fill: var(--mango);
-}
-
+/* Smaller and paler as well as another colour, so that it is never taken for an earned star. */
 .empty {
-  fill: var(--white);
+  fill: var(--sand);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  scale: 0.72;
 }

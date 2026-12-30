@@ -6,7 +6,7 @@ export interface Theme {
   id: string
   name: Text
   pictureUrl: string
-  lessonIds: string[]
+  lessons: { id: string; pictureUrl: string }[]
 }
 
 export interface Word {

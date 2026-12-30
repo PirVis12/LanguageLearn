@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 -270 340 320">
+<path d="M-100-26V-128H100V-26Z" fill="#fff3d6" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-132-120L-84-202H84L132-120Z" fill="#cf6a43" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-112-148H112M-98-174H98" stroke="#a84e2d" stroke-width="4"/>
+<path d="M-22-26V-98H22V-26Z" fill="#14697f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="12" cy="-60" r="4" fill="#ffb627"/>
+<path d="M-80-60V-98H-44V-60ZM44-60V-98H80V-60Z" fill="#9fd8e6" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-62-98V-60M62-98V-60" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-116-24V-120" stroke="#23302b" stroke-linejoin="round" stroke-linecap="round" stroke-width="9"/>
+<path d="M116-24V-120" stroke="#23302b" stroke-linejoin="round" stroke-linecap="round" stroke-width="9"/>
+<path d="M-130-26H130V-10H-130Z" fill="#e2b98a" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="none" stroke="#fff" stroke-width="4" transform="translate(0 16)">
+<ellipse rx="34" ry="8" transform="scale(1 .5) rotate(0)"/>
+<ellipse rx="34" ry="8" transform="scale(1 .5) rotate(45)"/>
+<ellipse rx="34" ry="8" transform="scale(1 .5) rotate(90)"/>
+<ellipse rx="34" ry="8" transform="scale(1 .5) rotate(135)"/>
+</g>
+</svg>

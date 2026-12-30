@@ -6,3 +6,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+// jsdom has no media queries. Asking for reduced motion makes the elephant arrive at once.
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), { matches: true, media: query }) as MediaQueryList

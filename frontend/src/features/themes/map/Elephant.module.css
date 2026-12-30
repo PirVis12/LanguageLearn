@@ -1,0 +1,34 @@
+.elephant {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+:global(.walking) .elephant {
+  animation: sway 0.42s infinite;
+}
+
+:global(.walking) .leg,
+:global(.walking) .secondLeg {
+  animation: step 0.42s infinite alternate ease-in-out;
+}
+
+:global(.walking) .secondLeg {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes step {
+  from {
+    transform: rotate(-20deg);
+  }
+
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes sway {
+  50% {
+    transform: translateY(-4%);
+  }
+}

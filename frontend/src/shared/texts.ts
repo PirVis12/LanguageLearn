@@ -1,7 +1,6 @@
 export type Language = 'nb' | 'en'
 
 const nb = {
-  home: 'Lær tamil',
   chooseLanguage: 'Velg språk',
   pageNotFound: 'Vi fant ikke denne siden.',
   loading: 'Laster …',
@@ -25,9 +24,17 @@ const nb = {
   right: 'Riktig!',
   wrong: 'Nesten! Her er riktig svar:',
   done: 'Hurra!',
+  doneFewStars: 'Godt jobbet!',
+  needMoreStars: (stars: number) => `Med ${stars} stjerner kommer du videre på kartet.`,
   doneText: (count: number) => `Du har øvd på ${count} ord.`,
   playAgain: 'En gang til',
-  backToThemes: 'Ferdig',
+  goOn: 'Gå videre',
+  toMap: 'Til kartet',
+  start: 'Start',
+  ok: 'OK',
+  locked: 'låst',
+  lockedText: (stars: number, theme: string, lesson: number) =>
+    `Låst! Få ${stars} stjerner på ${theme}, Leksjon ${lesson}, først.`,
   credits: 'Bilder og lisenser',
   creditsForAdults: 'For voksne. Lenkene åpner andre nettsider i en ny fane.',
   creditsDrawings: 'Tegningene er laget for denne appen.',
@@ -45,7 +52,6 @@ const nb = {
 export type Texts = typeof nb
 
 const en: Texts = {
-  home: 'Learn Tamil',
   chooseLanguage: 'Choose language',
   pageNotFound: 'We could not find this page.',
   loading: 'Loading …',
@@ -69,9 +75,17 @@ const en: Texts = {
   right: 'Correct!',
   wrong: 'Almost! Here is the right answer:',
   done: 'Hooray!',
+  doneFewStars: 'Well done!',
+  needMoreStars: (stars) => `With ${stars} stars you can move on along the map.`,
   doneText: (count) => `You have practised ${count} words.`,
   playAgain: 'One more time',
-  backToThemes: 'Done',
+  goOn: 'Go on',
+  toMap: 'To the map',
+  start: 'Start',
+  ok: 'OK',
+  locked: 'locked',
+  lockedText: (stars, theme, lesson) =>
+    `Locked! Get ${stars} stars in ${theme}, Lesson ${lesson}, first.`,
   credits: 'Pictures and licences',
   creditsForAdults: 'For adults. The links open other websites in a new tab.',
   creditsDrawings: 'The drawings were made for this app.',

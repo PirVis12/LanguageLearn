@@ -1,6 +1,6 @@
 /**
- * Writes a content folder for the browser tests. The words are made up on purpose. Three are
- * approved, and "secret" has everything except an approval, so it must never be shown.
+ * Writes a content folder for the browser tests. The words are made up on purpose. There
+ * are two lessons, and "secret" has everything except an approval, so it must never be shown.
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -21,7 +21,15 @@ function fingerprint(parts: (string | Buffer)[]) {
   return hash.digest('hex')
 }
 
-const colours = { sun: '#ffb627', leaf: '#1f6f50', wave: '#14697f', secret: '#b93a32' }
+const colours = {
+  sun: '#ffb627',
+  leaf: '#1f6f50',
+  wave: '#14697f',
+  secret: '#b93a32',
+  moon: '#cfd6d4',
+  rock: '#5a6660',
+  rain: '#6fc3dc',
+}
 const approvals: Record<string, { date: string; fingerprint: string }> = {}
 const words = Object.entries(colours).map(([id, colour]) => {
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="${colour}" d="M0 0h9v9H0z"/></svg>`
@@ -52,7 +60,10 @@ const theme = {
   position: 1,
   name: { nb: 'Prøve', en: 'Test' },
   picture: 'sun.svg',
-  lessons: [{ id: 'test-1', words }],
+  lessons: [
+    { id: 'test-1', words: words.slice(0, 4) },
+    { id: 'test-2', words: words.slice(4) },
+  ],
 }
 writeFileSync(join(dir, 'themes', 'test.json'), JSON.stringify(theme))
 writeFileSync(join(dir, 'approvals.json'), JSON.stringify(approvals))

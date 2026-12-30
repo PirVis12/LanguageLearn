@@ -9,6 +9,16 @@
   --hibiscus: #b93a32;
   --white: #ffffff;
 
+  /* The map */
+  --land: #cfe8b4;
+  --land-shade: #bfdf9f;
+  --water: #6fc3dc;
+  --road: #f3dfae;
+  --road-edge: #c9a565;
+  --wood: #e2b98a;
+  --wood-dark: #a8703f;
+  --locked: #cfd6d4;
+
   --font-display: 'Baloo Thambi 2', 'Noto Sans Tamil', system-ui, sans-serif;
 
   --text-s: 1.125rem;
@@ -27,4 +37,8 @@
   --radius-button: 1rem;
   --radius-card: 1.5rem;
   --touch: 3.5rem;
+
+  /* Also in map/layout.ts, which gives the map the rest of the screen. */
+  --header: 5rem;
+  --start-bar: 6rem;
 }

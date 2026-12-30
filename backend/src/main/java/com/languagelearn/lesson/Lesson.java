@@ -9,6 +9,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 public class Lesson {
@@ -20,6 +21,7 @@ public class Lesson {
 
   @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL)
   @OrderBy("position")
+  @BatchSize(size = 50)
   private List<Word> words = new ArrayList<>();
 
   protected Lesson() {}
