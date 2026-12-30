@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router'
+import { Link, Outlet, Route, Routes, useNavigate, useParams } from 'react-router'
 import { CreditsPage } from '../features/credits/CreditsPage'
+import { LandingPage } from '../features/landing/LandingPage'
 import { LessonPage } from '../features/lesson/LessonPage'
 import { ThemesPage } from '../features/themes/ThemesPage'
+import { APP_NAME } from '../shared/appName'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
 import { Message } from '../shared/Message'
 import { useLanguage } from '../shared/language'
@@ -13,6 +15,7 @@ import { MapSwitch } from './MapSwitch'
 export function App() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       {/* A lesson fills the screen and has its own way out. */}
       <Route
         path="/:track/lessons/:lessonId"
@@ -23,7 +26,6 @@ export function App() {
         }
       />
       <Route element={<WithHeader />}>
-        <Route path="/" element={<LastMap />} />
         <Route
           path="/:track"
           element={<OnTrack show={(track) => <ThemesPage track={track} />} />}
@@ -35,11 +37,6 @@ export function App() {
       </Route>
     </Routes>
   )
-}
-
-/** A component of its own, so that the last map is read on every visit and not only the first. */
-function LastMap() {
-  return <Navigate to={`/${loadTrack()}`} replace />
 }
 
 /** The address can name a map that does not exist. */
@@ -68,9 +65,9 @@ function WithHeader() {
           <img src="/elephant.svg" alt="" width="62" height="56" />
           <span>
             <span lang="ta" className={styles.name}>
-              தமிழ்லிங்கோ
+              {APP_NAME.tamil}
             </span>{' '}
-            <span className={styles.latin}>Tamizhlingo</span>
+            <span className={styles.latin}>{APP_NAME.latin}</span>
           </span>
         </Link>
         {onMap && <MapSwitch />}

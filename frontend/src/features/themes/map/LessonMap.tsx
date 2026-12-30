@@ -1,6 +1,7 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Theme } from '../../../shared/api'
 import { useLanguage } from '../../../shared/language'
+import { Confetti } from '../../../shared/Confetti'
 import { Elephant } from '../../../shared/Elephant'
 import { Stars } from '../../../shared/Stars'
 import type { Track } from '../../../shared/track'
@@ -136,7 +137,7 @@ export function LessonMap({
                       {stop.id === opening && (
                         <>
                           <Lock />
-                          <Confetti />
+                          <Confetti delay={1.7} />
                         </>
                       )}
                     </li>
@@ -170,15 +171,5 @@ function Lock() {
       <rect x="4" y="10.5" width="16" height="11" rx="3" strokeWidth="2" />
       <circle cx="12" cy="16" r="1" />
     </svg>
-  )
-}
-
-function Confetti() {
-  return (
-    <span aria-hidden="true" className={styles.confetti}>
-      {Array.from({ length: 16 }, (_, i) => (
-        <i key={i} style={{ '--angle': `${i * 22.5}deg` } as CSSProperties} />
-      ))}
-    </span>
   )
 }

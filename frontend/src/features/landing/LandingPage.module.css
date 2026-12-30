@@ -1,0 +1,327 @@
+.landing {
+  position: relative;
+  overflow: hidden;
+
+  --loop: running;
+}
+
+.landing[data-moving='false'] {
+  --loop: paused;
+}
+
+/* Lies on the sky. */
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) clamp(var(--space-3), 4vw, var(--space-6));
+}
+
+.hero {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 5.5rem var(--space-3) 38vh;
+  text-align: center;
+}
+
+.name {
+  display: flex;
+  font-size: clamp(2.3rem, 11.2vw, 6.4rem);
+  line-height: 1.1;
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+
+/* Each letter falls down once, and then its inner part floats. */
+.name > span {
+  animation: drop 0.7s calc(var(--letter) * 0.07s) backwards cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.name > span > span {
+  display: block;
+  /* Safari cuts off what is outside the box when there is a filter. */
+  margin: -0.3em;
+  padding: 0.3em;
+  filter: drop-shadow(0 0.06em 0 var(--ink));
+  animation: bob 1.7s calc(var(--letter) * -0.35s) infinite alternate ease-in-out var(--loop);
+}
+
+.name > :nth-child(4n) {
+  color: var(--white);
+}
+
+.name > :nth-child(4n + 1) {
+  color: var(--mango);
+}
+
+.name > :nth-child(4n + 2) {
+  color: var(--pink);
+}
+
+.name > :nth-child(4n + 3) {
+  color: var(--mint);
+}
+
+.latin {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.about {
+  max-width: 34rem;
+  font-size: var(--text-m);
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 4.75rem;
+  padding: var(--space-2) var(--space-6);
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  background: var(--mango);
+  box-shadow: 0 6px 0 var(--ink);
+  color: var(--ink);
+  font-size: var(--text-l);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.start:active {
+  box-shadow: none;
+  transform: translateY(6px);
+}
+
+.start svg {
+  width: 1.75rem;
+  fill: var(--ink);
+}
+
+.elephant {
+  position: absolute;
+  bottom: 3vh;
+  left: 50%;
+  width: min(15rem, 24vh);
+  min-width: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.photo {
+  position: absolute;
+  top: 12%;
+  left: 5%;
+  z-index: -1;
+  width: clamp(7.5rem, 13vw, 11.5rem);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border: 4px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 7px 0 var(--ink);
+  font-size: var(--text-m);
+  font-weight: 700;
+  rotate: -7deg;
+  animation: float 4s infinite alternate ease-in-out var(--loop);
+}
+
+.photo + .photo {
+  right: 5%;
+  left: auto;
+  rotate: 6deg;
+  animation-delay: -2s;
+}
+
+.photo img,
+.word img {
+  width: 100%;
+  border-radius: 0.9rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* There is no room beside the name. */
+@media (max-width: 999px), (max-height: 535px) {
+  .photo {
+    display: none;
+  }
+}
+
+/* A phone held sideways: the elephant stands beside the button. */
+@media (min-width: 700px) and (max-height: 535px) {
+  .hero {
+    gap: var(--space-1);
+    padding: 4.5rem var(--space-3) var(--space-4);
+  }
+
+  .name {
+    font-size: clamp(2.3rem, 17vh, 6.4rem);
+  }
+
+  .elephant {
+    left: 82%;
+    width: 30vh;
+  }
+}
+
+.section {
+  padding: clamp(var(--space-6), 8vw, 5.5rem) clamp(var(--space-3), 5vw, 4rem);
+}
+
+.section h2 {
+  font-size: clamp(var(--text-xl), 4.5vw, 3.25rem);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.section h3 {
+  margin: 0;
+  font-size: var(--text-l);
+  line-height: 1.2;
+}
+
+.steps,
+.parents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-5);
+  max-width: 70rem;
+  margin: var(--space-5) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  overflow: hidden;
+  padding-bottom: var(--space-4);
+  border: 4px solid var(--ink);
+  border-radius: 2rem;
+  background: var(--white);
+  box-shadow: 0 8px 0 var(--ink);
+  text-align: center;
+}
+
+.steps p {
+  padding: var(--space-1) var(--space-4) 0;
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 13rem;
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+  border-bottom: 4px solid var(--ink);
+  background: var(--land);
+}
+
+.steps li:nth-child(2) .picture {
+  background: var(--hint-light);
+}
+
+.steps li:nth-child(3) .picture {
+  background: var(--writing-land-low);
+}
+
+.drawing {
+  width: 12.5rem;
+}
+
+.friend {
+  width: 6.5rem;
+}
+
+.word {
+  width: 8.5rem;
+  font-size: var(--text-m);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.word img {
+  border: 4px solid var(--ink);
+}
+
+.parents {
+  background: var(--writing-land);
+}
+
+.parents ul {
+  gap: var(--space-4);
+}
+
+.parents li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.parents h3 {
+  font-size: var(--text-m);
+}
+
+.parents svg {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  fill: none;
+  stroke: var(--palm);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ready {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  background: var(--mango);
+}
+
+.ready .start {
+  background: var(--white);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-160%) rotate(20deg);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 -7px;
+  }
+
+  to {
+    translate: 0 9px;
+  }
+}

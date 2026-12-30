@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { answer, expectAccessible, pressTab, pressWithKeyboard } from './helpers'
 
 test('a child takes a whole lesson, and the stars are kept', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Start' }).click()
@@ -37,7 +37,7 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
 })
 
 test('the language can be changed and is remembered', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByRole('heading', { name: 'What do you want to learn?' })).toBeVisible()
   await page.reload()
@@ -45,7 +45,7 @@ test('the language can be changed and is remembered', async ({ page }) => {
 })
 
 test('an adult finds the picture credits with the keyboard', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await pressWithKeyboard(page, page.getByRole('link', { name: 'Bilder og lisenser' }))
 
@@ -61,7 +61,7 @@ test.describe('deleting the progress', () => {
     page.getByRole('img', { name: `${count} av 3 stjerner` })
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/read')
     await expect(stars(page, 0)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Slett fremgangen' })).toHaveCount(0)
     await page.evaluate(() => {
@@ -108,7 +108,7 @@ test.describe('deleting the progress', () => {
 })
 
 test('the next lesson opens with two stars', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   // It can be pressed to hear why, although it is marked as disabled.
   await page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' }).click({ force: true })
   await expect(page.getByRole('status')).toHaveText(
@@ -167,7 +167,7 @@ test('hints help without giving the answer, and only approved ones are shown', a
 test('a whole lesson can be taken with only the keyboard', async ({ page }) => {
   const press = (button: Locator) => pressWithKeyboard(page, button)
 
-  await page.goto('/')
+  await page.goto('/read')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await press(page.getByRole('button', { name: 'Start' }))
 
@@ -193,7 +193,7 @@ test('a whole lesson can be taken with only the keyboard', async ({ page }) => {
 })
 
 test('the writing map has its own lessons and stars, and is remembered', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   await page.evaluate(() => {
     // Stored by version 1, which had only the reading map.
     const result = { stars: 3, finishedOn: '2026-01-02' }
@@ -207,8 +207,10 @@ test('the writing map has its own lessons and stars, and is remembered', async (
   await pressWithKeyboard(page, maps.getByRole('link', { name: 'Skrive' }))
   await expect(page).toHaveURL('/write')
   await expect(maps.getByRole('link', { name: 'Skrive' })).toHaveAttribute('aria-current', 'page')
-  // The name of the app leads to the map in use, also without loading the page again.
+  // The front page leads back to the map in use, also without loading the page again.
   await page.getByRole('link', { name: 'Tamizhlingo' }).click()
+  await expect(page).toHaveURL('/')
+  await page.getByRole('link', { name: 'Fortsett' }).first().click()
   await expect(page).toHaveURL('/write')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva vil du skrive?')
   await expect(page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' })).toBeVisible()
@@ -229,6 +231,7 @@ test('the writing map has its own lessons and stars, and is remembered', async (
   await expect(page.getByRole('status')).toContainText('Leksjon 2')
 
   await page.goto('/')
+  await page.getByRole('link', { name: 'Fortsett' }).first().click()
   await expect(page).toHaveURL('/write')
   await page.getByRole('button', { name: 'Slett fremgangen' }).click()
   await expect(page.getByRole('dialog')).toContainText('alle kartene')

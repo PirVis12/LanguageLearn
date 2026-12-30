@@ -10,6 +10,27 @@ const nb = {
   tryAgain: 'Prøv igjen',
   lessonNotFound: 'Vi fant ikke denne leksjonen.',
   chooseMap: 'Velg kart',
+  landing: {
+    about: 'Lær tamilske ord med bilder, spill og en liten elefant.',
+    goOn: 'Fortsett',
+    elephant: 'Elefanten',
+    how: 'Slik virker det',
+    place: { title: 'Velg et sted', text: 'Gå gjennom markedet, jungelen og stranden.' },
+    lesson: { title: 'Ta en leksjon', text: 'Fem nye ord om gangen, med bilder.' },
+    stars: { title: 'Samle stjerner', text: 'To stjerner åpner neste leksjon.' },
+    parents: 'For foreldre',
+    free: { title: 'Helt gratis', text: 'Ingen kjøp og ingen reklame.' },
+    // Must always be true: see "On the device only" in docs/SPEC.md.
+    privacy: {
+      title: 'Ingen innlogging',
+      text: 'Stjerner og valg lagres bare på denne enheten.',
+    },
+    age: {
+      title: 'Laget for 6–10 år',
+      text: 'Korte leksjoner, uten tidspress og uten liv å miste.',
+    },
+    ready: 'Klar for tur?',
+  },
   maps: {
     read: { name: 'Lese', title: 'Hva vil du lære?' },
     write: { name: 'Skrive', title: 'Hva vil du skrive?' },
@@ -71,6 +92,23 @@ const en: Texts = {
   tryAgain: 'Try again',
   lessonNotFound: 'We could not find this lesson.',
   chooseMap: 'Choose a map',
+  landing: {
+    about: 'Learn Tamil words with pictures, games and a little elephant.',
+    goOn: 'Continue',
+    elephant: 'The elephant',
+    how: 'How it works',
+    place: { title: 'Choose a place', text: 'Walk through the market, the jungle and the beach.' },
+    lesson: { title: 'Take a lesson', text: 'Five new words at a time, with pictures.' },
+    stars: { title: 'Collect stars', text: 'Two stars open the next lesson.' },
+    parents: 'For parents',
+    free: { title: 'Completely free', text: 'Nothing to buy and no adverts.' },
+    privacy: { title: 'No login', text: 'Stars and choices are only stored on this device.' },
+    age: {
+      title: 'Made for ages 6–10',
+      text: 'Short lessons, no time pressure and no lives to lose.',
+    },
+    ready: 'Ready to go?',
+  },
   maps: {
     read: { name: 'Read', title: 'What do you want to learn?' },
     write: { name: 'Write', title: 'What do you want to write?' },

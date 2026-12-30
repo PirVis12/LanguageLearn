@@ -22,7 +22,7 @@
   background: var(--sand);
 }
 
-.startBar button:not(.movement) {
+.startBar > button {
   flex: none;
   min-width: min(38vw, 15rem);
 }
@@ -42,28 +42,6 @@
 .movement {
   position: absolute;
   right: clamp(var(--space-3), 3vw, var(--space-5));
-  width: var(--touch);
-  height: var(--touch);
-  padding: 0.75rem;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--white);
-}
-
-.movement svg {
-  display: block;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Nothing moves then, so there is nothing to stop. */
-@media (prefers-reduced-motion: reduce) {
-  .movement {
-    display: none;
-  }
 }
 
 /* The button for the movement needs the right side. */
@@ -73,7 +51,7 @@
     padding-right: 5.5rem;
   }
 
-  .startBar:has(.movement) button:not(.movement) {
+  .startBar:has(.movement) > button {
     min-width: 8rem;
     padding-inline: var(--space-3);
   }

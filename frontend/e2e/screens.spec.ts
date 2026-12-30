@@ -20,7 +20,7 @@ for (const [width, height] of [
 ] as const) {
   test(`the map fits a screen of ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/')
+    await page.goto('/read')
     await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Prøve, Leksjon 1' })).toBeInViewport()
     // The header must not cover the lesson, and the name must fit next to the choice of map.
@@ -34,9 +34,49 @@ for (const [width, height] of [
   })
 }
 
+for (const [width, height] of [
+  [360, 500],
+  [700, 400],
+  [360, 640],
+  [844, 390],
+  [820, 1180],
+  [1280, 720],
+  [1920, 950],
+] as const) {
+  test(`the front page shows its name and Start at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const name = page.getByRole('heading', { level: 1 })
+    const start = page.getByRole('link', { name: 'Start' }).first()
+    await expect(name).toBeInViewport({ ratio: 1 })
+    await expect(start).toBeInViewport({ ratio: 1 })
+    // Nothing lies on top of any part of the button.
+    const covered = await start.evaluate((link) => {
+      const { left, top, width, height } = link.getBoundingClientRect()
+      return [0.1, 0.5, 0.9].filter((part) => {
+        const onTop = document.elementFromPoint(left + width * part, top + height * 0.6)
+        return !link.contains(onTop)
+      })
+    })
+    expect(covered).toEqual([])
+  })
+}
+
+test('the front page opens at the top, also from far down the map', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 420 })
+  await page.goto('/read')
+  await expect(page.getByRole('button', { name: 'Prøve, Leksjon 1' })).toBeVisible()
+  await page.evaluate(() => {
+    window.scrollTo(0, 400)
+  })
+  await page.getByRole('link', { name: 'Tamizhlingo' }).dispatchEvent('click')
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('the elephant stays in view when the screen is turned', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/')
+  await page.goto('/read')
   await page.evaluate(() => {
     const result = { stars: 2, finishedOn: '2026-01-02' }
     localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
@@ -110,6 +150,7 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
 })
 
 for (const path of [
+  '/',
   '/read',
   '/write',
   '/read/lessons/test-1',

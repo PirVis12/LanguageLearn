@@ -1,0 +1,25 @@
+.button {
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.button svg {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nothing moves then, so there is nothing to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    display: none;
+  }
+}
