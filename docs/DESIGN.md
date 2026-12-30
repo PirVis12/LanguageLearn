@@ -35,6 +35,13 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - Corners: 16 px on buttons, 24 px on cards
 - Touch targets: at least 56 px, with at least 8 px between them
 
+## Front page
+
+- Sky, sun and hills with places from the map. The Tamil name is the largest thing, in coloured letters with a dark outline that float gently.
+- The elephant waves when the page opens, and does a trick when it is pressed.
+- One large mango button, which is repeated at the bottom of the page in white.
+- Below: three steps, a lilac part for parents, and a mango part at the end.
+
 ## Map
 
 - The app name is written large in Tamil, with Latin letters below it, on mango. A dark line separates it from the map.
@@ -50,7 +57,7 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - Each place does something when it is pressed: the fruit jumps, a monkey looks out, the door opens, the windows light up, and the lighthouse shines.
 - The road turns yellow where the elephant has walked. When it waits, it does a small trick every six seconds.
 - When a lesson opens, the padlock opens and falls, the picture gets its colours, and the elephant walks there. This happens once.
-- A round button in the start bar stops everything that goes on and on, and the choice is remembered. Such movement uses `var(--loop)` in CSS. Nothing moves at all if the device asks for less motion.
+- A round button in the start bar, and at the top of the front page, stops everything that goes on and on, and the choice is remembered. Such movement uses `var(--loop)` in CSS. Nothing moves at all if the device asks for less motion.
 - Only `transform` and `opacity` change all the time. An even change of colour made the whole map slow in Firefox.
 
 ## Lessons

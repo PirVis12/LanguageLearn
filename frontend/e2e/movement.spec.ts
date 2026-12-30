@@ -15,28 +15,37 @@ function endless(page: Page) {
   )
 }
 
-test('the map moves until the child stops it, and stays stopped', async ({ page }) => {
-  await page.goto('/')
-  await expect.poll(() => endless(page)).toBeGreaterThan(5)
+for (const [name, path] of [
+  ['front page', '/'],
+  ['map', '/read'],
+] as const) {
+  test(`the ${name} moves until the child stops it, and stays stopped`, async ({ page }) => {
+    await page.goto(path)
+    await expect.poll(() => endless(page)).toBeGreaterThan(5)
 
-  await page.getByRole('button', { name: 'Stopp bevegelsene' }).click()
-  await expect.poll(() => endless(page)).toBe(0)
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Start bevegelsene' })).toBeVisible()
-  expect(await endless(page)).toBe(0)
+    await page.getByRole('button', { name: 'Stopp bevegelsene' }).click()
+    await expect.poll(() => endless(page)).toBe(0)
+    // The choice is the same everywhere.
+    await page.goto(path === '/' ? '/read' : '/')
+    await expect(page.getByRole('button', { name: 'Start bevegelsene' })).toBeVisible()
+    expect(await endless(page)).toBe(0)
 
-  await page.getByRole('button', { name: 'Start bevegelsene' }).click()
-  await expect.poll(() => endless(page)).toBeGreaterThan(5)
-})
+    await page.getByRole('button', { name: 'Start bevegelsene' }).click()
+    await expect.poll(() => endless(page)).toBeGreaterThan(5)
+  })
+}
 
 test('nothing moves for those who asked their device for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Prøve: se hva som skjer' }).click()
-
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-  await expect(page.getByRole('button', { name: 'Stopp bevegelsene' })).toBeHidden()
+  for (const [path, button] of [
+    ['/', 'Elefanten: se hva som skjer'],
+    ['/read', 'Prøve: se hva som skjer'],
+  ] as const) {
+    await page.goto(path)
+    await page.getByRole('button', { name: button }).click()
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    await expect(page.getByRole('button', { name: 'Stopp bevegelsene' })).toBeHidden()
+  }
 })
 
 test('a lesson has no movement that goes on and on', async ({ page }) => {
@@ -46,7 +55,7 @@ test('a lesson has no movement that goes on and on', async ({ page }) => {
 })
 
 test('a place on the map reacts, and can do it again', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/read')
   const place = page.getByRole('button', { name: 'Prøve: se hva som skjer' })
   for (let i = 0; i < 2; i++) {
     await place.click()

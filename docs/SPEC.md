@@ -21,7 +21,7 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 ## Version 1 features
 
 ### F1. Choose a theme
-- There are two maps with the same themes and words: one for reading and one for writing. The child switches between them at the top of the screen, and the app opens the one used last.
+- There are two maps with the same themes and words: one for reading and one for writing. The child switches between them at the top of the screen.
 - Each map has its own stars and locked lessons, and the maps look different: palms grow on the reading map, and pencils on the writing map.
 - A map is inspired by the Tamil north of Sri Lanka. Each theme has its own place, and a road leads past all lessons.
 - The elephant stands at the lesson the child has come to. After a lesson it walks on to the next one.
@@ -60,6 +60,11 @@ Each theme has two lessons of five words. Children read, write and translate. Le
 - A command on the owner's computer goes through unapproved words one by one: it shows the word and picture, and asks for yes or no. It then asks about the hint of the word.
 - Changing a word's spelling, meaning or picture removes its approval automatically. Hints have their own approval, which is removed when the hint or the word changes. An unapproved hint is never shown to children, but its word can be.
 - The API never returns an unapproved word in production mode. In development mode such words are shown with a clear "Not approved" mark.
+
+### F7. Front page
+- The app opens on a front page with its name in Tamil, the elephant, and one sentence about what it is. One large button leads to the map used last. It says "Continue" to a child who has played before.
+- Below that, it shows how the app works, and tells parents that it is free, has no adverts and no login, and stores stars and choices only on the device. This must always match what the app does.
+- Tamil words there come from the API like all others, so that a word that loses its approval disappears from it. The page works without them.
 
 ### Quality
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.

@@ -4,7 +4,8 @@ import { getThemes, type Theme } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
-import { loadMovement, saveMovement } from '../../shared/movement'
+import { useMovement } from '../../shared/movement'
+import { MovementButton } from '../../shared/MovementButton'
 import { saveTrack, type Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
 import { useScreenSize } from '../../shared/useScreenSize'
@@ -52,7 +53,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const [opening, setOpening] = useState(opened)
   const target = opened ?? next
   const [selected, setSelected] = useState(from ?? next)
-  const [moving, setMoving] = useState(loadMovement)
+  const [moving, toggleMovement] = useMovement()
 
   const layout = useMemo(
     () =>
@@ -167,19 +168,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
           </Button>
         )}
         {notice?.type !== 'locked' && (
-          <button
-            type="button"
-            className={styles.movement}
-            aria-label={moving ? t.stopMovement : t.startMovement}
-            onClick={() => {
-              setMoving(!moving)
-              saveMovement(!moving)
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={moving ? 'M9 5v14M15 5v14' : 'M8 5v14l11-7Z'} />
-            </svg>
-          </button>
+          <div className={styles.movement}>
+            <MovementButton moving={moving} onToggle={toggleMovement} />
+          </div>
         )}
       </div>
       <div className={styles.footer}>
