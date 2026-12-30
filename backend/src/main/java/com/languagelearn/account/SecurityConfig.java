@@ -1,0 +1,89 @@
+package com.languagelearn.account;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.savedrequest.NullRequestCache;
+import tools.jackson.databind.json.JsonMapper;
+
+@Configuration
+public class SecurityConfig {
+  private final JsonMapper json;
+
+  public SecurityConfig(JsonMapper json) {
+    this.json = json;
+  }
+
+  @Bean
+  SecurityFilterChain security(HttpSecurity http) throws Exception {
+    return http.authorizeHttpRequests(requests ->
+            requests
+                // Everything that works without an account. All else needs login.
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/themes",
+                    "/api/lessons/*",
+                    "/api/credits",
+                    "/api/account",
+                    "/media/pictures/*",
+                    "/error")
+                .permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/account")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+        .formLogin(login ->
+            login
+                .loginProcessingUrl("/api/login")
+                .successHandler((request, response, user) -> response.setStatus(204))
+                .failureHandler(this::loginFailed))
+        .logout(logout ->
+            logout
+                .logoutUrl("/api/logout")
+                .logoutSuccessHandler(
+                    new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+        // The page reads the token from a cookie and sends it in a header. Other sites cannot.
+        .csrf(CsrfConfigurer::spa)
+        // Otherwise a visitor without an account gets a session.
+        .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+        .exceptionHandling(errors ->
+            errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        .build();
+  }
+
+  /** Bcrypt with a salt. The name of the method is stored too, so it can be replaced later. */
+  @Bean
+  PasswordEncoder passwordEncoder() {
+    return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+  }
+
+  /** The same answer whether the username or the password is wrong. */
+  private void loginFailed(
+      HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
+      throws IOException {
+    var problem =
+        ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Wrong username or password");
+    if (e instanceof TooManyAttemptsException tooMany) {
+      problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Too many attempts");
+      response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(tooMany.seconds()));
+    }
+    response.setStatus(problem.getStatus());
+    response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+    json.writeValue(response.getOutputStream(), problem);
+  }
+}
