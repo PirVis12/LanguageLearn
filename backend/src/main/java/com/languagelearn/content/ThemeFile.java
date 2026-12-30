@@ -13,5 +13,7 @@ public record ThemeFile(
   public record WordEntry(
       String id, String tamil, String latin, Text meaning, PictureEntry picture) {}
 
-  public record PictureEntry(String file, String source, String author, String licence) {}
+  /** {@code cropped} is null for drawings. */
+  public record PictureEntry(
+      String file, String source, String author, String licence, Boolean cropped) {}
 }

@@ -1,5 +1,6 @@
 package com.languagelearn.lesson;
 
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -13,7 +14,7 @@ public class Word {
   private String latin;
   private String meaningNb;
   private String meaningEn;
-  private String picture;
+  @Embedded private Picture picture;
   private boolean approved;
 
   @ManyToOne(fetch = FetchType.LAZY)
@@ -27,7 +28,7 @@ public class Word {
       String latin,
       String meaningNb,
       String meaningEn,
-      String picture,
+      Picture picture,
       boolean approved) {
     this.id = id;
     this.tamil = tamil;
@@ -63,7 +64,7 @@ public class Word {
     return meaningEn;
   }
 
-  public String getPicture() {
+  public Picture getPicture() {
     return picture;
   }
 

@@ -23,7 +23,7 @@ public record LessonResponse(String id, List<WordResponse> words) {
         word.getTamil(),
         word.getLatin(),
         new TextResponse(word.getMeaningNb(), word.getMeaningEn()),
-        "/media/pictures/" + word.getPicture(),
+        "/media/pictures/" + word.getPicture().file(),
         word.isApproved());
   }
 }

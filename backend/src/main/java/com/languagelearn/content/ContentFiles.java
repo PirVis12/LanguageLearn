@@ -1,7 +1,9 @@
 package com.languagelearn.content;
 
 import com.languagelearn.content.ThemeFile.LessonEntry;
+import com.languagelearn.content.ThemeFile.PictureEntry;
 import com.languagelearn.content.ThemeFile.WordEntry;
+import com.languagelearn.lesson.Picture;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -25,6 +27,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class ContentFiles {
   private static final Pattern ID = Pattern.compile("[a-z0-9-]{1,50}");
   private static final Pattern FILE_NAME = Pattern.compile("[a-z0-9-]+\\.(jpg|png|svg)");
+
+  private static final Pattern PHOTO_LICENCE = Pattern.compile("CC0|Public domain|CC BY \\d\\.\\d");
 
   private final Path dir;
   private final JsonMapper json =
@@ -120,6 +124,7 @@ public class ContentFiles {
             hasText(picture.source()) && hasText(picture.author()) && hasText(picture.licence()),
             file,
             word.id() + " needs source, author and licence for its picture");
+        checkCredit(file, word.id(), picture);
       }
     }
     return theme;
@@ -144,6 +149,19 @@ public class ContentFiles {
             && Files.isRegularFile(picture(picture)),
         file,
         id + " has a missing or invalid picture: " + picture);
+  }
+
+  /** The credits page links to the source, and the licences ask us to say what was changed. */
+  private void checkCredit(Path file, String id, PictureEntry picture) {
+    if (picture.licence().equals(Picture.OWN_DRAWING)) {
+      return;
+    }
+    check(
+        PHOTO_LICENCE.matcher(picture.licence()).matches(),
+        file,
+        id + " has an unknown licence: " + picture.licence());
+    check(picture.source().startsWith("https://"), file, id + " needs an https link as source");
+    check(picture.cropped() != null, file, id + " needs to say whether the photo is cropped");
   }
 
   private static void check(boolean valid, Path file, String problem) {

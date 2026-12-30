@@ -22,7 +22,8 @@
             "file": "elephant.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:S%C5%82oni%C4%85tko1.jpg",
             "author": "ZiemowitJ",
-            "licence": "CC BY 4.0"
+            "licence": "CC BY 4.0",
+            "cropped": true
           }
         },
         {
@@ -37,7 +38,8 @@
             "file": "dog.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Ottawa_dog_(Unsplash).jpg",
             "author": "Anita Peeples anitapeeples",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -52,7 +54,8 @@
             "file": "cat.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Cat_(Unsplash).jpg",
             "author": "Marko Blažević kerber",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -67,7 +70,8 @@
             "file": "cow.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Cow_In_The_Pasture_(Unsplash).jpg",
             "author": "mike anderson goodvybesdaily",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -82,7 +86,8 @@
             "file": "goat.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Wild_Mountain_Goat_(Unsplash).jpg",
             "author": "andrew welch andrewwelch3",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         }
       ]
@@ -102,7 +107,8 @@
             "file": "hen.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Crymych_chicken_(Unsplash).jpg",
             "author": "Sophie Higginbottom shmoopoo",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -117,7 +123,8 @@
             "file": "monkey.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Watchful_monkey_(Unsplash).jpg",
             "author": "Valentino Funghi iampatrickpilz",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -132,7 +139,8 @@
             "file": "peacock.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Proud_Peacock_(Unsplash).jpg",
             "author": "Tj Holowaychuk tjholowaychuk",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         },
         {
@@ -147,7 +155,8 @@
             "file": "crow.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:The_humble_crow_(7591194878).jpg",
             "author": "shankar s. from Dubai, united arab emirates",
-            "licence": "CC BY 2.0"
+            "licence": "CC BY 2.0",
+            "cropped": true
           }
         },
         {
@@ -162,7 +171,8 @@
             "file": "snake.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:A_green_snake_coiling_a_leaf_(Unsplash).jpg",
             "author": "Alfonso Castro acastrophotocr",
-            "licence": "CC0"
+            "licence": "CC0",
+            "cropped": true
           }
         }
       ]

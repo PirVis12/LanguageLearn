@@ -7,7 +7,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Builds a small content folder. The words are made up, so nobody mistakes them for Tamil. */
+/**
+ * Builds a small content folder. The words are made up, so nobody mistakes them for Tamil. The
+ * picture of "one" needs credit, and the picture of "three" is a drawing.
+ */
 public class TestContent {
   private final Path dir;
 
@@ -26,9 +29,10 @@ public class TestContent {
           """
           {"id": "%1$s", "tamil": "tamil-%1$s", "latin": "latin-%1$s",
            "meaning": {"nb": "nb-%1$s", "en": "en-%1$s"},
-           "picture": {"file": "%1$s.jpg", "source": "s", "author": "a", "licence": "CC0"}}
+           "picture": {"file": "%1$s.jpg", "source": "https://example.org/%1$s",
+                       "author": "author-%1$s", "licence": "%2$s", "cropped": %3$s}}
           """
-              .formatted(id));
+              .formatted(id, licence(id), id.equals("one")));
     }
     return themeFile(
         """
@@ -36,6 +40,14 @@ public class TestContent {
          "picture": "%s.jpg", "lessons": [{"id": "food-1", "words": [%s]}]}
         """
             .formatted(wordIds[0], String.join(",", words)));
+  }
+
+  private static String licence(String id) {
+    return switch (id) {
+      case "one" -> "CC BY 4.0";
+      case "three" -> "Own drawing";
+      default -> "CC0";
+    };
   }
 
   public TestContent themeFile(String json) throws IOException {

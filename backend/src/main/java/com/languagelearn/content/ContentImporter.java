@@ -1,8 +1,10 @@
 package com.languagelearn.content;
 
 import com.languagelearn.content.ThemeFile.LessonEntry;
+import com.languagelearn.content.ThemeFile.PictureEntry;
 import com.languagelearn.content.ThemeFile.WordEntry;
 import com.languagelearn.lesson.Lesson;
+import com.languagelearn.lesson.Picture;
 import com.languagelearn.lesson.Theme;
 import com.languagelearn.lesson.ThemeRepository;
 import com.languagelearn.lesson.Word;
@@ -77,7 +79,16 @@ public class ContentImporter implements ApplicationRunner {
         word.latin(),
         word.meaning().nb(),
         word.meaning().en(),
-        word.picture().file(),
+        toPicture(word.picture()),
         approved);
+  }
+
+  private Picture toPicture(PictureEntry picture) {
+    return new Picture(
+        picture.file(),
+        picture.source(),
+        picture.author(),
+        picture.licence(),
+        Boolean.TRUE.equals(picture.cropped()));
   }
 }
