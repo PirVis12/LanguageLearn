@@ -23,7 +23,7 @@ export function App() {
         }
       />
       <Route element={<WithHeader />}>
-        <Route path="/" element={<Navigate to={`/${loadTrack()}`} replace />} />
+        <Route path="/" element={<LastMap />} />
         <Route
           path="/:track"
           element={<OnTrack show={(track) => <ThemesPage track={track} />} />}
@@ -35,6 +35,11 @@ export function App() {
       </Route>
     </Routes>
   )
+}
+
+/** A component of its own, so that the last map is read on every visit and not only the first. */
+function LastMap() {
+  return <Navigate to={`/${loadTrack()}`} replace />
 }
 
 /** The address can name a map that does not exist. */

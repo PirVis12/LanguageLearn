@@ -207,6 +207,9 @@ test('the writing map has its own lessons and stars, and is remembered', async (
   await pressWithKeyboard(page, maps.getByRole('link', { name: 'Skrive' }))
   await expect(page).toHaveURL('/write')
   await expect(maps.getByRole('link', { name: 'Skrive' })).toHaveAttribute('aria-current', 'page')
+  // The name of the app leads to the map in use, also without loading the page again.
+  await page.getByRole('link', { name: 'Tamizhlingo' }).click()
+  await expect(page).toHaveURL('/write')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva vil du skrive?')
   await expect(page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' })).toBeVisible()
   await expectAccessible(page)

@@ -45,7 +45,7 @@ const SAMPLES = 40
 /** How high a wide map can be on this screen, or null when the screen needs the tall map. */
 export function wideMapHeight(screenWidth: number, screenHeight: number) {
   const height = screenHeight - AROUND_MAP
-  const wide = screenWidth >= WIDE_FROM && height >= WIDE_MIN_HEIGHT && screenWidth > height
+  const wide = screenWidth >= WIDE_FROM && height >= WIDE_MIN_HEIGHT && screenWidth > screenHeight
   return wide ? height : null
 }
 

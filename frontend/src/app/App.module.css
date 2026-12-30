@@ -43,12 +43,19 @@
     flex-wrap: wrap;
     padding-block: var(--space-2) var(--space-3);
   }
+}
 
-  /* The tall map scrolls with the elephant. The first row goes away, and the choice of map stays. */
+/* The tall map scrolls with the elephant. The first row goes away, and the choice of map stays. On
+   a low screen everything scrolls away, because there is too little room for the lessons. */
+@media (max-width: 799px) and (min-height: 536px), (orientation: portrait) and (min-height: 536px) {
   .header:has(nav) {
     position: sticky;
     top: calc(-1 * (var(--touch) + var(--space-2)));
     z-index: 2;
+  }
+
+  .header:has(nav):has(:focus-visible) {
+    top: 0;
   }
 
   /* So that the header and the start bar do not cover what gets focus. */
@@ -57,11 +64,14 @@
   }
 }
 
-@media (max-width: 600px) {
+/* The name needs the room. */
+@media (max-width: 960px) {
   .home img {
     display: none;
   }
+}
 
+@media (max-width: 600px) {
   .name {
     font-size: var(--text-m);
   }

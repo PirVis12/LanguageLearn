@@ -39,3 +39,8 @@ describe.each([
 it('a tall map does not depend on the height, which changes when the address bar hides', () => {
   expect(wideMapHeight(360, 740)).toBe(wideMapHeight(360, 680))
 })
+
+it('an upright window gets the tall map, because its header has two rows', () => {
+  expect(wideMapHeight(900, 1000)).toBeNull()
+  expect(wideMapHeight(1000, 900)).toBe(724)
+})
