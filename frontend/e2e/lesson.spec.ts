@@ -135,7 +135,7 @@ test('the next lesson opens with two stars', async ({ page }) => {
 
 for (const [track, titles] of [
   ['read', ['Hva betyr ordet?', 'Hvilket ord passer?']],
-  ['write', ['Hvilket ord passer?', 'Skriv ordet på tamil']],
+  ['write', ['Skriv ordet på tamil']],
 ] as const) {
   test(`hints on the ${track} map help without giving the answer, and only approved ones are shown`, async ({
     page,
@@ -241,7 +241,7 @@ test('the writing map has its own lessons and stars, and is remembered', async (
     await answer(page, title)
     await page.getByRole('button', { name: 'Videre' }).click()
   }
-  expect(titles.filter((title) => title === 'Skriv ordet på tamil')).toHaveLength(4)
+  expect(titles).toEqual(Array(STEPS).fill('Skriv ordet på tamil'))
   await page.getByRole('button', { name: 'Gå videre' }).click()
   await expect(page).toHaveURL('/write')
   await expect(page.getByRole('status')).toContainText('Leksjon 2')
