@@ -4,6 +4,7 @@ import { getThemes, type Theme } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
+import { loadMovement, saveMovement } from '../../shared/movement'
 import { saveTrack, type Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
 import { useScreenSize } from '../../shared/useScreenSize'
@@ -30,7 +31,7 @@ export function ThemesPage({ track }: { track: Track }) {
   return <Home key={track} track={track} themes={themes.data} />
 }
 
-type Notice = { type: 'locked'; before: Stop } | { type: 'deleted' }
+type Notice = { type: 'locked'; id: string; before: Stop } | { type: 'deleted' }
 
 function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { language, t } = useLanguage()
@@ -43,8 +44,14 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
 
   const lessonIds = themes.flatMap((theme) => theme.lessons.map((lesson) => lesson.id))
   const next = nextLesson(lessonIds, progress)
-  const from = lessonBefore(useLocation().state, lessonIds)
+  const location = useLocation()
+  const { pathname } = location
+  const state: unknown = location.state
+  // Only the first time, so that a lesson does not open again when the page is loaded again.
+  const [{ from, opening }] = useState(() => arrival(state, lessonIds, progress))
+  const target = opening ?? next
   const [selected, setSelected] = useState(from ?? next)
+  const [moving, setMoving] = useState(loadMovement)
 
   const layout = useMemo(
     () =>
@@ -66,16 +73,25 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   )
   const here = stops.find((stop) => stop.id === selected)
 
-  // After a lesson the elephant starts there, and walks on when the child has seen the stars.
+  useEffect(() => {
+    if (state !== null) void navigate(pathname, { replace: true, state: null })
+  }, [state, pathname, navigate])
+
+  // After a lesson the elephant starts there, and walks on when the child has seen the stars, and
+  // the padlock on the next lesson has opened.
   useEffect(() => {
     if (from === undefined) return
-    const timer = setTimeout(() => {
-      setSelected((current) => (current === from ? next : current))
-    }, 700)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = setTimeout(
+      () => {
+        setSelected((current) => (current === from ? target : current))
+      },
+      opening && !calm ? 2400 : 700,
+    )
     return () => {
       clearTimeout(timer)
     }
-  }, [from, next])
+  }, [from, opening, target])
 
   function start(id: string) {
     void navigate(`/${track}/lessons/${id}`)
@@ -84,7 +100,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   function pick(stop: Stop) {
     const before = stops[stops.indexOf(stop) - 1]
     if (!stop.open && before) {
-      setNotice({ type: 'locked', before })
+      setNotice({ type: 'locked', id: stop.id, before })
     } else if (stop.id === selected) {
       start(stop.id)
     } else {
@@ -106,7 +122,16 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
       <h1 ref={title} tabIndex={-1} className={styles.title}>
         {t.maps[track].title}
       </h1>
-      <LessonMap track={track} layout={layout} stops={stops} selected={selected} onPick={pick} />
+      <LessonMap
+        track={track}
+        layout={layout}
+        stops={stops}
+        selected={selected}
+        opening={opening}
+        refused={notice?.type === 'locked' ? notice.id : undefined}
+        moving={moving}
+        onPick={pick}
+      />
       <div className={styles.startBar}>
         <p role="status">
           {notice?.type === 'deleted' && t.progressDeleted}
@@ -114,7 +139,8 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
             t.lockedText(STARS_TO_UNLOCK, notice.before.theme.name[language], notice.before.number)}
           {!notice && here && (
             <>
-              <strong>{here.theme.name[language]}</strong> {t.lesson(here.number)}
+              <strong>{here.theme.name[language]}</strong> {t.lesson(here.number)}{' '}
+              {here.id === opening && <em>{t.newLesson}</em>}
             </>
           )}
         </p>
@@ -135,6 +161,21 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
             {t.start}
           </Button>
         )}
+        {notice?.type !== 'locked' && (
+          <button
+            type="button"
+            className={styles.movement}
+            aria-label={moving ? t.stopMovement : t.startMovement}
+            onClick={() => {
+              setMoving(!moving)
+              saveMovement(!moving)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={moving ? 'M9 5v14M15 5v14' : 'M8 5v14l11-7Z'} />
+            </svg>
+          </button>
+        )}
       </div>
       <div className={styles.footer}>
         <Link to="/credits" className={styles.credits}>
@@ -146,9 +187,17 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   )
 }
 
-/** The lesson the child came from, which LessonPage leaves in the history entry. */
-function lessonBefore(state: unknown, lessonIds: string[]) {
-  const from =
-    typeof state === 'object' && state !== null && 'from' in state ? state.from : undefined
-  return lessonIds.find((id) => id === from)
+/** What LessonPage left in the history entry: the lesson the child came from, and if it was enough. */
+function arrival(
+  state: unknown,
+  lessonIds: string[],
+  progress: ReturnType<typeof loadProgress>,
+): { from?: string | undefined; opening?: string | undefined } {
+  if (typeof state !== 'object' || state === null || !('from' in state)) return {}
+  const from = lessonIds.find((id) => id === state.from)
+  if (from === undefined || !('opened' in state) || state.opened !== true) return { from }
+  const after = lessonIds[lessonIds.indexOf(from) + 1]
+  // A lesson that already has stars was open before.
+  const isNew = after !== undefined && !progress[after] && isOpen(lessonIds, after, progress)
+  return { from, opening: isNew ? after : undefined }
 }

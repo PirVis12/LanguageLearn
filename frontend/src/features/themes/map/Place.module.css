@@ -1,0 +1,228 @@
+.place {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  transform-origin: 50% 85%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.place:hover {
+  scale: 1.03;
+}
+
+/* How long everything here lasts. */
+.place[data-playing='true'] {
+  animation: squash 1.8s;
+}
+
+.place [data-part] {
+  transform-box: fill-box;
+}
+
+/* Food: the awning moves in the wind, and the fruit jumps. */
+.place [data-part='awning'] {
+  transform-origin: 50% 0;
+  animation: wind 2.6s infinite alternate ease-in-out var(--loop);
+}
+
+.place[data-playing='true'] [data-part='fruit'] {
+  animation: jump 0.6s 2;
+}
+
+/* Animals: the trees rustle, and a monkey looks out. */
+.place [data-part='crown'] {
+  transform-origin: 50% 100%;
+  animation: sway 3s infinite alternate ease-in-out var(--loop);
+}
+
+.place[data-playing='true'] [data-part='crown'] {
+  animation: rustle 0.25s 6 alternate ease-in-out;
+}
+
+.place [data-part='lotus'],
+.place [data-part='ball'] {
+  animation: bob 2s infinite alternate ease-in-out var(--loop);
+}
+
+.place [data-part='monkey'] {
+  opacity: 0;
+}
+
+.place[data-playing='true'] [data-part='monkey'] {
+  animation: peek 1.7s;
+}
+
+/* Family: the door opens, and the kolam turns. */
+.place[data-playing='true'] [data-part='door'] {
+  transform-origin: 0 50%;
+  animation: open 1.7s;
+}
+
+.place [data-part='kolam'] {
+  transform-origin: 50% 50%;
+  animation: turn 26s infinite linear var(--loop);
+}
+
+.place[data-playing='true'] [data-part='kolam'] {
+  animation: turn 1.7s ease-in-out;
+}
+
+/* Colours: the windows light up. */
+.place [data-part='window'] {
+  /* In steps, because an even change made the whole map slow in Firefox. */
+  animation: glow 3.2s infinite alternate steps(3) var(--loop);
+}
+
+.place [data-part='window']:nth-of-type(3n) {
+  animation-delay: -1.3s;
+}
+
+.place [data-part='window']:nth-of-type(4n) {
+  animation-delay: -2.2s;
+}
+
+/* Slow enough not to flash, which can be dangerous for some. */
+.place[data-playing='true'] [data-part='window'] {
+  animation: glow 0.6s 3 alternate ease-in-out;
+}
+
+/* Body: the boat rocks, and the lighthouse shines. */
+.place [data-part='boat'] {
+  transform-origin: 50% 100%;
+  animation: rock 2.6s infinite alternate ease-in-out var(--loop);
+}
+
+.place[data-playing='true'] [data-part='boat'] {
+  animation: rock 0.4s 4 alternate ease-in-out;
+}
+
+.place [data-part='beam'] {
+  transform-origin: 100% 50%;
+  opacity: 0;
+}
+
+.place[data-playing='true'] [data-part='beam'] {
+  animation: shine 1.6s ease-in-out;
+}
+
+@keyframes squash {
+  8% {
+    transform: scale(1.07, 0.9);
+  }
+
+  18% {
+    transform: scale(0.95, 1.08);
+  }
+
+  28% {
+    transform: scale(1.02, 0.98);
+  }
+
+  35% {
+    transform: none;
+  }
+}
+
+@keyframes wind {
+  to {
+    transform: scaleY(1.05);
+  }
+}
+
+@keyframes jump {
+  45% {
+    transform: translateY(-74px) rotate(30deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.6deg);
+  }
+
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes rustle {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes peek {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+
+  10%,
+  90% {
+    opacity: 1;
+    transform: translateY(60px);
+  }
+
+  28%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes open {
+  25%,
+  75% {
+    transform: scaleX(0.18);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glow {
+  to {
+    fill: var(--mango);
+  }
+}
+
+@keyframes rock {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes shine {
+  from {
+    transform: rotate(-26deg);
+  }
+
+  20%,
+  80% {
+    opacity: 0.85;
+  }
+
+  to {
+    transform: rotate(26deg);
+  }
+}

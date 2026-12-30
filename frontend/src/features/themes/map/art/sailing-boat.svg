@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 76">
+<g data-part="boat" stroke="#23302b" stroke-width="4" stroke-linejoin="round">
+<path d="M40 52V6" stroke-width="5"/>
+<path d="M45 9Q78 26 74 46H45Z" fill="#fff"/>
+<path d="M35 14Q14 30 14 46H35Z" fill="#ff8fab"/>
+<path d="M4 52H78Q70 72 54 72H26Q10 72 4 52Z" fill="#8a5a3c"/>
+</g>
+</svg>

@@ -1,0 +1,194 @@
+/* Movement without an end uses --loop, which LessonMap sets, so that it can be stopped. */
+.ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ground > *,
+.sea > * {
+  position: absolute;
+}
+
+.ground > svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shade {
+  fill: var(--land-shade);
+}
+
+.sea {
+  inset: 0 0 auto;
+  overflow: hidden;
+}
+
+.sea > svg {
+  inset: 0 auto auto 0;
+  width: 200%;
+  height: 100%;
+  animation: drift 14s infinite linear var(--loop);
+}
+
+.sand {
+  fill: var(--road);
+}
+
+.sea > .foam {
+  fill: var(--foam);
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+.water {
+  fill: var(--water);
+}
+
+/* Without movement, they stand still a bit into the map. */
+.boat {
+  transform: translateX(40vw);
+  animation: cross 46s infinite linear var(--loop);
+}
+
+.boat [data-part='boat'] {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: rock 2.4s infinite alternate ease-in-out var(--loop);
+}
+
+.cloud {
+  opacity: 0.8;
+  transform: translateX(60vw);
+  animation: cross infinite linear var(--loop);
+}
+
+.flyer {
+  transform: translateX(45vw);
+  animation: fly 26s infinite linear var(--loop);
+}
+
+.flyer [data-part='wings'] {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: flap 0.34s infinite alternate ease-in-out var(--loop);
+}
+
+.plant {
+  transform-origin: 50% 94%;
+  animation: sway 3.6s infinite alternate ease-in-out var(--loop);
+}
+
+.roads path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.roadShadow {
+  stroke: var(--ink);
+  stroke-width: 62;
+  opacity: 0.12;
+  transform: translateY(9px);
+}
+
+.roadEdge {
+  stroke: var(--road-edge);
+  stroke-width: 58;
+}
+
+.road,
+.walked {
+  stroke: var(--road);
+  stroke-width: 48;
+}
+
+.walked {
+  stroke: var(--road-walked);
+}
+
+.roadLine {
+  stroke: var(--sand);
+  stroke-width: 5;
+  stroke-dasharray: 16 20;
+}
+
+.postShadow {
+  fill: var(--ink);
+  opacity: 0.18;
+}
+
+.postEdge {
+  stroke: var(--ink);
+  stroke-width: 16;
+}
+
+.post {
+  stroke: var(--wood-dark);
+  stroke-width: 9;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(-20rem);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 5rem));
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-8rem, 0);
+  }
+
+  25% {
+    transform: translate(22vw, -2rem);
+  }
+
+  50% {
+    transform: translate(50vw, 1rem);
+  }
+
+  75% {
+    transform: translate(78vw, -1.5rem);
+  }
+
+  to {
+    transform: translate(calc(100vw + 5rem), 0);
+  }
+}
+
+@keyframes rock {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleY(-0.5);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.6deg);
+  }
+
+  to {
+    transform: rotate(2.6deg);
+  }
+}

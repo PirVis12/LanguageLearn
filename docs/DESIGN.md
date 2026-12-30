@@ -39,10 +39,19 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 
 - The app name is written large in Tamil, with Latin letters below it, on mango. A dark line separates it from the map.
 - Places: a market for Food, a jungle with a lotus pond for Animals, a house with a kolam for Family, a kovil for Colours and a beach for Body. Palmyra palms stand along the road.
-- Drawings have a dark outline like the elephant. They are SVG files in `frontend/src/features/themes/map/art/`.
-- The writing map has lilac ground, and pencils instead of palms.
+- Drawings have a dark outline like the elephant. They are SVG files in `frontend/src/features/themes/map/art/`. Parts that move are marked with `data-part`.
+- The writing map has lilac ground, pencils instead of palms, and paper planes instead of birds.
 - All lesson pictures on the map have the same size. A locked lesson is grey and has a padlock.
 - Earned stars are yellow with a dark outline. Empty ones are also smaller, so nobody needs to see colours to tell them apart.
+
+## Movement on the map
+
+- Waves, plants, clouds, a boat and a bird move slowly all the time. They lie below what can be pressed, and never move it.
+- Each place does something when it is pressed: the fruit jumps, a monkey looks out, the door opens, the windows light up, and the lighthouse shines.
+- The road turns yellow where the elephant has walked. When it waits, it does a small trick every six seconds.
+- When a lesson opens, the padlock opens and falls, the picture gets its colours, and the elephant walks there. This happens once.
+- A round button in the start bar stops everything that goes on and on, and the choice is remembered. Such movement uses `var(--loop)` in CSS. Nothing moves at all if the device asks for less motion.
+- Only `transform` and `opacity` change all the time. An even change of colour made the whole map slow in Firefox.
 
 ## Lessons
 

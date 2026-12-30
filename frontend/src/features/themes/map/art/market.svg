@@ -2,17 +2,19 @@
 <path d="M-104 0V-140M104 0V-140" stroke="#23302b" stroke-linejoin="round" stroke-linecap="round" stroke-width="10"/>
 <path d="M-116-62H116V0H-116Z" fill="#c98f56" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-116-32H116" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="-78" cy="-74" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="-52" cy="-74" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="-65" cy="-92" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-part="fruit" cx="-78" cy="-74" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-part="fruit" cx="-52" cy="-74" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-part="fruit" cx="-65" cy="-92" r="15" fill="#ffb627" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-24-66q8 26 44 10M-26-76q12 24 48 8M-24-88q14 22 46 4" fill="none" stroke="#23302b" stroke-width="18" stroke-linecap="round"/>
 <path d="M-24-66q8 26 44 10M-26-76q12 24 48 8M-24-88q14 22 46 4" fill="none" stroke="#ffd91a" stroke-width="11" stroke-linecap="round"/>
-<circle cx="52" cy="-78" r="18" fill="#8a5a3c" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="84" cy="-78" r="18" fill="#8a5a3c" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-part="fruit" cx="52" cy="-78" r="18" fill="#8a5a3c" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-part="fruit" cx="84" cy="-78" r="18" fill="#8a5a3c" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-part="awning">
 <path d="M-132-140L-108-206H-72L-88-140q-22 24-44 0Z" fill="#d9483f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-88-140L-72-206H-36L-44-140q-22 24-44 0Z" fill="#fff" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-44-140L-36-206H0L0-140q-22 24-44 0Z" fill="#d9483f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M0-140L0-206H36L44-140q-22 24-44 0Z" fill="#fff" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M44-140L36-206H72L88-140q-22 24-44 0Z" fill="#d9483f" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M88-140L72-206H108L132-140q-22 24-44 0Z" fill="#fff" stroke="#23302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
 </svg>
