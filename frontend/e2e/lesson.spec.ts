@@ -10,7 +10,7 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   await expectAccessible(page)
-  await page.getByRole('link', { name: /Leksjon 1/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
 
   const heading = page.getByRole('heading', { level: 1 })
   const next = page.getByRole('button', { name: 'Videre' })
@@ -23,9 +23,9 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
     const title = await heading.innerText()
 
     if (title === 'Et nytt ord') {
-      seen.add(await page.locator('[lang=ta]').innerText())
+      seen.add(await page.locator('main [lang=ta]').innerText())
     } else if (title === 'Hva betyr ordet?') {
-      const tamil = await page.locator('[lang=ta]').innerText()
+      const tamil = await page.locator('main [lang=ta]').innerText()
       await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
       await expect(page.getByText('Riktig!')).toBeVisible()
     } else if (title === 'Hvilket ord passer?') {
@@ -44,7 +44,7 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
       await expect(page.getByText('Riktig!')).toBeVisible()
     } else {
       expect(title).toBe('Oversett til norsk')
-      const tamil = await page.locator('[lang=ta]').innerText()
+      const tamil = await page.locator('main [lang=ta]').innerText()
       await page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }).click()
       await expect(page.getByText('Riktig!')).toBeVisible()
     }
@@ -58,7 +58,9 @@ test('a child takes a whole lesson, and the stars are kept', async ({ page }) =>
   await expectAccessible(page)
   expect([...seen].sort()).toEqual(['ta-leaf', 'ta-sun', 'ta-wave'])
 
-  await page.getByRole('button', { name: 'Ferdig' }).click()
+  await page.getByRole('button', { name: 'Gå videre' }).click()
+  // The elephant walks on to the lesson that has just been opened.
+  await expect(page.getByRole('status')).toContainText('Leksjon 2')
   await page.reload()
   await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
 })
@@ -75,7 +77,7 @@ test('an adult finds the picture credits with the keyboard', async ({ page }) =>
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Hva vil du lære?' })).toBeVisible()
   const link = page.getByRole('link', { name: 'Bilder og lisenser' })
-  for (let i = 0; i < 10 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
+  for (let i = 0; i < 15 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press('Tab')
   }
   await expect(link).toBeFocused()
@@ -137,3 +139,45 @@ test.describe('deleting the progress', () => {
     await expect(stars(page, 2)).toBeVisible()
   })
 })
+
+test('the next lesson opens with two stars', async ({ page }) => {
+  await page.goto('/')
+  // It can be pressed to hear why, although it is marked as disabled.
+  await page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' }).click({ force: true })
+  await expect(page.getByRole('status')).toHaveText(
+    'Låst! Få 2 stjerner på Prøve, Leksjon 1, først.',
+  )
+  await expect(page).toHaveURL('/')
+  await expectAccessible(page)
+
+  for (const [stars, name] of [
+    [1, 'Prøve, Leksjon 2, låst'],
+    [2, 'Prøve, Leksjon 2'],
+  ] as const) {
+    await page.evaluate((stars) => {
+      const result = { stars, finishedOn: '2026-01-02' }
+      localStorage.setItem('languagelearn.progress', JSON.stringify({ 'test-1': result }))
+    }, stars)
+    await page.reload()
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page).toHaveURL('/lessons/test-2')
+})
+
+for (const [width, height] of [
+  [360, 740],
+  [820, 1180],
+  [1280, 720],
+  [1920, 950],
+] as const) {
+  test(`the map fits a screen of ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Prøve, Leksjon 1' })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  })
+}

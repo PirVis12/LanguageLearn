@@ -1,4 +1,4 @@
-# LanguageLearn
+# தமிழ்லிங்கோ (Tamizhlingo)
 
 An app where children aged 6-10 learn everyday Sri Lankan Tamil by reading, writing and translating words. It runs on your own computer, is free, and stores nothing about the child anywhere else.
 

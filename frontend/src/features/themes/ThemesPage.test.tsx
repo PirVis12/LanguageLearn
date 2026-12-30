@@ -10,7 +10,10 @@ const food: Theme = {
   id: 'food',
   name: { nb: 'Mat', en: 'Food' },
   pictureUrl: '/food.jpg',
-  lessonIds: ['food-1'],
+  lessons: [
+    { id: 'food-1', pictureUrl: '/one.jpg' },
+    { id: 'food-2', pictureUrl: '/two.jpg' },
+  ],
 }
 
 function show() {
@@ -26,10 +29,19 @@ it('shows the stars from earlier lessons', async () => {
   saveResult('food-1', 2)
   show()
 
-  expect(await screen.findByRole('link', { name: /Lesson 1.*2 of 3 stars/ })).toHaveAttribute(
-    'href',
-    '/lessons/food-1',
-  )
+  expect(await screen.findByRole('img', { name: '2 of 3 stars' })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Food Lesson 2')
+})
+
+it('explains why a lesson is locked, and does not go there', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([food])))
+  show()
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Food, Lesson 2, locked' }))
+  expect(screen.getByRole('status')).toHaveTextContent('Get 2 stars in Food, Lesson 1, first.')
+
+  await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+  expect(screen.getByRole('status')).toHaveTextContent('Food Lesson 1')
 })
 
 it('can try again when the content does not load', async () => {

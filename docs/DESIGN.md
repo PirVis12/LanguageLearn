@@ -18,6 +18,8 @@
 | `sea` | `#14697F` | Links and focus ring |
 | `hibiscus` | `#B93A32` | Wrong answer |
 
+The map has its own colours in `tokens.css`: `land`, `water`, `road`, `wood` and `locked`.
+
 All text pairs used here have a contrast of at least 5:1. Mango against sand is weak, so mango buttons get an `ink` outline. Right and wrong always have an icon and text as well as a colour.
 
 ## Type
@@ -32,6 +34,14 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - Spacing: 4, 8, 16, 24, 32, 48 px
 - Corners: 16 px on buttons, 24 px on cards
 - Touch targets: at least 56 px, with at least 8 px between them
+
+## Map
+
+- The app name is written large in Tamil, with Latin letters below it, on mango. A dark line separates it from the map.
+- Places: a market for Food, a jungle with a lotus pond for Animals, a house with a kolam for Family, a kovil for Colours and a beach for Body. Palmyra palms stand along the road.
+- Drawings have a dark outline like the elephant. They are SVG files in `frontend/src/features/themes/map/art/`.
+- All lesson pictures on the map have the same size. A locked lesson is grey and has a padlock.
+- Earned stars are yellow with a dark outline. Empty ones are also smaller, so nobody needs to see colours to tell them apart.
 
 ## Rules
 

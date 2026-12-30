@@ -16,3 +16,13 @@
   background: var(--white);
   font-weight: 700;
 }
+
+@media (max-width: 600px) {
+  .group {
+    gap: 0;
+  }
+
+  .group button {
+    padding: 0 var(--space-2);
+  }
+}

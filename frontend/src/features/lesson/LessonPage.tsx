@@ -4,7 +4,8 @@ import { ApiError, getLesson, type Word } from '../../shared/api'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import { useLoad } from '../../shared/useLoad'
-import { saveResult } from '../progress/progress'
+import { loadProgress, saveResult } from '../progress/progress'
+import { STARS_TO_UNLOCK } from '../progress/unlock'
 import { DoneStep } from './DoneStep'
 import styles from './LessonPage.module.css'
 import { lessonPlan } from './lessonPlan'
@@ -54,27 +55,26 @@ function RunningLesson({ lessonId, words }: { lessonId: string; words: Word[] })
     dispatch({ type: 'next', wasRight })
   }
 
+  // The map starts from here, so that the elephant can walk on from this lesson.
+  const toMap = () => void navigate('/', { state: { from: lessonId } })
+
   if (!step) {
     return (
       <DoneStep
+        canGoOn={(loadProgress()[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
         stars={stars}
         wordCount={words.length}
         onAgain={() => {
           dispatch({ type: 'restart', words })
         }}
-        onLeave={() => void navigate('/')}
+        onLeave={toMap}
       />
     )
   }
   return (
     <>
       <div className={styles.top}>
-        <button
-          type="button"
-          className={styles.leave}
-          aria-label={t.leaveLesson}
-          onClick={() => void navigate('/')}
-        >
+        <button type="button" className={styles.leave} aria-label={t.leaveLesson} onClick={toMap}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>

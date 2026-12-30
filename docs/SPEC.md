@@ -1,6 +1,6 @@
 # Tamil learning app: specification
 
-Status: approved 2026-12-29. Working name: LanguageLearn.
+Status: approved 2026-12-29. The app is called தமிழ்லிங்கோ (Tamizhlingo). The repository keeps its first name, LanguageLearn.
 
 ## Problem
 
@@ -21,8 +21,10 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 ## Version 1 features
 
 ### F1. Choose a theme
-- The home screen shows five themes, each with a picture, a name and the stars earned.
-- All themes are open from the start.
+- The home screen is a map inspired by the Tamil north of Sri Lanka. Each theme has its own place, and a road leads past all lessons.
+- The elephant stands at the lesson the child has come to. After a lesson it walks on to the next one.
+- A lesson opens when the one before it has at least 2 stars. A lesson that has stars never closes again. Pressing a locked lesson explains what is needed.
+- The map fills the screen on a computer. On a phone it is tall, and the page follows the elephant.
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
