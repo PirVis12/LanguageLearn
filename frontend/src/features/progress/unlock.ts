@@ -1,6 +1,4 @@
-import type { loadProgress } from './progress'
-
-type Progress = ReturnType<typeof loadProgress>
+import type { Progress } from './results'
 
 export const STARS_TO_UNLOCK = 2
 

@@ -31,12 +31,12 @@ it('broken storage gives empty progress', () => {
   expect(loadProgress('read')).toEqual({})
 })
 
-it('deleting removes every result and keeps the language', () => {
+it('deleting removes every result and keeps the language', async () => {
   localStorage.setItem('languagelearn.language', 'nb')
   saveResult('read', 'food-1', 2)
   saveResult('read', 'food-2', 1)
   saveResult('write', 'food-1', 3)
-  deleteProgress()
+  await deleteProgress()
 
   expect(loadProgress('read')).toEqual({})
   expect(loadProgress('write')).toEqual({})

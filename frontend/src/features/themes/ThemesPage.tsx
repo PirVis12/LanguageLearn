@@ -10,7 +10,12 @@ import { saveTrack, type Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
 import { useScreenSize } from '../../shared/useScreenSize'
 import { DeleteProgress } from '../progress/DeleteProgress'
+import { PlayerButton } from '../players/PlayerButton'
+import { usePlayers } from '../players/players'
+import { onSync } from '../progress/childCopy'
 import { hasProgress, loadProgress } from '../progress/progress'
+import type { Progress } from '../progress/results'
+import { SavingLater } from '../progress/SavingLater'
 import { isOpen, nextLesson, STARS_TO_UNLOCK } from '../progress/unlock'
 import { createLayout, wideMapHeight } from './map/layout'
 import { LessonMap, type Stop } from './map/LessonMap'
@@ -37,6 +42,7 @@ type Notice = { type: 'locked'; id: string; before: Stop } | { type: 'deleted' }
 function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { language, t } = useLanguage()
   const navigate = useNavigate()
+  const { player } = usePlayers()
   const title = useRef<HTMLHeadingElement>(null)
   const screen = useScreenSize()
   const mapHeight = wideMapHeight(screen.width, screen.height)
@@ -76,6 +82,22 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   // The new lesson can be started at once, although the elephant waits until the padlock has opened.
   const chosen = selected === from && opening !== undefined ? opening : selected
   const here = stops.find((stop) => stop.id === chosen)
+
+  // The account can have stars from another browser, which arrive after the map is shown.
+  useEffect(
+    () =>
+      onSync(() => {
+        setProgress(loadProgress(track))
+      }),
+    [track],
+  )
+
+  // After "Who is playing?" the button that had focus is gone.
+  useEffect(() => {
+    if (player && document.activeElement === document.body) {
+      title.current?.focus({ preventScroll: true })
+    }
+  }, [player])
 
   useEffect(() => {
     if (state !== null) void navigate(pathname, { replace: true, state: null })
@@ -139,6 +161,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         onPick={pick}
       />
       <div className={styles.startBar}>
+        <div className={styles.player}>
+          <PlayerButton />
+        </div>
         <p role="status">
           {notice?.type === 'deleted' && t.progressDeleted}
           {notice?.type === 'locked' &&
@@ -173,6 +198,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
           </div>
         )}
       </div>
+      <SavingLater className={styles.saving} />
       <div className={styles.footer}>
         <Link to="/credits" className={styles.credits}>
           {t.credits}
@@ -180,7 +206,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         <Link to="/account" className={styles.credits}>
           {t.account.title}
         </Link>
-        {hasProgress() && <DeleteProgress onDeleted={showDeleted} />}
+        {hasProgress() && <DeleteProgress nickname={player?.nickname} onDeleted={showDeleted} />}
       </div>
     </>
   )
@@ -190,7 +216,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
 function arrival(
   state: unknown,
   lessonIds: string[],
-  progress: ReturnType<typeof loadProgress>,
+  progress: Progress,
 ): { from?: string | undefined; opened?: string | undefined } {
   if (typeof state !== 'object' || state === null || !('from' in state)) return {}
   const from = lessonIds.find((id) => id === state.from)

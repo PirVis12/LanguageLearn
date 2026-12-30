@@ -50,7 +50,25 @@ export class ApiError extends Error {
   }
 }
 
+let firstToken: Promise<unknown> | undefined
+
+/**
+ * Every request without the token cookie gets a new one. When a page sent several at the same time,
+ * Firefox could go on showing us another token than it sent, and refuse to save anything. So the
+ * first request of a new visitor goes alone, and the others wait for it.
+ */
+async function waitForToken() {
+  if (csrfToken() !== undefined) return
+  firstToken ??= fetch('/api/account')
+    .catch(() => undefined)
+    .finally(() => {
+      firstToken = undefined
+    })
+  await firstToken
+}
+
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
+  await waitForToken()
   const response = await fetch(path, signal ? { signal } : {})
   if (!response.ok) throw new ApiError(response.status)
   return response.json()
@@ -74,28 +92,86 @@ export function getAccount(signal?: AbortSignal) {
 
 /** Does not log in. */
 export function createAccount(username: string, password: string) {
-  return post('/api/account', JSON.stringify({ username, password }), 'application/json')
+  return send('POST', '/api/account', { username, password })
 }
 
 export function logIn(username: string, password: string) {
-  return post('/api/login', new URLSearchParams({ username, password }))
+  return send('POST', '/api/login', new URLSearchParams({ username, password }))
 }
 
 export function logOut() {
-  return post('/api/logout')
+  return send('POST', '/api/logout')
+}
+
+/** A child on the account. Nothing more than this is stored, except the stars. */
+export interface Child {
+  id: number
+  nickname: string
+  animal: string
+}
+
+export interface StoredResult {
+  track: string
+  lessonId: string
+  stars: number
+  finishedOn: string
+}
+
+export function getChildren(signal?: AbortSignal) {
+  return getJson('/api/children', signal) as Promise<Child[]>
+}
+
+export async function addChild(nickname: string, animal: string) {
+  const response = await send('POST', '/api/children', { nickname, animal })
+  return response.json() as Promise<Child>
+}
+
+export function changeChild({ id, nickname, animal }: Child) {
+  return send('PUT', `/api/children/${String(id)}`, { nickname, animal })
+}
+
+export function removeChild(id: number) {
+  return send('DELETE', `/api/children/${String(id)}`)
+}
+
+export function getResults(child: number) {
+  return getJson(`/api/children/${String(child)}/results`) as Promise<StoredResult[]>
+}
+
+export function sendResults(child: number, results: StoredResult[]) {
+  return send('POST', `/api/children/${String(child)}/results`, results)
+}
+
+export function removeResults(child: number) {
+  return send('DELETE', `/api/children/${String(child)}/results`)
 }
 
 /** Everything that changes something needs the token from the cookie. Other sites cannot read it. */
-async function post(path: string, body: BodyInit | null = null, contentType?: string) {
-  // Any answer from the API brings the cookie, if the browser has lost it.
-  if (csrfToken() === undefined) await getAccount()
-  const headers = new Headers({ 'X-XSRF-TOKEN': csrfToken() ?? '' })
-  if (contentType !== undefined) headers.set('Content-Type', contentType)
-  const response = await fetch(path, { method: 'POST', headers, body })
+async function send(method: string, path: string, body?: object) {
+  await waitForToken()
+  let response = await sendOnce(method, path, body)
+  if (response.status === 403) {
+    // The token was replaced after it was read, for example by a login in another tab. The API refuses
+    // before it does anything, so it is safe to try again.
+    await getAccount()
+    response = await sendOnce(method, path, body)
+  }
   if (!response.ok) {
     const seconds = Number(response.headers.get('Retry-After'))
     throw new ApiError(response.status, seconds > 0 ? seconds : undefined)
   }
+  return response
+}
+
+function sendOnce(method: string, path: string, body?: object) {
+  const headers = new Headers({ 'X-XSRF-TOKEN': csrfToken() ?? '' })
+  const isForm = body instanceof URLSearchParams
+  if (body && !isForm) headers.set('Content-Type', 'application/json')
+  return fetch(path, {
+    method,
+    headers,
+    body: body && !isForm ? JSON.stringify(body) : (body ?? null),
+  })
 }
 
 function csrfToken() {

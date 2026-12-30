@@ -1,11 +1,16 @@
 import { useState, type SyntheticEvent } from 'react'
-import { ApiError, createAccount, getAccount, logIn, logOut } from '../../shared/api'
+import { ApiError, createAccount, getAccount, getChildren, logIn, logOut } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { focusOnMount } from '../../shared/focusOnMount'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import type { Texts } from '../../shared/texts'
+import form from '../../shared/form.module.css'
+import { Problem } from '../../shared/Problem'
 import { useLoad } from '../../shared/useLoad'
+import { Children } from '../players/Children'
+import { usePlayers } from '../players/players'
+import { forgetChild, sendEverything } from '../progress/childCopy'
 import styles from './AccountPage.module.css'
 
 // The same rules as in AccountService, so that most mistakes are explained before sending.
@@ -28,6 +33,7 @@ export function AccountPage() {
 function Account({ loggedInAs }: { loggedInAs: string | null }) {
   const [username, setUsername] = useState(loggedInAs)
   const [isNew, setIsNew] = useState(false)
+  const { refresh } = usePlayers()
 
   if (username !== null) {
     return (
@@ -36,20 +42,43 @@ function Account({ loggedInAs }: { loggedInAs: string | null }) {
         onLogOut={() => {
           setIsNew(false)
           setUsername(null)
+          void refresh()
         }}
       />
     )
   }
-  return <AccountForm isNew={isNew} onSwitch={setIsNew} onLogIn={setUsername} />
+  return (
+    <AccountForm
+      isNew={isNew}
+      onSwitch={setIsNew}
+      onLogIn={(name) => {
+        setUsername(name)
+        void refresh()
+      }}
+    />
+  )
 }
 
 function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => void }) {
   const { t } = useLanguage()
   const [problem, setProblem] = useState<string>()
+  const [unsent, setUnsent] = useState(false)
+  const { forget } = usePlayers()
 
-  async function leave() {
+  /** The copies of the stars are removed, so that nothing about the children is left here. */
+  async function leave(evenIfUnsent: boolean) {
+    setProblem(undefined)
     try {
+      // From the server, because the list on the screen may not have loaded yet.
+      const children = (await getChildren()).map((child) => child.id)
+      if (!(await sendEverything(children)) && !evenIfUnsent) {
+        setUnsent(true)
+        setProblem(t.players.unsent)
+        return
+      }
       await logOut()
+      forget()
+      for (const child of children) await forgetChild(child)
       onLogOut()
     } catch {
       setProblem(t.loadFailed)
@@ -64,9 +93,11 @@ function LoggedIn({ username, onLogOut }: { username: string; onLogOut: () => vo
       <p>
         {t.account.loggedInAs} <strong>{username}</strong>
       </p>
-      <p>{t.account.starsStay}</p>
+      <Children />
       <Problem text={problem} />
-      <Button onClick={() => void leave()}>{t.account.logOut}</Button>
+      <Button look="quiet" onClick={() => void leave(unsent)}>
+        {unsent ? t.players.logOutAnyway : t.account.logOut}
+      </Button>
     </div>
   )
 }
@@ -120,7 +151,7 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
         {isNew ? t.account.create : t.account.logIn}
       </h1>
       <p>{t.account.about}</p>
-      <label className={styles.field}>
+      <label className={form.field}>
         {t.account.username}
         <input
           name="username"
@@ -135,7 +166,7 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
         />
       </label>
       {isNew && <p id="username-rule">{t.account.usernameRule}</p>}
-      <label className={styles.field}>
+      <label className={form.field}>
         {t.account.password}
         <input
           name="password"
@@ -179,15 +210,6 @@ function AccountForm({ isNew, onSwitch, onLogIn }: AccountFormProps) {
         {isNew ? t.account.haveAccount : t.account.create}
       </Button>
     </form>
-  )
-}
-
-/** Always on the page, because some screen readers miss an alert that is added with its text. */
-function Problem({ text }: { text: string | undefined }) {
-  return (
-    <div role="alert" className={styles.alert}>
-      {text !== undefined && <p>{text}</p>}
-    </div>
   )
 }
 

@@ -1,0 +1,108 @@
+.children,
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.children h2,
+.move h3 {
+  font-size: var(--text-l);
+  line-height: 1.2;
+}
+
+.children ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.child img {
+  width: 4rem;
+}
+
+.child strong {
+  flex: 1 1 8rem;
+  overflow-wrap: anywhere;
+}
+
+.form,
+.move {
+  padding: var(--space-3);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.move,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.move h3,
+.move p {
+  width: 100%;
+}
+
+.form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.animal {
+  position: relative;
+  padding: var(--space-2);
+  border: 3px solid var(--locked);
+  border-radius: var(--radius-button);
+  text-align: center;
+}
+
+.animal img {
+  display: block;
+  width: 100%;
+}
+
+.animal input {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--palm);
+}
+
+.animal:has(:checked) {
+  border-color: var(--ink);
+  background: var(--right-light);
+}
+
+.animal:has(:focus-visible) {
+  outline: 4px solid var(--sea);
+  outline-offset: 2px;
+}
+
+/* Taken by another child. The radio button is disabled too, so the colour is not the only sign. */
+.animal:has(:disabled) img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}

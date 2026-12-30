@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router'
 import { App } from './app/App'
 import './app/tokens.css'
 import './app/global.css'
+import { PlayersProvider } from './features/players/PlayersProvider'
 import { LanguageProvider } from './shared/LanguageProvider'
 
 const root = document.getElementById('root')
@@ -15,9 +16,11 @@ if (!root) throw new Error('index.html has no #root')
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <PlayersProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </PlayersProvider>
     </LanguageProvider>
   </StrictMode>,
 )

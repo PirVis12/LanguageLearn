@@ -1,6 +1,7 @@
 import { Button } from '../../shared/Button'
 import { useLanguage } from '../../shared/language'
 import { Stars } from '../../shared/Stars'
+import { SavingLater } from '../progress/SavingLater'
 import { STARS_TO_UNLOCK } from '../progress/unlock'
 import styles from './DoneStep.module.css'
 import { StepTitle } from './StepTitle'
@@ -32,6 +33,7 @@ export function DoneStep({ stars, wordCount, canGoOn, onAgain, onLeave }: DoneSt
         <StepTitle text={canGoOn ? t.done : t.doneFewStars} />
         <Stars count={stars} large />
         <p>{canGoOn ? t.doneText(wordCount) : t.needMoreStars(STARS_TO_UNLOCK)}</p>
+        <SavingLater />
         <div className={styles.choices}>
           <Button onClick={canGoOn ? onLeave : onAgain}>{canGoOn ? t.goOn : t.playAgain}</Button>
           <Button look="quiet" onClick={canGoOn ? onAgain : onLeave}>

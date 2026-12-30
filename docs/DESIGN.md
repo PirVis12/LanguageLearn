@@ -60,6 +60,11 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - A round button in the start bar, and at the top of the front page, stops everything that goes on and on, and the choice is remembered. Such movement uses `var(--loop)` in CSS. Nothing moves at all if the device asks for less motion.
 - Only `transform` and `opacity` change all the time. An even change of colour made the whole map slow in Firefox.
 
+## Children on an account
+
+- Each child has an animal: parrot, monkey, peacock, crab, turtle, owl, cat or fish. They are drawn like the friends in the lessons.
+- "Who is playing?" shows large animals with the nickname below. On the map, the animal of the child is a round button in the start bar.
+
 ## Lessons
 
 - A lesson fills the screen, with a background from the place of its theme. The middle of the background is calm, and all text stands on a plain surface.
