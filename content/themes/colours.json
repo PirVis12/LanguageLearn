@@ -18,6 +18,10 @@
             "nb": "rød",
             "en": "red"
           },
+          "hint": {
+            "tamil": "தக்காளியின் நிறம்",
+            "latin": "thakkaaliyin niram"
+          },
           "picture": {
             "file": "red.svg",
             "source": "scripts/draw-colours.mjs",
@@ -32,6 +36,10 @@
           "meaning": {
             "nb": "blå",
             "en": "blue"
+          },
+          "hint": {
+            "tamil": "வானத்தின் நிறம்",
+            "latin": "vaanaththin niram"
           },
           "picture": {
             "file": "blue.svg",
@@ -48,6 +56,10 @@
             "nb": "gul",
             "en": "yellow"
           },
+          "hint": {
+            "tamil": "வாழைப்பழத்தின் நிறம்",
+            "latin": "vaazhaippazhaththin niram"
+          },
           "picture": {
             "file": "yellow.svg",
             "source": "scripts/draw-colours.mjs",
@@ -63,6 +75,10 @@
             "nb": "oransje",
             "en": "orange"
           },
+          "hint": {
+            "tamil": "கரட்டின் நிறம்",
+            "latin": "karattin niram"
+          },
           "picture": {
             "file": "orange.svg",
             "source": "scripts/draw-colours.mjs",
@@ -77,6 +93,10 @@
           "meaning": {
             "nb": "hvit",
             "en": "white"
+          },
+          "hint": {
+            "tamil": "பாலின் நிறம்",
+            "latin": "paalin niram"
           },
           "picture": {
             "file": "white.svg",
@@ -98,6 +118,10 @@
             "nb": "grønn",
             "en": "green"
           },
+          "hint": {
+            "tamil": "இலையின் நிறம்",
+            "latin": "ilaiyin niram"
+          },
           "picture": {
             "file": "green.svg",
             "source": "scripts/draw-colours.mjs",
@@ -112,6 +136,10 @@
           "meaning": {
             "nb": "rosa",
             "en": "pink"
+          },
+          "hint": {
+            "tamil": "தாமரைப் பூவின் நிறம்",
+            "latin": "thaamaraip poovin niram"
           },
           "picture": {
             "file": "pink.svg",
@@ -128,6 +156,10 @@
             "nb": "lilla",
             "en": "purple"
           },
+          "hint": {
+            "tamil": "கத்தரிக்காயின் நிறம்",
+            "latin": "kaththarikkaayin niram"
+          },
           "picture": {
             "file": "purple.svg",
             "source": "scripts/draw-colours.mjs",
@@ -143,6 +175,10 @@
             "nb": "brun",
             "en": "brown"
           },
+          "hint": {
+            "tamil": "மரத்தின் நிறம்",
+            "latin": "maraththin niram"
+          },
           "picture": {
             "file": "brown.svg",
             "source": "scripts/draw-colours.mjs",
@@ -157,6 +193,10 @@
           "meaning": {
             "nb": "svart",
             "en": "black"
+          },
+          "hint": {
+            "tamil": "காகத்தின் நிறம்",
+            "latin": "kaagaththin niram"
           },
           "picture": {
             "file": "black.svg",

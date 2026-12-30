@@ -47,7 +47,10 @@ class LessonApiTest {
   static void createContent() throws IOException {
     new TestContent(dir)
         .theme("one", "two", "three", "four", "five")
-        .approve("one", "two", "three");
+        .hint("one", "tamil-hint")
+        .hint("two", "unapproved-hint")
+        .approve("one", "two", "three")
+        .approveHint("one");
   }
 
   @BeforeEach
@@ -76,6 +79,21 @@ class LessonApiTest {
         .andExpect(jsonPath("$.words[0].tamil").value("tamil-one"))
         .andExpect(jsonPath("$.words[0].meaning.en").value("en-one"))
         .andExpect(jsonPath("$.words[0].approved").value(true));
+  }
+
+  @Test
+  void onlyApprovedHintsAreSent() throws Exception {
+    mvc.perform(get("/api/lessons/food-1"))
+        .andExpect(jsonPath("$.words[0].hint.tamil").value("tamil-hint"))
+        .andExpect(jsonPath("$.words[0].hint.latin").value("latin-hint"))
+        .andExpect(jsonPath("$.words[0].hint.approved").value(true))
+        .andExpect(jsonPath("$.words[1].hint").value(nullValue()))
+        .andExpect(jsonPath("$.words[2].hint").value(nullValue()));
+
+    importContent(true);
+    mvc.perform(get("/api/lessons/food-1"))
+        .andExpect(jsonPath("$.words[1].hint.tamil").value("unapproved-hint"))
+        .andExpect(jsonPath("$.words[1].hint.approved").value(false));
   }
 
   @Test

@@ -18,6 +18,10 @@
             "nb": "elefant",
             "en": "elephant"
           },
+          "hint": {
+            "tamil": "பெரிய மிருகம், நீளமான தும்பிக்கை",
+            "latin": "periya mirugam, neelamaana thumbikkai"
+          },
           "picture": {
             "file": "elephant.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:S%C5%82oni%C4%85tko1.jpg",
@@ -33,6 +37,10 @@
           "meaning": {
             "nb": "hund",
             "en": "dog"
+          },
+          "hint": {
+            "tamil": "வீட்டைக் காக்கும், வவ் வவ் என்று குரைக்கும்",
+            "latin": "veettaik kaakkum, vav vav endru kuraikkum"
           },
           "picture": {
             "file": "dog.jpg",
@@ -50,6 +58,10 @@
             "nb": "katt",
             "en": "cat"
           },
+          "hint": {
+            "tamil": "சின்ன மிருகம், மியாவ் என்று கத்தும்",
+            "latin": "sinna mirugam, miyaav endru kaththum"
+          },
           "picture": {
             "file": "cat.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Cat_(Unsplash).jpg",
@@ -66,6 +78,10 @@
             "nb": "ku",
             "en": "cow"
           },
+          "hint": {
+            "tamil": "பால் தரும், புல் தின்னும்",
+            "latin": "paal tharum, pul thinnum"
+          },
           "picture": {
             "file": "cow.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Cow_In_The_Pasture_(Unsplash).jpg",
@@ -81,6 +97,10 @@
           "meaning": {
             "nb": "geit",
             "en": "goat"
+          },
+          "hint": {
+            "tamil": "புல் தின்னும், மே மே என்று கத்தும்",
+            "latin": "pul thinnum, me me endru kaththum"
           },
           "picture": {
             "file": "goat.jpg",
@@ -103,6 +123,10 @@
             "nb": "høne",
             "en": "hen"
           },
+          "hint": {
+            "tamil": "முட்டை போடும்",
+            "latin": "muttai podum"
+          },
           "picture": {
             "file": "hen.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Crymych_chicken_(Unsplash).jpg",
@@ -118,6 +142,10 @@
           "meaning": {
             "nb": "ape",
             "en": "monkey"
+          },
+          "hint": {
+            "tamil": "மரத்தில் தாவும், வாழைப்பழம் பிடிக்கும்",
+            "latin": "maraththil thaavum, vaazhaippazham pidikkum"
           },
           "picture": {
             "file": "monkey.jpg",
@@ -135,6 +163,10 @@
             "nb": "påfugl",
             "en": "peacock"
           },
+          "hint": {
+            "tamil": "அழகான தோகை இருக்கும்",
+            "latin": "azhagaana thogai irukkum"
+          },
           "picture": {
             "file": "peacock.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:Proud_Peacock_(Unsplash).jpg",
@@ -151,6 +183,10 @@
             "nb": "kråke",
             "en": "crow"
           },
+          "hint": {
+            "tamil": "கறுப்பு நிறம், கா கா என்று கத்தும்",
+            "latin": "karuppu niram, kaa kaa endru kaththum"
+          },
           "picture": {
             "file": "crow.jpg",
             "source": "https://commons.wikimedia.org/wiki/File:The_humble_crow_(7591194878).jpg",
@@ -166,6 +202,10 @@
           "meaning": {
             "nb": "slange",
             "en": "snake"
+          },
+          "hint": {
+            "tamil": "கால் இல்லை, நீளமாக இருக்கும்",
+            "latin": "kaal illai, neelamaaga irukkum"
           },
           "picture": {
             "file": "snake.jpg",

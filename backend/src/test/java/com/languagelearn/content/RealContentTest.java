@@ -28,6 +28,14 @@ class RealContentTest {
   }
 
   @Test
+  void everyWordHasAHint() {
+    assertThat(files.readThemes())
+        .flatExtracting(ThemeFile::lessons)
+        .flatExtracting(ThemeFile.LessonEntry::words)
+        .allSatisfy(word -> assertThat(word.hint()).as(word.id()).isNotNull());
+  }
+
+  @Test
   void themesHaveDifferentPositions() {
     assertThat(files.readThemes()).extracting(ThemeFile::position).doesNotHaveDuplicates();
   }

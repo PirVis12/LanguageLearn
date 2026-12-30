@@ -48,6 +48,15 @@ class ApproveCommandTest {
     assertThat(content.files().readApprovals()).containsOnlyKeys("one");
   }
 
+  @Test
+  void aHintIsAskedAboutOnItsOwn() throws IOException {
+    content.hint("one", "tamil-hint").approve("one", "two", "three");
+
+    assertThat(run("y\n")).contains("tamil-hint", "latin-hint", "tamil-one");
+    assertThat(content.files().readApprovals()).containsKey("one/hint");
+    assertThat(run("")).contains("Still waiting: 0");
+  }
+
   private String run(String answers) throws IOException {
     var output = new ByteArrayOutputStream();
     new ApproveCommand(

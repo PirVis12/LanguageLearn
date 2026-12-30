@@ -75,21 +75,52 @@ public class ContentFiles {
     return approval != null && approval.fingerprint().equals(fingerprint(word));
   }
 
+  /** A hint is approved on its own, so adding one does not remove the approval of its word. */
+  public boolean isHintApproved(WordEntry word, Map<String, Approval> approvals) {
+    Approval approval = approvals.get(hintKey(word.id()));
+    return word.hint() != null
+        && approval != null
+        && approval.fingerprint().equals(hintFingerprint(word));
+  }
+
+  /** Where the approval of a hint is stored. An id has no slash, so this is never a word. */
+  static String hintKey(String wordId) {
+    return wordId + "/hint";
+  }
+
   /** Changes when anything a child sees changes. */
   public String fingerprint(WordEntry word) {
     try {
-      var digest = MessageDigest.getInstance("SHA-256");
-      add(digest, word.tamil().getBytes(StandardCharsets.UTF_8));
-      add(digest, word.latin().getBytes(StandardCharsets.UTF_8));
-      add(digest, word.meaning().nb().getBytes(StandardCharsets.UTF_8));
-      add(digest, word.meaning().en().getBytes(StandardCharsets.UTF_8));
-      add(digest, Files.readAllBytes(picture(word.picture().file())));
-      return HexFormat.of().formatHex(digest.digest());
+      return fingerprint(
+          utf8(word.tamil()),
+          utf8(word.latin()),
+          utf8(word.meaning().nb()),
+          utf8(word.meaning().en()),
+          Files.readAllBytes(picture(word.picture().file())));
     } catch (IOException e) {
       throw new InvalidContentException("Cannot read the files for " + word.id(), e);
+    }
+  }
+
+  /** Contains the word too, because a hint is only right for the word it was written for. */
+  public String hintFingerprint(WordEntry word) {
+    return fingerprint(utf8(word.tamil()), utf8(word.hint().tamil()), utf8(word.hint().latin()));
+  }
+
+  private static String fingerprint(byte[]... parts) {
+    try {
+      var digest = MessageDigest.getInstance("SHA-256");
+      for (byte[] part : parts) {
+        add(digest, part);
+      }
+      return HexFormat.of().formatHex(digest.digest());
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  private static byte[] utf8(String text) {
+    return text.getBytes(StandardCharsets.UTF_8);
   }
 
   /** The length goes first, so that text cannot move between fields unnoticed. */
@@ -117,6 +148,7 @@ public class ContentFiles {
         check(hasText(word.tamil()), file, word.id() + " has no Tamil text");
         check(hasText(word.latin()), file, word.id() + " has no Latin spelling");
         checkText(file, word.id(), word.meaning());
+        checkHint(file, word);
         var picture = word.picture();
         check(picture != null, file, word.id() + " has no picture");
         checkPicture(file, word.id(), picture.file());
@@ -144,6 +176,21 @@ public class ContentFiles {
         text != null && hasText(text.nb()) && hasText(text.en()),
         file,
         id + " needs text in both Norwegian and English");
+  }
+
+  private void checkHint(Path file, WordEntry word) {
+    var hint = word.hint();
+    if (hint == null) {
+      return;
+    }
+    check(
+        hasText(hint.tamil()) && hasText(hint.latin()),
+        file,
+        "the hint of " + word.id() + " needs Tamil text and Latin spelling");
+    check(
+        !hint.tamil().contains(word.tamil()),
+        file,
+        "the hint of " + word.id() + " gives the answer away");
   }
 
   private void checkPicture(Path file, String id, String picture) {

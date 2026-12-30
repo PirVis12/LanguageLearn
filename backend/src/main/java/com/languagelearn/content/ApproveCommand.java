@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Goes through unapproved words one by one. Start it with {@code scripts/approve.sh}. */
+/** Goes through unapproved words and hints one by one. Start it with {@code scripts/approve.sh}. */
 public class ApproveCommand {
   /** Shows a picture to the reviewer. */
   interface Viewer {
@@ -42,32 +42,64 @@ public class ApproveCommand {
   }
 
   void run() throws IOException {
-    Map<String, Approval> approvals = files.readApprovals();
-    List<WordEntry> waiting =
+    List<WordEntry> words =
         files.readThemes().stream()
             .flatMap(theme -> theme.lessons().stream())
             .flatMap(lesson -> lesson.words().stream())
-            .filter(word -> !files.isApproved(word, approvals))
             .toList();
     int approved = 0;
-    for (WordEntry word : waiting) {
-      out.printf(
-          "%n%s  (%s)%n  Norwegian: %s%n  English:   %s%n",
-          word.tamil(), word.latin(), word.meaning().nb(), word.meaning().en());
-      // Taken before the reviewer looks, so a file changed meanwhile is not approved by accident.
-      String fingerprint = files.fingerprint(word);
-      pictures.open(files.picture(word.picture().file()));
-      String answer = ask();
-      if (answer.equals("q")) {
-        break;
+    for (WordEntry word : words) {
+      if (!files.isApproved(word, files.readApprovals())) {
+        String answer = askAboutWord(word);
+        if (answer.equals("q")) {
+          break;
+        }
+        approved += answer.equals("y") ? 1 : 0;
       }
-      if (answer.equals("y")) {
-        approvals.put(word.id(), new Approval(LocalDate.now(), fingerprint));
-        files.writeApprovals(approvals);
-        approved++;
+      if (word.hint() != null && !files.isHintApproved(word, files.readApprovals())) {
+        String answer = askAboutHint(word);
+        if (answer.equals("q")) {
+          break;
+        }
+        approved += answer.equals("y") ? 1 : 0;
       }
     }
-    out.printf("%nApproved now: %d. Still waiting: %d.%n", approved, waiting.size() - approved);
+    out.printf("%nApproved now: %d. Still waiting: %d.%n", approved, countWaiting(words));
+  }
+
+  private String askAboutWord(WordEntry word) throws IOException {
+    out.printf(
+        "%n%s  (%s)%n  Norwegian: %s%n  English:   %s%n",
+        word.tamil(), word.latin(), word.meaning().nb(), word.meaning().en());
+    // Taken before the reviewer looks, so a file changed meanwhile is not approved by accident.
+    String fingerprint = files.fingerprint(word);
+    pictures.open(files.picture(word.picture().file()));
+    return askAndSave(word.id(), fingerprint);
+  }
+
+  private String askAboutHint(WordEntry word) throws IOException {
+    out.printf(
+        "%nHint for %s  (%s, %s)%n  %s%n  %s%n",
+        word.tamil(), word.latin(), word.meaning().nb(), word.hint().tamil(), word.hint().latin());
+    return askAndSave(ContentFiles.hintKey(word.id()), files.hintFingerprint(word));
+  }
+
+  private String askAndSave(String key, String fingerprint) throws IOException {
+    String answer = ask();
+    if (answer.equals("y")) {
+      Map<String, Approval> approvals = files.readApprovals();
+      approvals.put(key, new Approval(LocalDate.now(), fingerprint));
+      files.writeApprovals(approvals);
+    }
+    return answer;
+  }
+
+  private long countWaiting(List<WordEntry> words) {
+    Map<String, Approval> approvals = files.readApprovals();
+    return words.stream().filter(word -> !files.isApproved(word, approvals)).count()
+        + words.stream()
+            .filter(word -> word.hint() != null && !files.isHintApproved(word, approvals))
+            .count();
   }
 
   private String ask() throws IOException {

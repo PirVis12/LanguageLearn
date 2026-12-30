@@ -16,8 +16,11 @@ public record ThemeFile(
 
   public record LessonEntry(String id, List<WordEntry> words) {}
 
+  /** {@code hint} is null for a word without one. */
   public record WordEntry(
-      String id, String tamil, String latin, Text meaning, PictureEntry picture) {}
+      String id, String tamil, String latin, Text meaning, HintEntry hint, PictureEntry picture) {}
+
+  public record HintEntry(String tamil, String latin) {}
 
   /** {@code cropped} is null for drawings. */
   public record PictureEntry(

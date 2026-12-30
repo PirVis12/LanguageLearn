@@ -18,6 +18,10 @@
             "nb": "mor",
             "en": "mother"
           },
+          "hint": {
+            "tamil": "அப்பாவின் மனைவி",
+            "latin": "appaavin manaivi"
+          },
           "picture": {
             "file": "mother.svg",
             "source": "scripts/draw-family.mjs",
@@ -32,6 +36,10 @@
           "meaning": {
             "nb": "far",
             "en": "father"
+          },
+          "hint": {
+            "tamil": "அம்மாவின் கணவர்",
+            "latin": "ammaavin kanavar"
           },
           "picture": {
             "file": "father.svg",
@@ -48,6 +56,10 @@
             "nb": "storebror",
             "en": "older brother"
           },
+          "hint": {
+            "tamil": "எனக்கு மூத்தவர், ஆண்",
+            "latin": "enakku mooththavar, aan"
+          },
           "picture": {
             "file": "older-brother.svg",
             "source": "scripts/draw-family.mjs",
@@ -63,6 +75,10 @@
             "nb": "storesøster",
             "en": "older sister"
           },
+          "hint": {
+            "tamil": "எனக்கு மூத்தவர், பெண்",
+            "latin": "enakku mooththavar, pen"
+          },
           "picture": {
             "file": "older-sister.svg",
             "source": "scripts/draw-family.mjs",
@@ -77,6 +93,10 @@
           "meaning": {
             "nb": "baby",
             "en": "baby"
+          },
+          "hint": {
+            "tamil": "மிகவும் சின்னப் பிள்ளை",
+            "latin": "migavum sinnap pillai"
           },
           "picture": {
             "file": "baby.svg",
@@ -98,6 +118,10 @@
             "nb": "bestemor",
             "en": "grandmother"
           },
+          "hint": {
+            "tamil": "அம்மாவின் அம்மா",
+            "latin": "ammaavin ammaa"
+          },
           "picture": {
             "file": "grandmother.svg",
             "source": "scripts/draw-family.mjs",
@@ -112,6 +136,10 @@
           "meaning": {
             "nb": "bestefar",
             "en": "grandfather"
+          },
+          "hint": {
+            "tamil": "அம்மாவின் அப்பா",
+            "latin": "ammaavin appaa"
           },
           "picture": {
             "file": "grandfather.svg",
@@ -128,6 +156,10 @@
             "nb": "lillebror",
             "en": "younger brother"
           },
+          "hint": {
+            "tamil": "எனக்கு இளையவர், ஆண்",
+            "latin": "enakku ilaiyavar, aan"
+          },
           "picture": {
             "file": "younger-brother.svg",
             "source": "scripts/draw-family.mjs",
@@ -143,6 +175,10 @@
             "nb": "lillesøster",
             "en": "younger sister"
           },
+          "hint": {
+            "tamil": "எனக்கு இளையவர், பெண்",
+            "latin": "enakku ilaiyavar, pen"
+          },
           "picture": {
             "file": "younger-sister.svg",
             "source": "scripts/draw-family.mjs",
@@ -157,6 +193,10 @@
           "meaning": {
             "nb": "familie",
             "en": "family"
+          },
+          "hint": {
+            "tamil": "அம்மா, அப்பா, பிள்ளைகள் எல்லாரும்",
+            "latin": "ammaa, appaa, pillaigal ellaarum"
           },
           "picture": {
             "file": "family.svg",
