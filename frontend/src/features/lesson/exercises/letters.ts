@@ -9,14 +9,18 @@ export function lettersOf(text: string): string[] {
   return Array.from(segmenter.segment(text), ({ segment }) => segment)
 }
 
-/** The first letters of a word: as few as possible, but enough to tell it from the others. */
-export function startOf(word: string, others: string[]): string {
+/**
+ * The first letters of a word: as few as possible, but enough to tell it from the others.
+ * Null when that takes the whole word, because then it is the answer.
+ */
+export function startOf(word: string, others: string[]): string | null {
   const letters = lettersOf(word)
   const different = others.filter((other) => other !== word).map(lettersOf)
   const length = letters.findIndex((_, end) =>
     different.every((other) => letters.slice(0, end + 1).some((letter, i) => letter !== other[i])),
   )
-  return length === -1 ? word : letters.slice(0, length + 1).join('')
+  if (length === -1 || length + 1 === letters.length) return null
+  return letters.slice(0, length + 1).join('')
 }
 
 /** Letters from the other words, so that the child has to choose. */

@@ -13,8 +13,11 @@ it.each([
 it('the start of a word is as short as possible, but fits only that word', () => {
   expect(startOf('பால்', [])).toBe('பா')
   expect(startOf('பால்', ['சோறு', 'பால்'])).toBe('பா')
-  expect(startOf('abc', ['abd', 'axc'])).toBe('abc')
   expect(startOf('abc', ['axc'])).toBe('ab')
-  // One word can be the start of another.
-  expect(startOf('ab', ['abc'])).toBe('ab')
+})
+
+it('the start of a word is never the whole word', () => {
+  expect(startOf('பா', [])).toBeNull()
+  expect(startOf('abc', ['abd'])).toBeNull()
+  expect(startOf('ab', ['abc'])).toBeNull()
 })

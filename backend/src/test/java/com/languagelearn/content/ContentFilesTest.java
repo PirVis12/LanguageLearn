@@ -110,7 +110,7 @@ class ContentFilesTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"tamil-hint", "latin-hint", "tamil-one"})
+  @ValueSource(strings = {"tamil-hint", "latin-hint", "tamil-one", "nb-one", "en-one"})
   void changingTheHintOrItsWordRemovesTheApprovalOfTheHint(String text) throws IOException {
     content.hint("one", "tamil-hint").approveHint("one");
     Path file = dir.resolve("themes/food.json");

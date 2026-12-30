@@ -18,8 +18,9 @@ export function MeaningHint({ word: { hint } }: { word: Word }) {
 }
 
 /** Shows how the word starts. For exercises where the child has to find or write it. */
-export function StartHint({ start }: { start: string }) {
+export function StartHint({ start }: { start: string | null }) {
   const { t } = useLanguage()
+  if (start === null) return null
   return (
     <Hint>
       <span>

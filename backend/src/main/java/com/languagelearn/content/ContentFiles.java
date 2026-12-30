@@ -102,9 +102,10 @@ public class ContentFiles {
     }
   }
 
-  /** Contains the word too, because a hint is only right for the word it was written for. */
+  /** Contains the word with its meaning and picture, because the hint has to fit all of it. */
   public String hintFingerprint(WordEntry word) {
-    return fingerprint(utf8(word.tamil()), utf8(word.hint().tamil()), utf8(word.hint().latin()));
+    return fingerprint(
+        utf8(fingerprint(word)), utf8(word.hint().tamil()), utf8(word.hint().latin()));
   }
 
   private static String fingerprint(byte[]... parts) {

@@ -49,16 +49,19 @@ const words = Object.entries(colours).map(([id, colour]) => {
     },
   }
   writeFileSync(join(dir, 'pictures', `${id}.svg`), picture)
-  if (id !== 'secret') {
-    approvals[id] = {
-      date: '2026-01-01',
-      fingerprint: fingerprint([word.tamil, word.latin, word.meaning.nb, word.meaning.en, picture]),
-    }
-  }
+  const date = '2026-01-01'
+  const wordFingerprint = fingerprint([
+    word.tamil,
+    word.latin,
+    word.meaning.nb,
+    word.meaning.en,
+    picture,
+  ])
+  if (id !== 'secret') approvals[id] = { date, fingerprint: wordFingerprint }
   if (id === 'sun') {
     approvals[`${id}/hint`] = {
-      date: '2026-01-01',
-      fingerprint: fingerprint([word.tamil, word.hint.tamil, word.hint.latin]),
+      date,
+      fingerprint: fingerprint([wordFingerprint, word.hint.tamil, word.hint.latin]),
     }
   }
   return word

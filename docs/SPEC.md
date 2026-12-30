@@ -37,7 +37,7 @@ Each theme has two lessons of five words. Children read, write and translate. Th
 5. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
 
 - A wrong answer shows the right one kindly, and the word returns later in the lesson. There are no lives and no timers.
-- Every question has a hint button. When the child has to know the meaning, the hint describes the word in Tamil. When the child has to find or write the word, it shows how the word starts. Hints cost no stars.
+- Questions have a hint button. When the child has to know the meaning, the hint describes the word in Tamil. When the child has to find or write the word, it shows how the word starts, unless that would be the whole word. Hints cost no stars.
 - A finished lesson gives 1-3 stars: 3 with no wrong answers, 2 with one or two, otherwise 1. A replay never lowers the stars.
 
 ### F3. Room for new exercises
