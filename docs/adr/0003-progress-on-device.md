@@ -1,5 +1,7 @@
 # 3. No accounts, progress on the device
 
+**Status:** Replaced by [ADR 6](0006-accounts.md).
+
 **Context:** The users are children. Any personal data brings consent, deletion and security duties.
 
 **Choice:** No login. Progress and language are stored in the browser. The backend has no endpoint that accepts data.

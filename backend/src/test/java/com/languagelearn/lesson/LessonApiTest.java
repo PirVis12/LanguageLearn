@@ -3,6 +3,8 @@ package com.languagelearn.lesson;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -142,12 +144,14 @@ class LessonApiTest {
   @Test
   void onlyPicturesAreServed() throws Exception {
     mvc.perform(get("/media/pictures/one.jpg")).andExpect(status().isOk());
-    mvc.perform(get("/media/approvals.json")).andExpect(status().isNotFound());
+    // Not even to somebody who is logged in.
+    mvc.perform(get("/media/approvals.json").with(user("parent"))).andExpect(status().isNotFound());
   }
 
   @Test
   void theApiDoesNotAcceptData() throws Exception {
-    mvc.perform(post("/api/themes")).andExpect(status().isMethodNotAllowed());
+    mvc.perform(post("/api/themes").with(user("parent")).with(csrf()))
+        .andExpect(status().isMethodNotAllowed());
   }
 
   private void importContent(boolean showUnapproved) {
@@ -156,6 +160,6 @@ class LessonApiTest {
 
   private void importContent(Path dir, boolean showUnapproved) {
     var importer = new ContentImporter(new ContentProperties(dir, showUnapproved), themes);
-    transaction.executeWithoutResult(status -> importer.run(null));
+    transaction.executeWithoutResult(status -> importer.afterSingletonsInstantiated());
   }
 }

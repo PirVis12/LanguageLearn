@@ -1,6 +1,6 @@
 # தமிழ்லிங்கோ (Tamizhlingo)
 
-An app where children aged 6-10 learn everyday Sri Lankan Tamil by reading, writing and translating words. It runs on your own computer, is free, and stores nothing about the child anywhere else.
+An app where children aged 6-10 learn everyday Sri Lankan Tamil by reading, writing and translating words. It runs on your own computer, is free, and stores nothing about the child anywhere else. Adults can create an account, but the app works without one.
 
 ## Start
 
@@ -12,6 +12,12 @@ You need Docker, Java 25 or newer, and Node 24.
 ```
 
 Then open http://127.0.0.1:5173.
+
+## Accounts and passwords
+
+Accounts are stored in a database on your computer. The first start creates a random password for the database in the file `.env`. Do not share that file, and do not delete it.
+
+**If `.env` is lost**, the accounts cannot be opened. If you have no copy, start again without the old accounts. This deletes all of them: `docker rm -f languagelearn-mysql-1 && docker volume rm languagelearn_database`.
 
 ## More
 

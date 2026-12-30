@@ -177,6 +177,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         <Link to="/credits" className={styles.credits}>
           {t.credits}
         </Link>
+        <Link to="/account" className={styles.credits}>
+          {t.account.title}
+        </Link>
         {hasProgress() && <DeleteProgress onDeleted={showDeleted} />}
       </div>
     </>

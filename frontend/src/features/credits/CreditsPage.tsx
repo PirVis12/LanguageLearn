@@ -1,13 +1,9 @@
 import { getCredits, type Credit } from '../../shared/api'
+import { focusOnMount } from '../../shared/focusOnMount'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import { useLoad } from '../../shared/useLoad'
 import styles from './CreditsPage.module.css'
-
-/** The link to this page is at the bottom of the home screen, so start again from the top. */
-function focus(heading: HTMLElement | null) {
-  heading?.focus()
-}
 
 export function CreditsPage() {
   const { t } = useLanguage()
@@ -20,7 +16,7 @@ export function CreditsPage() {
 
   return (
     <>
-      <h1 ref={focus} tabIndex={-1} className={styles.title}>
+      <h1 ref={focusOnMount} tabIndex={-1} className={styles.title}>
         {t.credits}
       </h1>
       <p>{t.creditsForAdults}</p>

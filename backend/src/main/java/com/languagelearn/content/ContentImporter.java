@@ -14,17 +14,17 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Replaces the database content with the content folder at startup. Unapproved words stop here, so
- * no query further in can show them by mistake.
+ * no query further in can show them by mistake. It happens before the web server starts, because
+ * the database can still have unapproved words from the last time the app ran in development mode.
  */
 @Component
-public class ContentImporter implements ApplicationRunner {
+public class ContentImporter implements SmartInitializingSingleton {
   /** The exercises need three pictures to choose between. */
   static final int MIN_WORDS = 3;
 
@@ -42,7 +42,7 @@ public class ContentImporter implements ApplicationRunner {
 
   @Override
   @Transactional
-  public void run(ApplicationArguments args) {
+  public void afterSingletonsInstantiated() {
     Map<String, Approval> approvals = files.readApprovals();
     List<Theme> imported =
         files.readThemes().stream()
