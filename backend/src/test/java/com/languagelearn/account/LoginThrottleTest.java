@@ -37,6 +37,25 @@ class LoginThrottleTest {
   }
 
   @Test
+  void manyOtherUsernamesDoNotEndTheWait() {
+    for (int i = 0; i < 5; i++) throttle.tryAttempt("a");
+    for (int i = 0; i < 20_000; i++) throttle.tryAttempt("made-up-" + i);
+
+    assertThat(throttle.tryAttempt("a")).isPositive();
+  }
+
+  @Test
+  void whenTooManyUsernamesAreRememberedNewOnesShareTheirAttempts() {
+    for (int i = 0; i < 10_000; i++) throttle.tryAttempt("made-up-" + i);
+    for (int i = 0; i < 5; i++) assertThat(throttle.tryAttempt("new-" + i)).isZero();
+    throttle.succeeded("new-1");
+    assertThat(throttle.tryAttempt("b")).isPositive();
+
+    now = now.plus(Duration.ofHours(1));
+    assertThat(throttle.tryAttempt("b")).isZero();
+  }
+
+  @Test
   void aRightPasswordAndAnHourWithoutAttemptsStartAgain() {
     for (int i = 0; i < 5; i++) throttle.tryAttempt("a");
     throttle.succeeded("a");

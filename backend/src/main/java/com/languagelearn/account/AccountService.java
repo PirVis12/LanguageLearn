@@ -33,7 +33,7 @@ public class AccountService {
   public AccountResponse create(CreateAccountRequest request) {
     String username = normalize(request.username());
     String password = request.password() == null ? "" : request.password();
-    if (!USERNAME.matcher(username).matches()) {
+    if (!isUsername(username)) {
       throw new InvalidAccountException("The username must be 3-30 letters or digits");
     }
     if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
@@ -61,9 +61,16 @@ public class AccountService {
         .orElseThrow(() -> new UsernameNotFoundException("No such account"));
   }
 
-  /** Capitals and spaces around a username make no difference. */
+  static boolean isUsername(String normalized) {
+    return USERNAME.matcher(normalized).matches();
+  }
+
+  /**
+   * Capitals and spaces around a username make no difference. The spaces go last, because NFKC
+   * turns other kinds of space into ordinary ones.
+   */
   static String normalize(String username) {
     if (username == null) return "";
-    return Normalizer.normalize(username.strip(), Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+    return Normalizer.normalize(username, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).strip();
   }
 }

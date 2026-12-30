@@ -235,6 +235,18 @@ class AccountApiTest {
   }
 
   @Test
+  void anotherWayToWriteTheUsernameDoesNotGiveMoreAttempts() throws Exception {
+    create("parent", PASSWORD);
+    // A no-break space, which becomes an ordinary one. MySQL ignores spaces at the end.
+    String[] spellings = {"parent", "parent\u00a0", "\u00a0Parent", "ｐarent", "parent\u202f "};
+    for (String username : spellings) logIn(username, "wrong").andExpect(status().isUnauthorized());
+
+    for (String username : spellings) {
+      logIn(username, PASSWORD).andExpect(status().isTooManyRequests());
+    }
+  }
+
+  @Test
   void everythingNeedsLoginUnlessItIsPublic() throws Exception {
     for (String path :
         new String[] {
