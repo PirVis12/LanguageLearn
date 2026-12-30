@@ -92,13 +92,6 @@ test.describe('deleting the progress', () => {
   const stars = (page: Page, count: number) =>
     page.getByRole('img', { name: `${count} av 3 stjerner` })
 
-  /** Reads "7 × 8" from the dialog and works it out, as an adult would. */
-  async function solve(page: Page) {
-    const question = await page.getByRole('dialog').innerText()
-    const [, a, b] = /(\d) × (\d)/.exec(question) ?? []
-    return Number(a) * Number(b)
-  }
-
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
     await expect(stars(page, 0)).toBeVisible()
@@ -112,11 +105,11 @@ test.describe('deleting the progress', () => {
     await expect(stars(page, 2)).toBeVisible()
   })
 
-  test('an adult can delete the stars, and the language is kept', async ({ page }) => {
+  test('the stars can be deleted, and the language is kept', async ({ page }) => {
     await page.getByRole('button', { name: 'Slett fremgangen' }).click()
     await expectAccessible(page)
-    await page.getByRole('textbox').fill(String(await solve(page)))
-    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Er du sikker?' })).toBeVisible()
+    await page.getByRole('button', { name: 'Ja, slett' }).click()
 
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page.getByRole('status')).toHaveText('Fremgangen er slettet.')
@@ -129,27 +122,6 @@ test.describe('deleting the progress', () => {
     expect(await page.evaluate(() => localStorage.getItem('languagelearn.language'))).toBe('nb')
   })
 
-  test('a wrong or empty answer deletes nothing', async ({ page }) => {
-    await page.getByRole('button', { name: 'Slett fremgangen' }).click()
-    const confirm = page.getByRole('dialog').getByRole('button', { name: 'Slett' })
-    await confirm.click()
-    await expect(page.getByRole('alert')).toHaveText(/^Det var ikke riktig. Prøv \d × \d.$/)
-    const firstAlert = await page.getByRole('alert').elementHandle()
-    await page.getByRole('textbox').fill('1')
-    await confirm.click()
-
-    // A screen reader only reads a new alert, and it must hold the question that is now asked.
-    await expect.poll(() => firstAlert.evaluate((alert) => alert.isConnected)).toBe(false)
-    const asked = /\d × \d/.exec(await page.locator('label').innerText())?.[0] ?? 'no question'
-    await expect(page.getByRole('alert')).toContainText(asked)
-
-    await expect(page.getByRole('textbox')).toBeFocused()
-    await expect(page.getByRole('textbox')).toHaveValue('')
-    await expectAccessible(page)
-    await page.reload()
-    await expect(stars(page, 2)).toBeVisible()
-  })
-
   test('Cancel and Escape close the dialog and go back to the button', async ({ page }) => {
     const open = page.getByRole('button', { name: 'Slett fremgangen' })
     for (const close of [
@@ -157,7 +129,7 @@ test.describe('deleting the progress', () => {
       () => page.keyboard.press('Escape'),
     ]) {
       await open.click()
-      await expect(page.getByRole('textbox')).toBeFocused()
+      await expect(page.getByRole('button', { name: 'Avbryt' })).toBeFocused()
       await close()
       await expect(page.getByRole('dialog')).toBeHidden()
       await expect(open).toBeFocused()

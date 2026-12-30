@@ -46,7 +46,7 @@ Each theme has two lessons of five words. Children read, write and translate. Th
 
 ### F5. Progress on the device
 - Stars and finished lessons are still there after closing the browser and after an app update.
-- "Delete my progress" sits behind a confirmation meant for an adult.
+- "Delete my progress" asks "Are you sure?" first.
 - Known limit: progress does not move between devices, and is lost if browser data is cleared. Safari can also clear it after a period without use.
 
 ### F6. Approve content
