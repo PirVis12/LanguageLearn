@@ -1,10 +1,7 @@
 /**
- * Whether somebody who knows Tamil has approved the groups below. Until then children never see
- * them, like all other Tamil. Only the owner of the content may change this to true.
+ * Letters that are easy to mix up, in groups. Only for wrong choices, never as a right answer. The
+ * owner approved these groups on 2026-12-31. A change needs a new approval, like all other Tamil.
  */
-export const ALIKE_APPROVED: boolean = false
-
-/** Letters that are easy to mix up, in groups. Only for wrong choices, never as a right answer. */
 const consonants = ['லளழ', 'னணந', 'ரற']
 const vowels = ['அஆ', 'இஈ', 'உஊ', 'எஏ', 'ஒஓ']
 /** A short vowel sign and its long one. The first pair is a letter without a sign, and with one. */

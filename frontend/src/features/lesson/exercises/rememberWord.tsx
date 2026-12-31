@@ -5,14 +5,7 @@ import { Writing } from './Writing'
 
 function RememberWord(props: ExerciseProps) {
   const { t } = useLanguage()
-  return (
-    <Writing
-      {...props}
-      title={t.rememberWord}
-      extra={(word, options) => manyExtraLetters(word, options)}
-      fromMemory
-    />
-  )
+  return <Writing {...props} title={t.rememberWord} extra={manyExtraLetters} fromMemory />
 }
 
 /** Write the word without seeing how it sounds, and choose between more letters. */
