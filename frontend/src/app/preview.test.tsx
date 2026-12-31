@@ -64,6 +64,7 @@ it('a teacher gets from the classrooms to both maps with every level open, and b
   expect(await screen.findByRole('button', { name: 'Food, Lesson 3' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /locked/ })).not.toBeInTheDocument()
   expect(screen.getByText(looking)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
 
   await userEvent.click(screen.getByRole('link', { name: 'Write' }))
   expect(

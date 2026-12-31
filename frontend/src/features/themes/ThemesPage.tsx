@@ -97,12 +97,12 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
     [track, load],
   )
 
-  // After "Who is playing?" the button that had focus is gone.
+  // After "Who is playing?", or the link a teacher came from, what had focus is gone.
   useEffect(() => {
-    if (player && document.activeElement === document.body) {
+    if ((player || looking) && document.activeElement === document.body) {
       title.current?.focus({ preventScroll: true })
     }
-  }, [player])
+  }, [player, looking])
 
   useEffect(() => {
     if (state !== null) void navigate(pathname, { replace: true, state: null })

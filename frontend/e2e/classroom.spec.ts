@@ -199,6 +199,10 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     await expect(bar).toBeInViewport({ ratio: 1 })
     if (step === 0) await expectAccessible(page)
+    // The bar takes room from the lesson, but must not push anything out of the screen.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+    ).toBeLessThanOrEqual(0)
     await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
     await page.getByRole('button', { name: 'Videre' }).click()
   }

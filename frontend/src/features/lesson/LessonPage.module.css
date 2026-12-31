@@ -1,6 +1,6 @@
 .sizes {
   /* The size of every picture in a lesson. Large, but everything fits without scrolling. */
-  --pic: min(26vw, 32vh, 26rem);
+  --pic: min(26vw, 32vh - 0.32 * var(--preview-bar), 26rem);
 }
 
 .lesson {
@@ -13,7 +13,7 @@
 
 @media (max-width: 799px) {
   .sizes {
-    --pic: min(40vw, 18.5vh);
+    --pic: min(40vw, 18.5vh - 0.185 * var(--preview-bar));
   }
 }
 
