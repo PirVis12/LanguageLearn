@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLanguage } from '../../../shared/language'
 import { wantsLessMotion } from '../../../shared/motion'
 import styles from './writing.module.css'
 
@@ -8,10 +9,13 @@ interface WrittenWordProps {
   chosen: number[]
   /** The element with one button for each tile, where the letters come from. */
   tilesBox: RefObject<HTMLElement | null>
+  /** After the answer: whether each letter is right. */
+  right?: boolean[] | undefined
 }
 
 /** The word so far. A letter moves here from its tile, and the others make room for it. */
-export function WrittenWord({ tiles, chosen, tilesBox }: WrittenWordProps) {
+export function WrittenWord({ tiles, chosen, tilesBox, right }: WrittenWordProps) {
+  const { t } = useLanguage()
   const box = useRef<HTMLParagraphElement>(null)
   const places = useRef(new Map<number, DOMRect>())
 
@@ -48,8 +52,17 @@ export function WrittenWord({ tiles, chosen, tilesBox }: WrittenWordProps) {
 
   return (
     <p ref={box} className={styles.written} lang="ta" role="status">
-      {chosen.map((tile) => (
-        <span key={tile}>{tiles[tile]}</span>
+      {chosen.map((tile, i) => (
+        <span
+          key={tile}
+          {...(right && {
+            role: 'img',
+            'aria-label': t.letterWas(tiles[tile] ?? '', right[i] === true),
+            'data-right': right[i],
+          })}
+        >
+          {tiles[tile]}
+        </span>
       ))}
     </p>
   )

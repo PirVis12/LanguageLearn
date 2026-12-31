@@ -7,6 +7,7 @@ import { buildWord } from './buildWord'
 import { chooseWord } from './chooseWord'
 import { matchPairs } from './matchPairs'
 import { readWord } from './readWord'
+import { rememberWord } from './rememberWord'
 
 function word(id: string): Word {
   return {
@@ -74,6 +75,32 @@ it('building: extra letters come from the other words', () => {
   render(<buildWord.View word={sun} options={options} onNext={vi.fn()} />)
 
   expect(screen.getAllByRole('button', { pressed: false })).toHaveLength('ta-sun'.length + 2)
+})
+
+it('remembering: no Latin spelling, and it shows which letters were right', async () => {
+  const onNext = vi.fn()
+  const abc = { ...sun, tamil: 'abc' }
+  render(<rememberWord.View word={abc} options={[abc, word('x')]} onNext={onNext} />)
+  const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+
+  expect(screen.queryByText(/latin-sun/)).not.toBeInTheDocument()
+  await press('Remove the last letter')
+  await press('a')
+  await press('c')
+  await press('Remove the last letter')
+  expect(screen.getByRole('status')).toHaveTextContent(/^a$/)
+  await press('t')
+  await press('c')
+  await press('Check')
+
+  expect(screen.getAllByRole('img', { name: /: (right|wrong)$/ }).map((e) => e.ariaLabel)).toEqual([
+    'a: right',
+    't: wrong',
+    'c: right',
+  ])
+  expect(screen.getByText(/latin-sun/)).toBeInTheDocument()
+  await press('Next')
+  expect(onNext).toHaveBeenCalledExactlyOnceWith(false)
 })
 
 it('pairs: a wrong try can be put right, and is reported', async () => {

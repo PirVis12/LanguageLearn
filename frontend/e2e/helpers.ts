@@ -33,7 +33,7 @@ export async function answer(
     }
     await expect(page.getByText('Du fant alle parene.')).toBeVisible()
   } else {
-    expect(title).toBe('Skriv ordet på tamil')
+    expect(['Skriv ordet på tamil', 'Husker du ordet?']).toContain(title)
     const id = /nb-(\w+)/.exec(await page.locator('section').innerText())?.[1] ?? ''
     for (const letter of `ta-${id}`) {
       await press(page.getByRole('button', { name: letter, exact: true, pressed: false }).first())

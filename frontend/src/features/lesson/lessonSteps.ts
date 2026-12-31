@@ -77,7 +77,9 @@ export function startLesson(
     plan.again + plan.earlier - repeated.length,
   )
   const rest = shuffle([
-    ...again.flatMap(({ word, turn }) => stepFor(exerciseFor(turn + 1), word, words)),
+    ...again.flatMap(({ word, turn }) =>
+      stepFor(plan.againWith ?? exerciseFor(turn + 1), word, words),
+    ),
     ...plan.together.flatMap((exercise) => stepForAll(exercise, words)),
   ])
   const [next] = rest
