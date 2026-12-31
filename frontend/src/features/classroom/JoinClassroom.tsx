@@ -17,11 +17,17 @@ import { Message } from '../../shared/Message'
 import { Problem } from '../../shared/Problem'
 import type { Texts } from '../../shared/texts'
 import { AnimalPicture } from '../players/AnimalPicture'
+import { isLoggedOut } from '../account/password'
 import { usePlayers } from '../players/players'
 import styles from './classroom.module.css'
 
+interface JoinClassroomProps {
+  onChange: () => void
+  onLoggedOut: () => void
+}
+
 /** Where a parent lets a child join the classroom of a teacher, and take the child out again. */
-export function JoinClassroom({ onChange }: { onChange: () => void }) {
+export function JoinClassroom({ onChange, onLoggedOut }: JoinClassroomProps) {
   const { t } = useLanguage()
   const { list } = usePlayers()
   const [memberships, setMemberships] = useState<Membership[]>()
@@ -30,6 +36,7 @@ export function JoinClassroom({ onChange }: { onChange: () => void }) {
   const [joining, setJoining] = useState(false)
   const [notice, setNotice] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
+  const loggedOut = useRef(false)
 
   // Again when a child is changed or removed. What is shown stays until then.
   useEffect(() => {
@@ -76,7 +83,9 @@ export function JoinClassroom({ onChange }: { onChange: () => void }) {
           }}
         />
       )}
-      {!failed && memberships !== undefined && (
+      {!failed && memberships === undefined && <p>{t.loading}</p>}
+      {/* Also after an error, so that a form that is open is not taken away. */}
+      {memberships !== undefined && (
         <>
           <ul className={styles.list}>
             {memberships.map(({ childId, classroom, teacher, accepted }) => {
@@ -92,10 +101,14 @@ export function JoinClassroom({ onChange }: { onChange: () => void }) {
                     text={t.classroom.leaveText(nickname, classroom)}
                     confirm={t.classroom.confirmLeave}
                     onConfirm={async () => {
-                      await leaveClassroom(childId)
+                      await leaveClassroom(childId).catch((error: unknown) => {
+                        if (!isLoggedOut(error)) throw error
+                        loggedOut.current = true
+                      })
                     }}
                     onDone={() => {
-                      done(t.classroom.left(nickname))
+                      if (loggedOut.current) onLoggedOut()
+                      else done(t.classroom.left(nickname))
                     }}
                   />
                 </li>
@@ -122,6 +135,7 @@ export function JoinClassroom({ onChange }: { onChange: () => void }) {
               onDone={(nickname) => {
                 done(t.classroom.asked(nickname))
               }}
+              onLoggedOut={onLoggedOut}
               onCancel={() => {
                 setJoining(false)
                 title.current?.focus()
@@ -142,15 +156,18 @@ export function JoinClassroom({ onChange }: { onChange: () => void }) {
 interface JoinFormProps {
   children: Child[]
   onDone: (nickname: string) => void
+  onLoggedOut: () => void
   onCancel: () => void
 }
 
 /** First the code, and then what it belongs to, so that nobody joins the wrong classroom. */
-function JoinForm({ children, onDone, onCancel }: JoinFormProps) {
+function JoinForm({ children, onDone, onLoggedOut, onCancel }: JoinFormProps) {
   const { t } = useLanguage()
   const [code, setCode] = useState('')
   const [found, setFound] = useState<{ classroom: string; teacher: string }>()
-  const [child, setChild] = useState(children.length === 1 ? children[0] : undefined)
+  // The id, because the list is loaded again while the form is open.
+  const [childId, setChildId] = useState(children.length === 1 ? children[0]?.id : undefined)
+  const child = children.find((one) => one.id === childId)
   const [problem, setProblem] = useState<string>()
   const [sending, setSending] = useState(false)
   const question = useRef<HTMLParagraphElement>(null)
@@ -176,6 +193,12 @@ function JoinForm({ children, onDone, onCancel }: JoinFormProps) {
       }
       setFound(await findClassroom(code))
     } catch (error) {
+      if (isLoggedOut(error)) {
+        onLoggedOut()
+        return
+      }
+      // The code can have been replaced since it was found.
+      if (error instanceof ApiError && error.status === 404) setFound(undefined)
       setProblem(explain(error, t))
     }
     setSending(false)
@@ -196,9 +219,9 @@ function JoinForm({ children, onDone, onCancel }: JoinFormProps) {
                 <input
                   type="radio"
                   name="child"
-                  checked={child === one}
+                  checked={childId === one.id}
                   onChange={() => {
-                    setChild(one)
+                    setChildId(one.id)
                   }}
                 />
                 <AnimalPicture animal={one.animal} />

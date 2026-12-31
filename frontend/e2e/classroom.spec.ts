@@ -74,8 +74,10 @@ test('a parent joins with a code, the teacher accepts, and both can end it', asy
   await expect(parent.getByRole('alert').filter({ hasText: 'Velg et barn.' })).toBeVisible()
   await parent.getByRole('radio', { name: 'Sunny' }).check()
   await parent.getByRole('button', { name: 'Bli med', exact: true }).click()
-  await expect(parent.getByText(`Sunny venter på at læreren ${username}`)).toBeVisible()
-  await expect(parent.getByText(/At Sunny er med i eller venter på Klasse 1/)).toBeVisible()
+  await expect(
+    parent.getByText(new RegExp(`^Sunny venter på at læreren ${username}`)),
+  ).toBeVisible()
+  await expect(parent.getByText(/^Sunny: kallenavnet.* Sunny venter på/)).toBeVisible()
 
   await teacher.reload()
   await expect(teacher.getByText('Sunny vil bli med')).toBeVisible()
@@ -85,7 +87,9 @@ test('a parent joins with a code, the teacher accepts, and both can end it', asy
   await expect(status(teacher, 'Sunny er med i klasserommet.')).toBeVisible()
 
   await parent.reload()
-  await expect(parent.getByText(`Sunny er med i Klasse 1. Læreren er ${username}.`)).toBeVisible()
+  await expect(
+    parent.getByText(new RegExp(`^Sunny er med i Klasse 1. Læreren er ${username}`)),
+  ).toBeVisible()
   await expectAccessible(parent)
   await parent.getByRole('button', { name: 'Ta ut: Sunny' }).click()
   await parent.getByRole('button', { name: 'Ja, ta ut' }).click()

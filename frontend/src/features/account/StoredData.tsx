@@ -15,6 +15,14 @@ export function StoredData({ changes }: { changes: number }) {
   const [data, setData] = useState<AccountData>()
   const [failed, setFailed] = useState(false)
 
+  /** The same words as where the parent takes the child out again. */
+  function describeClassroom(
+    nickname: string,
+    { name, teacher, accepted }: NonNullable<AccountData['children'][number]['classroom']>,
+  ) {
+    return (accepted ? t.classroom.member : t.classroom.waiting)(nickname, name, teacher)
+  }
+
   function loadAgain() {
     setVersion((n) => n + 1)
   }
@@ -62,8 +70,7 @@ export function StoredData({ changes }: { changes: number }) {
                 t.players.animals[child.animal as keyof typeof t.players.animals],
                 child.results.reduce((sum, result) => sum + result.stars, 0),
               )}
-              {child.classroom &&
-                ` ${t.account.stored.inClassroom(child.nickname, child.classroom.name, child.classroom.teacher)}`}
+              {child.classroom && ` ${describeClassroom(child.nickname, child.classroom)}`}
             </li>
           ))}
           {data.classrooms.map((room) => (

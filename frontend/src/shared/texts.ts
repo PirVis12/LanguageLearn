@@ -132,8 +132,6 @@ const nb = {
           : `At kontoen er logget inn ${count} steder, og når hvert av dem sist ble brukt.`,
       child: (nickname: string, animal: string, stars: number) =>
         `${nickname}: kallenavnet, dyret (${animal.toLowerCase()}) og resultatene fra leksjonene, til sammen ${stars} stjerner.`,
-      inClassroom: (nickname: string, classroom: string, teacher: string) =>
-        `At ${nickname} er med i eller venter på ${classroom}, der læreren er ${teacher}.`,
       classroom: (name: string, code: string, pupils: number) =>
         `Klasserommet ${name}, med koden ${code} og ${pupils} ${pupils === 1 ? 'elev' : 'elever'}, og når du laget det.`,
       where: 'Alt ligger på datamaskinen som kjører appen, og sendes ikke til noen andre.',
@@ -207,6 +205,7 @@ const nb = {
     accept: 'Godta',
     refuse: 'Avslå',
     accepted: (nickname: string) => `${nickname} er med i klasserommet.`,
+    notAsking: (nickname: string) => `${nickname} vil ikke lenger bli med.`,
     refused: (nickname: string) => `${nickname} ble ikke med.`,
     removePupil: 'Fjern',
     removePupilText: (nickname: string) =>
@@ -359,8 +358,6 @@ const en: Texts = {
           : `That the account is logged in at ${count} places, and when each was last used.`,
       child: (nickname, animal, stars) =>
         `${nickname}: the nickname, the animal (${animal.toLowerCase()}) and the results of the lessons, ${stars} stars in all.`,
-      inClassroom: (nickname, classroom, teacher) =>
-        `That ${nickname} is in or waiting for ${classroom}, where the teacher is ${teacher}.`,
       classroom: (name, code, pupils) =>
         `The classroom ${name}, with the code ${code} and ${pupils} ${pupils === 1 ? 'pupil' : 'pupils'}, and when you created it.`,
       where: 'Everything is on the computer that runs the app, and is not sent to anyone else.',
@@ -433,6 +430,7 @@ const en: Texts = {
     accept: 'Accept',
     refuse: 'Refuse',
     accepted: (nickname) => `${nickname} is in the classroom.`,
+    notAsking: (nickname) => `${nickname} is not asking to join any more.`,
     refused: (nickname) => `${nickname} did not join.`,
     removePupil: 'Remove',
     removePupilText: (nickname) =>

@@ -44,6 +44,15 @@ class AttemptThrottleTest {
   }
 
   @Test
+  void anAttemptIsAlsoTakenBackWhenItIsCountedTogetherWithOthers() {
+    for (int i = 0; i < 10_000; i++) throttle.tryAttempt("made-up-" + i);
+    for (int i = 0; i < 20; i++) {
+      assertThat(throttle.tryAttempt("new-" + i)).isZero();
+      throttle.takeBack("new-" + i);
+    }
+  }
+
+  @Test
   void otherUsernamesAreNotAffected() {
     for (int i = 0; i < 5; i++) throttle.tryAttempt("a");
 

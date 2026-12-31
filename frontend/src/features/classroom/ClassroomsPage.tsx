@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   acceptPupil,
@@ -14,12 +14,11 @@ import {
 } from '../../shared/api'
 import { Button } from '../../shared/Button'
 import { ConfirmButton } from '../../shared/ConfirmButton'
-import { focusOnMount } from '../../shared/focusOnMount'
 import form from '../../shared/form.module.css'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import { Problem } from '../../shared/Problem'
-import { useLoad } from '../../shared/useLoad'
+import { isLoggedOut } from '../account/password'
 import { AnimalPicture } from '../players/AnimalPicture'
 import styles from './classroom.module.css'
 import { showCode } from './code'
@@ -28,113 +27,157 @@ const MAX_NAME = 40
 /** The same as in ClassroomService. */
 const MAX_CLASSROOMS = 10
 
+type State =
+  { status: 'loading' | 'failed' | 'loggedOut' } | { status: 'ready'; classrooms: Classroom[] }
+
+/** Shows a text, moves focus because what had it can be gone, and gets the list again. */
+type Finish = (text: string) => void
+
 /** For teachers, which means any account that creates a classroom. */
 export function ClassroomsPage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const classrooms = useLoad(getClassrooms)
-
-  if (classrooms.status === 'loading') return <Message text={t.loading} />
-  if (classrooms.status === 'failed') {
-    const { error, retry } = classrooms
-    if (!(error instanceof ApiError && error.status === 401)) {
-      return <Message text={t.loadFailed} action={{ label: t.tryAgain, onClick: retry }} />
-    }
-    return (
-      <div className={styles.page}>
-        <h1 ref={focusOnMount} tabIndex={-1}>
-          {t.classroom.toClassrooms}
-        </h1>
-        <Message
-          text={t.classroom.needsLogin}
-          action={{ label: t.account.logIn, onClick: () => void navigate('/account') }}
-        />
-      </div>
-    )
-  }
-  return <Classrooms initial={classrooms.data} />
-}
-
-function Classrooms({ initial }: { initial: Classroom[] }) {
-  const { t } = useLanguage()
-  const [classrooms, setClassrooms] = useState(initial)
+  const [state, setState] = useState<State>({ status: 'loading' })
   const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState('')
-  const title = useRef<HTMLHeadingElement | null>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const latest = useRef(0)
 
-  /** Gets the list again, since a parent can have changed it too. */
-  async function refresh() {
-    setClassrooms(await getClassrooms())
+  const refresh = useCallback(async (inBackground = false) => {
+    const request = ++latest.current
+    const next = await getClassrooms().then(
+      (classrooms): State => ({ status: 'ready', classrooms }),
+      (error: unknown): State => ({ status: isLoggedOut(error) ? 'loggedOut' : 'failed' }),
+    )
+    if (request !== latest.current) return
+    // Nobody asked for this, so a form that is open is not taken away.
+    if (inBackground && next.status === 'failed') return
+    setState(next)
+  }, [])
+
+  useEffect(() => {
+    title.current?.focus()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- it is set when the answer comes
+    void refresh()
+    // Somebody can have logged out in another tab. Then the nicknames must not stay on the screen.
+    const onFocus = () => void refresh(true)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [refresh])
+
+  function finish(text: string) {
+    setNotice(text)
+    title.current?.focus()
+    void refresh()
   }
 
   return (
     <div className={styles.page}>
-      <h1
-        ref={(heading) => {
-          if (title.current === null) focusOnMount(heading)
-          title.current = heading
-        }}
-        tabIndex={-1}
-      >
+      <h1 ref={title} tabIndex={-1}>
         {t.classroom.toClassrooms}
       </h1>
       <p role="status">{notice}</p>
-      {classrooms.length === 0 && <p>{t.classroom.none}</p>}
-      {classrooms.map((classroom) => (
-        <OneClassroom
-          key={classroom.id}
-          classroom={classroom}
-          refresh={refresh}
-          onDone={(text) => {
-            setNotice(text)
-            title.current?.focus()
-          }}
-        />
-      ))}
-      {creating && (
-        <NameForm
-          submit={t.classroom.create}
-          save={async (name) => {
-            await addClassroom(name)
-            await refresh()
-          }}
-          onDone={() => {
-            setCreating(false)
-            setNotice(t.classroom.created)
-            title.current?.focus()
-          }}
-          onCancel={() => {
-            setCreating(false)
-            title.current?.focus()
-          }}
+      {state.status === 'loading' && <p>{t.loading}</p>}
+      {state.status === 'failed' && (
+        <Message
+          text={t.loadFailed}
+          action={{ label: t.tryAgain, onClick: () => void refresh() }}
         />
       )}
-      {!creating && classrooms.length < MAX_CLASSROOMS && (
-        <Button
-          look={classrooms.length === 0 ? 'main' : 'quiet'}
-          onClick={() => {
-            setNotice('')
-            setCreating(true)
-          }}
-        >
-          {t.classroom.create}
-        </Button>
+      {state.status === 'loggedOut' && (
+        <Message
+          text={t.classroom.needsLogin}
+          action={{ label: t.account.logIn, onClick: () => void navigate('/account') }}
+        />
       )}
-      <Link to="/account" className={styles.link}>
-        {t.classroom.toAccount}
-      </Link>
+      {state.status === 'ready' && (
+        <>
+          {state.classrooms.length === 0 && <p>{t.classroom.none}</p>}
+          {state.classrooms.map((classroom) => (
+            <OneClassroom key={classroom.id} classroom={classroom} finish={finish} />
+          ))}
+          {creating && (
+            <NameForm
+              submit={t.classroom.create}
+              save={(name) => attempt(() => addClassroom(name), t.classroom.created)}
+              onDone={(text) => {
+                setCreating(false)
+                finish(text)
+              }}
+              onCancel={() => {
+                setCreating(false)
+                title.current?.focus()
+              }}
+            />
+          )}
+          {!creating && state.classrooms.length < MAX_CLASSROOMS && (
+            <Button
+              look={state.classrooms.length === 0 ? 'main' : 'quiet'}
+              onClick={() => {
+                setNotice('')
+                setCreating(true)
+              }}
+            >
+              {t.classroom.create}
+            </Button>
+          )}
+          <Link to="/account" className={styles.link}>
+            {t.classroom.toAccount}
+          </Link>
+        </>
+      )}
     </div>
   )
 }
 
-interface OneClassroomProps {
-  classroom: Classroom
-  refresh: () => Promise<void>
-  /** Says what happened, and moves focus, because what had it is gone. */
-  onDone: (text: string) => void
+/**
+ * Changes something, and answers with what to tell the teacher. A parent, or the teacher in another
+ * tab, can have removed it a moment ago, and then the text is `gone`. When the login has ended there
+ * is nothing to say, because the list that is loaded afterwards shows it.
+ */
+async function attempt(send: () => Promise<unknown>, done: string, gone = done) {
+  try {
+    await send()
+    return done
+  } catch (error) {
+    if (isLoggedOut(error)) return ''
+    if (error instanceof ApiError && error.status === 404) return gone
+    throw error
+  }
 }
 
-function OneClassroom({ classroom, refresh, onDone }: OneClassroomProps) {
+interface ChangeButtonProps {
+  label: string
+  /** What it is about, for screen readers. */
+  about: string
+  text: string
+  confirm: string
+  change: () => Promise<string>
+  finish: Finish
+}
+
+/** A button that asks first, and then says what happened. */
+function ChangeButton({ label, about, text, confirm, change, finish }: ChangeButtonProps) {
+  const result = useRef('')
+  return (
+    <ConfirmButton
+      label={label}
+      description={`${label}: ${about}`}
+      text={text}
+      confirm={confirm}
+      onConfirm={async () => {
+        result.current = await change()
+      }}
+      onDone={() => {
+        finish(result.current)
+      }}
+    />
+  )
+}
+
+function OneClassroom({ classroom, finish }: { classroom: Classroom; finish: Finish }) {
   const { t } = useLanguage()
   const { id, name, code, pupils } = classroom
   const [renaming, setRenaming] = useState(false)
@@ -150,17 +193,16 @@ function OneClassroom({ classroom, refresh, onDone }: OneClassroomProps) {
         <NameForm
           name={name}
           submit={t.players.save}
-          save={async (next) => {
-            await renameClassroom(id, next)
-            await refresh()
-          }}
-          onDone={() => {
+          save={(next) =>
+            attempt(() => renameClassroom(id, next), t.classroom.renamed, t.classroom.deleted)
+          }
+          onDone={(text) => {
             setRenaming(false)
-            onDone(t.classroom.renamed)
+            finish(text)
           }}
           onCancel={() => {
             setRenaming(false)
-            onDone('')
+            finish('')
           }}
         />
       ) : (
@@ -174,31 +216,23 @@ function OneClassroom({ classroom, refresh, onDone }: OneClassroomProps) {
           >
             {t.classroom.rename}
           </Button>
-          <ConfirmButton
+          <ChangeButton
             label={t.classroom.newCode}
-            description={`${t.classroom.newCode}: ${name}`}
+            about={name}
             text={t.classroom.newCodeText(name)}
             confirm={t.classroom.confirmNewCode}
-            onConfirm={async () => {
-              await changeCode(id)
-              await refresh()
-            }}
-            onDone={() => {
-              onDone(t.classroom.codeChanged)
-            }}
+            change={() =>
+              attempt(() => changeCode(id), t.classroom.codeChanged, t.classroom.deleted)
+            }
+            finish={finish}
           />
-          <ConfirmButton
+          <ChangeButton
             label={t.classroom.delete}
-            description={`${t.classroom.delete}: ${name}`}
+            about={name}
             text={t.classroom.deleteText(name)}
             confirm={t.confirmDelete}
-            onConfirm={async () => {
-              await removeClassroom(id)
-            }}
-            onDone={() => {
-              onDone(t.classroom.deleted)
-              void refresh()
-            }}
+            change={() => attempt(() => removeClassroom(id), t.classroom.deleted)}
+            finish={finish}
           />
         </div>
       )}
@@ -206,36 +240,28 @@ function OneClassroom({ classroom, refresh, onDone }: OneClassroomProps) {
       {pupils.length === 0 && <p>{t.classroom.noPupils}</p>}
       <ul className={styles.list}>
         {pupils.map((pupil) => (
-          <PupilRow
-            key={pupil.childId}
-            classroom={id}
-            pupil={pupil}
-            refresh={refresh}
-            onDone={onDone}
-          />
+          <PupilRow key={pupil.childId} classroom={id} pupil={pupil} finish={finish} />
         ))}
       </ul>
     </section>
   )
 }
 
-interface PupilRowProps extends Omit<OneClassroomProps, 'classroom'> {
+interface PupilRowProps {
   classroom: number
   pupil: Pupil
+  finish: Finish
 }
 
-function PupilRow({ classroom, pupil, refresh, onDone }: PupilRowProps) {
+function PupilRow({ classroom, pupil, finish }: PupilRowProps) {
   const { t } = useLanguage()
   const { childId, nickname, animal, accepted } = pupil
   const [problem, setProblem] = useState<string>()
 
-  /** The parent can have taken the child out a moment ago. Then there is nothing left to do. */
-  async function answer(send: () => Promise<unknown>, text: string) {
+  async function answer(change: Promise<string>) {
     setProblem(undefined)
     try {
-      await send().catch(ignoreGone)
-      await refresh()
-      onDone(text)
+      finish(await change)
     } catch {
       setProblem(t.loadFailed)
     }
@@ -248,25 +274,28 @@ function PupilRow({ classroom, pupil, refresh, onDone }: PupilRowProps) {
         <strong>{nickname}</strong> {!accepted && t.classroom.wantsToJoin}
       </span>
       {accepted ? (
-        <ConfirmButton
+        <ChangeButton
           label={t.classroom.removePupil}
-          description={`${t.classroom.removePupil}: ${nickname}`}
+          about={nickname}
           text={t.classroom.removePupilText(nickname)}
           confirm={t.players.confirmRemove}
-          onConfirm={async () => {
-            await removePupil(classroom, childId).catch(ignoreGone)
-          }}
-          onDone={() => {
-            onDone(t.classroom.removedPupil(nickname))
-            void refresh()
-          }}
+          change={() =>
+            attempt(() => removePupil(classroom, childId), t.classroom.removedPupil(nickname))
+          }
+          finish={finish}
         />
       ) : (
         <>
           <Button
             aria-label={`${t.classroom.accept}: ${nickname}`}
             onClick={() =>
-              void answer(() => acceptPupil(classroom, childId), t.classroom.accepted(nickname))
+              void answer(
+                attempt(
+                  () => acceptPupil(classroom, childId),
+                  t.classroom.accepted(nickname),
+                  t.classroom.notAsking(nickname),
+                ),
+              )
             }
           >
             {t.classroom.accept}
@@ -275,7 +304,9 @@ function PupilRow({ classroom, pupil, refresh, onDone }: PupilRowProps) {
             look="quiet"
             aria-label={`${t.classroom.refuse}: ${nickname}`}
             onClick={() =>
-              void answer(() => removePupil(classroom, childId), t.classroom.refused(nickname))
+              void answer(
+                attempt(() => removePupil(classroom, childId), t.classroom.refused(nickname)),
+              )
             }
           >
             {t.classroom.refuse}
@@ -287,15 +318,12 @@ function PupilRow({ classroom, pupil, refresh, onDone }: PupilRowProps) {
   )
 }
 
-function ignoreGone(error: unknown) {
-  if (!(error instanceof ApiError && error.status === 404)) throw error
-}
-
 interface NameFormProps {
   name?: string
   submit: string
-  save: (name: string) => Promise<void>
-  onDone: () => void
+  /** Answers with what to tell the teacher. */
+  save: (name: string) => Promise<string>
+  onDone: Finish
   onCancel: () => void
 }
 
@@ -315,8 +343,7 @@ function NameForm({ name: before = '', submit, save, onDone, onCancel }: NameFor
     }
     setSending(true)
     try {
-      await save(trimmed)
-      onDone()
+      onDone(await save(trimmed))
     } catch {
       setProblem(t.loadFailed)
       setSending(false)

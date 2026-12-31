@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Saves all accounts, children and stars in a file in the folder backups. The app can be open.
+# Saves all accounts, children, stars and classrooms in a file in the folder backups. The app can be open.
 # The file is not encrypted. Bring it back with scripts/restore.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,4 +23,4 @@ options=(--single-transaction --no-tablespaces)
 mv "$file.part" "$file"
 
 echo "Saved $file"
-echo "It has nicknames and password hashes. Keep a copy in a safe place outside this computer."
+echo "It has nicknames, classrooms and password hashes. Keep a copy in a safe place outside this computer."

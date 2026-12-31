@@ -169,6 +169,7 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
         onChange={() => {
           setChanges(changes + 1)
         }}
+        onLoggedOut={onLoggedOut}
       />
       <section className={styles.section}>
         <h2 ref={control} tabIndex={-1}>

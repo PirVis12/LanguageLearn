@@ -71,8 +71,9 @@ public class AttemptThrottle {
    * right on purpose between two guesses.
    */
   public synchronized void takeBack(String key) {
+    // Where tryAttempt counted it, also when there was no room for the key.
     attempts.computeIfPresent(
-        key,
+        attempts.containsKey(key) ? key : SHARED,
         (same, now) ->
             now.count() == 1 ? null : new Attempts(now.count() - 1, now.last(), now.last()));
   }

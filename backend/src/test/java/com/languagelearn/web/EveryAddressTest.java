@@ -169,10 +169,18 @@ class EveryAddressTest {
   void aChildOfAnotherAccountCannotBeReached() throws Exception {
     for (String address : PRIVATE.keySet()) {
       if (!address.contains("{")) continue;
-      for (long away : new long[] {0, 1, 1000, -1000, Long.MIN_VALUE}) {
+      long[][] ids = {
+        {child, classroom},
+        {child + 1, classroom + 1},
+        {child, classroom + 1},
+        {0, 0},
+        {-1, -1},
+        {Long.MAX_VALUE, Long.MAX_VALUE}
+      };
+      for (long[] id : ids) {
         String answer =
             mvc.perform(
-                    to(address, child + away, classroom + away)
+                    to(address, id[0], id[1])
                         .with(user(accounts.findUser("stranger")))
                         .with(csrf()))
                 .andExpect(status().isNotFound())
