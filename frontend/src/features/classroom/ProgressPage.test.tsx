@@ -97,6 +97,26 @@ it('removes the names when the teacher has logged out in another tab', async () 
   expect(screen.queryByText('Sunny')).not.toBeInTheDocument()
 })
 
+it('does not keep the stars on the screen when they may be old', async () => {
+  open()
+  await screen.findByText('Sunny')
+  answers['/api/themes'] = () => new Response('{}', { status: 500 })
+
+  act(() => {
+    window.dispatchEvent(new Event('focus'))
+  })
+
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  expect(screen.queryByText('Sunny')).not.toBeInTheDocument()
+})
+
+it('says so when there are no lessons', async () => {
+  answers['/api/themes'] = () => Response.json([])
+  open()
+  expect(await screen.findByText(/no lessons|not ready/i)).toBeInTheDocument()
+  expect(screen.queryByText('0 of 0 stars')).not.toBeInTheDocument()
+})
+
 it.each(['2', 'nope'])('says that classroom %s does not exist', async (id) => {
   open(id)
   expect(await screen.findByText('You do not have this classroom.')).toBeInTheDocument()

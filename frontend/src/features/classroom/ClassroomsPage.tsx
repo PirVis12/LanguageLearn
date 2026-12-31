@@ -35,7 +35,7 @@ type Finish = (text: string) => void
 export function ClassroomsPage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const { state, refresh } = useClassroomData(getClassrooms)
+  const { state, refresh } = useClassroomData(getClassrooms, 'keep')
   const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState('')
   const title = useRef<HTMLHeadingElement>(null)

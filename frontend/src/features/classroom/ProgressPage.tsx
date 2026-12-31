@@ -12,6 +12,7 @@ import {
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import { Stars } from '../../shared/Stars'
+import { ToggleGroup } from '../../shared/ToggleGroup'
 import { tracks, type Track } from '../../shared/track'
 import { AnimalPicture } from '../players/AnimalPicture'
 import { STARS_TO_UNLOCK } from '../progress/unlock'
@@ -38,7 +39,10 @@ export function ProgressPage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
   const { classroom: id } = useParams()
-  const { state, refresh } = useClassroomData(useCallback(() => load(id), [id]))
+  const { state, refresh } = useClassroomData(
+    useCallback(() => load(id), [id]),
+    'showError',
+  )
   const title = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -111,22 +115,16 @@ function ClassProgress({
       <p className={styles.name}>{classroom.name}</p>
       {pupils.length === 0 ? (
         <p>{t.classroom.progress.nobody}</p>
+      ) : levels.length === 0 ? (
+        <p>{t.noThemes}</p>
       ) : (
         <>
-          <div role="group" aria-label={t.classroom.progress.chooseMap} className={styles.maps}>
-            {tracks.map((one) => (
-              <button
-                key={one}
-                type="button"
-                aria-pressed={one === track}
-                onClick={() => {
-                  setTrack(one)
-                }}
-              >
-                {t.maps[one].name}
-              </button>
-            ))}
-          </div>
+          <ToggleGroup
+            label={t.chooseMap}
+            options={tracks.map((id) => ({ id, name: t.maps[id].name }))}
+            chosen={track}
+            onChoose={setTrack}
+          />
           <section className={styles.card}>
             <h2>{t.classroom.progress.levels}</h2>
             <p>{t.classroom.progress.explain(STARS_TO_UNLOCK)}</p>

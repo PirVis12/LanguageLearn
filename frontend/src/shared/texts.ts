@@ -215,7 +215,6 @@ const nb = {
       title: 'Slik går det',
       gone: 'Du har ikke dette klasserommet.',
       nobody: 'Når du har godtatt en elev, ser du stjernene her.',
-      chooseMap: 'Velg kart',
       levels: 'Leksjoner',
       explain: (stars: number) =>
         `Klart betyr minst ${stars} stjerner. De som trenger øvelse, har gjort leksjonen, men fikk færre.`,
@@ -454,7 +453,6 @@ const en: Texts = {
       title: 'How it is going',
       gone: 'You do not have this classroom.',
       nobody: 'When you have accepted a pupil, you see the stars here.',
-      chooseMap: 'Choose a map',
       levels: 'Lessons',
       explain: (stars) =>
         `Done means at least ${stars} stars. Those who need practice have finished the lesson, but got fewer.`,

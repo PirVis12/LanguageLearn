@@ -129,25 +129,6 @@
   overflow-wrap: anywhere;
 }
 
-.maps {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.maps button {
-  min-height: var(--touch);
-  padding: 0 var(--space-4);
-  border: 2px solid transparent;
-  border-radius: var(--radius-button);
-  background: none;
-}
-
-.maps button[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--white);
-  font-weight: 700;
-}
-
 .level {
   display: flex;
   flex-wrap: wrap;

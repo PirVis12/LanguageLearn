@@ -1,26 +1,19 @@
-import styles from './LanguageSwitch.module.css'
 import { useLanguage } from './language'
-import type { Language } from './texts'
+import { ToggleGroup } from './ToggleGroup'
 
-const names: Record<Language, string> = { nb: 'Norsk', en: 'English' }
+const options = [
+  { id: 'nb', name: 'Norsk', lang: 'nb' },
+  { id: 'en', name: 'English', lang: 'en' },
+] as const
 
 export function LanguageSwitch() {
   const { language, setLanguage, t } = useLanguage()
   return (
-    <div role="group" aria-label={t.chooseLanguage} className={styles.group}>
-      {(['nb', 'en'] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          lang={option}
-          aria-pressed={language === option}
-          onClick={() => {
-            setLanguage(option)
-          }}
-        >
-          {names[option]}
-        </button>
-      ))}
-    </div>
+    <ToggleGroup
+      label={t.chooseLanguage}
+      options={[...options]}
+      chosen={language}
+      onChoose={setLanguage}
+    />
   )
 }
