@@ -1,4 +1,5 @@
 import { expect, test, type Page, type PlaywrightWorkerArgs } from '@playwright/test'
+import { texts } from '../src/shared/texts'
 import { LOW_SCREENS, STEPS, answer, expectFocusInView } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
@@ -416,6 +417,92 @@ for (const percent of [125, 150, 200]) {
         await page.getByRole('button', { name: 'Videre' }).click()
       }
       expect([...titles].sort()).toEqual(['Finn parene', 'Hva betyr ordet?', 'Hvilket ord passer?'])
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+/** What sticks out of the end page of a lesson: out of the screen, the panel or a button. */
+function cutOffAtTheEnd(page: Page) {
+  return page.locator('main section').evaluate((section) => {
+    const panel = section.querySelector('h1')?.parentElement
+    if (!panel) return ['there is no panel']
+    const isInside = (part: Element | Range, container: Element) => {
+      const { left, right } = part.getBoundingClientRect()
+      const box = container.getBoundingClientRect()
+      const { borderLeftWidth, paddingLeft } = getComputedStyle(container)
+      const edge = parseFloat(borderLeftWidth) + parseFloat(paddingLeft)
+      // Half a pixel, because the browsers round differently.
+      return left >= box.left + edge - 0.5 && right <= box.right - edge + 0.5
+    }
+    const pictures = [...panel.querySelectorAll('[data-friend], [data-mood], [role=img] svg')]
+    const texts = [...panel.querySelectorAll('h1, p, button')]
+    return [
+      ...(isInside(panel, section) && section.scrollWidth <= innerWidth ? [] : ['panel']),
+      ...pictures
+        .filter((picture) => !isInside(picture, panel))
+        .map((e) => e.outerHTML.slice(0, 60)),
+      ...texts
+        .filter((element) => {
+          // The text can be wider than its element.
+          const text = document.createRange()
+          text.selectNodeContents(element)
+          const container = element.matches('button') ? element : panel
+          return !isInside(element, panel) || !isInside(text, container)
+        })
+        .map((element) => element.textContent),
+    ]
+  })
+}
+
+for (const percent of [100, 150, 200]) {
+  test(`nothing on the end page is cut off at ${percent}%`, async ({
+    playwright,
+    browserName,
+    baseURL,
+  }) => {
+    test.skip(browserName === 'webkit', 'Its text size can not be set from a test')
+    test.slow()
+    const size = (16 * percent) / 100
+    const browser = await launchWithTextSize(playwright, browserName, size)
+    try {
+      const page = await browser.newPage({
+        baseURL: baseURL ?? '',
+        locale: 'nb-NO',
+        reducedMotion: 'reduce',
+      })
+      await page.goto('/write/lessons/test-1')
+      const heading = page.getByRole('heading', { level: 1 })
+      await expect(heading).toBeVisible()
+      await expectTextSize(page, size)
+      for (let step = 0; step < STEPS.write; step++) {
+        await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+        await answer(page, await heading.innerText())
+        await page.getByRole('button', { name: 'Videre' }).click()
+      }
+      await expect(heading).toHaveText(texts.nb.done)
+      await expect(page.locator('main section [data-earned]')).toHaveCount(3)
+
+      // The page has other texts after few stars and in English. Only the words are changed here.
+      for (const [language, t] of Object.entries(texts)) {
+        for (const [title, text, main, quiet] of [
+          [t.done, t.doneText(10), t.goOn, t.playAgain],
+          [t.doneFewStars, t.needMoreStars(2), t.playAgain, t.toMap],
+        ] as const) {
+          await heading.evaluate((element, title) => (element.textContent = title), title)
+          await page
+            .locator('main section p')
+            .evaluate((element, text) => (element.textContent = text), text)
+          const buttons = page.locator('main section button')
+          await buttons.first().evaluate((element, text) => (element.textContent = text), main)
+          await buttons.last().evaluate((element, text) => (element.textContent = text), quiet)
+          for (const width of [320, 360, 375, 412, 480, 560, 640, 768, 844, 1024]) {
+            await page.setViewportSize({ width, height: 768 })
+            expect.soft(await cutOffAtTheEnd(page), `${language}, ${title}, ${width}`).toEqual([])
+          }
+        }
+      }
     } finally {
       await browser.close()
     }
