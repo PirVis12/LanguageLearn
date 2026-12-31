@@ -73,6 +73,7 @@ All text pairs used here have a contrast of at least 5:1. Mango against sand is 
 - The bar at the bottom turns green or red after an answer, and always says in words whether it was right.
 - The main button has one place through the whole lesson, whether it says Check or Next. It is grey until it can be used. The hint and the feedback are beside it, or above it on a phone or with large text.
 - The bar at the bottom stays in view while the lesson scrolls, and never covers the answer that has focus. On a very low screen, or one that is zoomed in a lot or has large text, it scrolls with the lesson.
+- A Tamil word to read is never divided or cut off. With large text on a small screen, everything gets a row of its own, and the word is as large as the row allows.
 - The hint button turns into the hint in the bottom bar, which becomes light yellow.
 - A new question slides in while the old one slides out. The friends stay where they are, and the child can answer at once.
 - The friend leans towards the question, and is happy after a right answer. Each has its own way: the parrot flies up, the monkey leaps, the grandmother wobbles her head, the peacock spreads its feathers, and the crab claps.

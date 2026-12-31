@@ -116,6 +116,8 @@
 
 .message {
   display: grid;
+  /* The words in the hint and the feedback are measured against it. */
+  container-type: inline-size;
 }
 
 .message > button {
@@ -184,13 +186,36 @@
 }
 
 /* Room for the longest words between the friend and the elephant. */
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .asking {
     gap: 0.625rem;
   }
 
   .asking [data-friend] {
     width: 3rem;
+  }
+}
+
+/*
+ * A small screen with large text. The bubble gets a row of its own, above the friends. The second
+ * part is for text that is larger than normal, because at normal size 384px is already 24em.
+ */
+@media (max-width: 19.9375em), (min-width: 384px) and (max-width: 23.9375em) {
+  .asking {
+    flex-wrap: wrap;
+    /* Otherwise the row is only as wide as the friends. */
+    width: 100%;
+  }
+
+  .speech {
+    flex: 1 0 100%;
+    order: -1;
+    /* The word is measured against it. */
+    container-type: inline-size;
+  }
+
+  .speech::before {
+    display: none;
   }
 }
 

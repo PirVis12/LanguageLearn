@@ -1,6 +1,15 @@
 .sizes {
   /* The size of every picture in a lesson. Large, but everything fits without scrolling. */
   --pic: min(26vw, 32vh - var(--preview-bar), 26rem);
+
+  /*
+   * The largest text where the longest word still fits on one line, as a part of the nearest box
+   * with container-type. For large text on small screens. The word is up to 7.4 times as wide as
+   * its font size, 7.9 times with parentheses, and 9.3 times in a hint.
+   */
+  --longest-word: 13cqi;
+  --longest-in-parentheses: 12.5cqi;
+  --longest-in-hint: 10cqi;
 }
 
 .lesson {

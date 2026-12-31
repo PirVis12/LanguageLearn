@@ -34,3 +34,14 @@
   background: var(--hibiscus);
   color: var(--white);
 }
+
+/* The hint has the whole width of the screen, as in StepLayout. */
+@media (max-width: 37.4375em) {
+  .text strong {
+    font-size: min(var(--text-m), var(--longest-in-hint));
+  }
+
+  .text span[lang] {
+    font-size: min(1em, var(--longest-in-hint));
+  }
+}

@@ -3,6 +3,10 @@
   font-size: clamp(var(--text-m), 2vw, var(--text-xl));
 }
 
+.meaning span {
+  font-size: min(1em, var(--longest-in-parentheses));
+}
+
 .written {
   width: min(100%, 34rem);
   min-height: 3.5rem;

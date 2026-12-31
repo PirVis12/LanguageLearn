@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type PlaywrightWorkerArgs } from '@playwright/test'
 import { LOW_SCREENS, STEPS, answer, expectFocusInView } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
@@ -249,6 +249,25 @@ function overlappingButtons(page: Page) {
   })
 }
 
+/** Starts a browser where the text size in the settings is changed. Not possible in WebKit. */
+function launchWithTextSize(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  browserName: 'chromium' | 'firefox' | 'webkit',
+  size: number,
+) {
+  // The setting in the browser. A font size on the page would not change the media queries.
+  return playwright[browserName].launch(
+    browserName === 'firefox'
+      ? { firefoxUserPrefs: { 'font.size.variable.x-western': size } }
+      : { args: [`--blink-settings=defaultFontSize=${size}`] },
+  )
+}
+
+async function expectTextSize(page: Page, size: number) {
+  const fontSize = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)
+  expect(fontSize).toBe(`${size}px`)
+}
+
 for (const percent of [150, 200]) {
   test(`the panel has room for text at ${percent}%`, async ({
     playwright,
@@ -258,21 +277,13 @@ for (const percent of [150, 200]) {
     test.skip(browserName === 'webkit', 'Its text size can not be set from a test')
     test.slow()
     const size = (16 * percent) / 100
-    // The setting in the browser. A font size on the page would not change the media queries.
-    const browser = await playwright[browserName].launch(
-      browserName === 'firefox'
-        ? { firefoxUserPrefs: { 'font.size.variable.x-western': size } }
-        : { args: [`--blink-settings=defaultFontSize=${size}`] },
-    )
+    const browser = await launchWithTextSize(playwright, browserName, size)
     try {
       const page = await browser.newPage({ baseURL: baseURL ?? '', locale: 'nb-NO' })
       for (const track of ['read', 'write'] as const) {
         await page.goto(`/${track}/lessons/test-1`)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        const fontSize = await page.evaluate(
-          () => getComputedStyle(document.documentElement).fontSize,
-        )
-        expect(fontSize).toBe(`${size}px`)
+        await expectTextSize(page, size)
         for (const width of [600, 640, 768, 844, 1024]) {
           await page.setViewportSize({ width, height: 768 })
           expect.soft(await overlappingButtons(page), `${track}, ${width}`).toEqual([])
@@ -290,6 +301,121 @@ for (const percent of [150, 200]) {
           await expectFocusInView(page, '/read/lessons/test-1', STEPS.read)
         })
       }
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+/** Made up, and as wide as the longest real words. A hyphen would let the browser divide them. */
+const LONG_WORDS = ['sunnywaterfall', 'leafywaterfall', 'wavywaterfalls']
+const LONG_LATIN = 'sunnywaterways'
+const LONG_IN_HINT = 'sunnywaterwaywort'
+
+/**
+ * The words in a lesson that are cut off, stick out of their box, have a mark on top, or are
+ * smaller than the smallest text at normal size. Also the pictures that stick out of the bubble.
+ */
+function unreadableWords(page: Page) {
+  return page.locator('main section').evaluate((section) =>
+    // Not the word that is being written, which may take more lines.
+    [...section.querySelectorAll('[lang^=ta]:not([role=status]), [class*="speech"] img')].flatMap(
+      (element) => {
+        const range = document.createRange()
+        if (element.matches('img')) range.selectNode(element)
+        else range.selectNodeContents(element)
+        const text = range.getBoundingClientRect()
+        const line = element.getBoundingClientRect()
+        const container = element.closest('button, [class*="speech"], [data-task] + div')
+        if (!container) return [`${element.textContent} has no box`]
+        const box = container.getBoundingClientRect()
+        const { borderLeftWidth, paddingLeft } = getComputedStyle(container)
+        const edge = parseFloat(borderLeftWidth) + parseFloat(paddingLeft)
+        const problems: string[] = []
+        const smallest = element.matches('[class*="speech"] strong') ? 24 : 18
+        if (parseFloat(getComputedStyle(element).fontSize) < smallest) problems.push('is too small')
+        // Half a pixel, because the browsers round differently.
+        const left = Math.max(0, box.left + edge) - 0.5
+        const right = Math.min(innerWidth, box.right - edge) + 0.5
+        if (text.left < left || text.right > right) {
+          problems.push('is too wide')
+        }
+        if (line.top < box.top || line.bottom > box.bottom) problems.push('is too high')
+        for (const mark of container.querySelectorAll(':scope > [aria-hidden]')) {
+          const on = mark.getBoundingClientRect()
+          const beside = on.left >= text.right || on.right <= text.left
+          if (!beside && on.top < line.bottom && on.bottom > line.top) {
+            problems.push('is under a mark')
+          }
+        }
+        return problems.map((problem) => `${element.textContent || 'picture'} ${problem}`)
+      },
+    ),
+  )
+}
+
+for (const percent of [125, 150, 200]) {
+  test(`the longest words can be read at ${percent}%`, async ({
+    playwright,
+    browserName,
+    baseURL,
+  }) => {
+    test.skip(browserName === 'webkit', 'Its text size can not be set from a test')
+    test.slow()
+    const size = (16 * percent) / 100
+    const browser = await launchWithTextSize(playwright, browserName, size)
+    try {
+      const page = await browser.newPage({
+        baseURL: baseURL ?? '',
+        locale: 'nb-NO',
+        reducedMotion: 'reduce',
+      })
+      await page.route('/api/lessons/test-1', async (route) => {
+        const response = await route.fetch()
+        const lesson = (await response.json()) as { words: { meaning: object }[] }
+        const words = lesson.words.map((word, i) => {
+          const tamil = LONG_WORDS[i] ?? ''
+          return {
+            ...word,
+            tamil,
+            latin: LONG_LATIN,
+            meaning: { ...word.meaning, nb: tamil },
+            hint: { tamil: LONG_IN_HINT, latin: LONG_IN_HINT, approved: true },
+          }
+        })
+        await route.fulfill({ response, json: { ...lesson, words } })
+      })
+      const expectReadable = async (when: string) => {
+        for (const width of [320, 360, 375, 412, 479, 560, 640, 700, 768, 800, 844, 1024]) {
+          // Three columns, where the mark touches the longest words, as it does at normal size.
+          if (width / size > 50) continue
+          await page.setViewportSize({ width, height: 768 })
+          expect.soft(await unreadableWords(page), `${when}, ${width}`).toEqual([])
+        }
+      }
+
+      const heading = page.getByRole('heading', { level: 1 })
+      await page.goto('/write/lessons/test-1')
+      await expect(heading).toHaveText('Skriv ordet på tamil')
+      await expectReadable('Skriv ordet på tamil')
+
+      await page.goto('/read/lessons/test-1')
+      await expect(heading).toBeVisible()
+      await expectTextSize(page, size)
+      const titles = new Set<string>()
+      for (let step = 0; step < STEPS.read; step++) {
+        await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+        const title = await heading.innerText()
+        titles.add(title)
+        if (title === 'Hva betyr ordet?') {
+          await page.getByRole('button', { name: 'Hint' }).click()
+          await expectReadable(`${title}, with a hint`)
+        }
+        await answer(page, title)
+        await expectReadable(`${title}, answered`)
+        await page.getByRole('button', { name: 'Videre' }).click()
+      }
+      expect([...titles].sort()).toEqual(['Finn parene', 'Hva betyr ordet?', 'Hvilket ord passer?'])
     } finally {
       await browser.close()
     }

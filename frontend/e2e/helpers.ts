@@ -23,7 +23,7 @@ export async function answer(
     const tamil = await word.innerText()
     await press(page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }))
   } else if (title === 'Hvilket ord passer?') {
-    const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
+    const meaning = (await page.locator('main [data-task] img').getAttribute('alt')) ?? ''
     await press(page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }))
   } else if (title === 'Finn parene') {
     // Only in main, because a copy of the question before can still be sliding out.

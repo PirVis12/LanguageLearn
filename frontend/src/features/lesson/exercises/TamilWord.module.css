@@ -5,21 +5,32 @@
   line-height: 1.3;
 }
 
-.normal strong {
-  font-size: clamp(var(--text-l), 2.2vw, 2.75rem);
+/* As wide as the button, so that the words can be measured against it. */
+.normal {
+  container-type: inline-size;
+  width: 100%;
 }
 
+.normal strong {
+  font-size: min(clamp(var(--text-l), 2.2vw, 2.75rem), var(--longest-word));
+}
+
+.normal span {
+  font-size: min(1em, var(--longest-word));
+}
+
+/* The bubble has a size to measure against only when it has its own row. See StepLayout. */
 .large strong {
   font-size: clamp(var(--text-xl), 5vw, var(--text-xxl));
 }
 
 .large span {
-  font-size: clamp(var(--text-m), 2vw, var(--text-xl));
+  font-size: min(clamp(var(--text-m), 2vw, var(--text-xl)), var(--longest-word));
 }
 
-/* The longest words just fit in the speech bubble. */
-@media (max-width: 480px) {
+/* The longest words just fit in the speech bubble. In em (480px at normal text size). */
+@media (max-width: 30em) {
   .large strong {
-    font-size: 1.5rem;
+    font-size: min(1.5rem, var(--longest-word));
   }
 }

@@ -5,7 +5,12 @@
 
 .right strong,
 .wrong strong {
-  font-size: var(--text-m);
+  font-size: min(var(--text-m), var(--longest-in-parentheses));
+}
+
+.right span[lang],
+.wrong span[lang] {
+  font-size: min(1em, var(--longest-in-parentheses));
 }
 
 .title {
