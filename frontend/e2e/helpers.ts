@@ -60,3 +60,73 @@ export async function pressWithKeyboard(page: Page, target: Locator) {
   await expect(target).toBeFocused()
   await page.keyboard.press('Enter')
 }
+
+/** Low or zoomed screens, where the bars of a lesson take much of the room. The lowest are first. */
+export const LOW_SCREENS = [
+  { width: 640, height: 360 },
+  { width: 320, height: 256 },
+  { width: 844, height: 390 },
+  { width: 640, height: 500 },
+  { width: 360, height: 560 },
+]
+
+/** Whether any part of what has focus can be seen, with nothing on top of it. */
+function canSeeFocus() {
+  const element = document.activeElement
+  if (!element || element === document.body) return 'nothing has focus'
+  const { left, top, width, height } = element.getBoundingClientRect()
+  const parts = [0.1, 0.3, 0.5, 0.7, 0.9]
+  const seen = parts.some((x) =>
+    parts.some((y) =>
+      element.contains(document.elementFromPoint(left + width * x, top + height * y)),
+    ),
+  )
+  return seen ? 'seen' : `covered: ${element.textContent || element.outerHTML}`
+}
+
+/** Takes a whole lesson, and goes through every answer of each step with the keyboard, both ways. */
+export async function expectFocusInView(page: Page, path: string, steps: number) {
+  // Otherwise the answers may still be on their way in from the side.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // As wide as the longest real hints, which take several lines and make the panel higher.
+  await page.route('/api/lessons/test-1', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replaceAll(
+      'clue-sun',
+      'clue-sun in many long and warm sunny mornings',
+    )
+    await route.fulfill({ response, body })
+  })
+  await page.goto(path)
+
+  for (let step = 0; step < steps; step++) {
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+    const heading = page.getByRole('heading', { level: 1 })
+    await expect(heading).toBeFocused()
+    const title = await heading.innerText()
+    const expectSeen = async (when: string) => {
+      expect(await page.evaluate(canSeeFocus), `${title}, ${when}`).toBe('seen')
+    }
+    await expectSeen('heading')
+    const answers = await page.locator('main [data-task] button:enabled').all()
+    for (const button of answers) {
+      await pressTab(page)
+      await expect(button).toBeFocused()
+      await expectSeen('forwards')
+    }
+    const hint = page.getByRole('button', { name: 'Hint' })
+    const hasHint = (await hint.count()) > 0
+    if (hasHint) {
+      await pressWithKeyboard(page, hint)
+      await expect(page.locator('[data-hint]')).toBeFocused()
+    }
+    // Without a hint, the last answer still has focus.
+    for (const button of answers.reverse().slice(hasHint ? 0 : 1)) {
+      await pressTab(page, true)
+      await expect(button).toBeFocused()
+      await expectSeen(hasHint ? 'backwards with a hint' : 'backwards')
+    }
+    await answer(page, title)
+    await page.getByRole('button', { name: 'Videre' }).click()
+  }
+}

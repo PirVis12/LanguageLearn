@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { STEPS, answer } from './helpers'
+import { LOW_SCREENS, STEPS, answer, expectFocusInView } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
 
@@ -206,6 +206,30 @@ for (const [width, height] of [
     expect(size.width).toBeLessThanOrEqual(width)
     expect(size.height).toBeLessThanOrEqual(height)
     expect(size.smallest).toBeGreaterThanOrEqual(56)
+  })
+}
+
+for (const { width, height } of LOW_SCREENS) {
+  for (const track of ['read', 'write'] as const) {
+    test(`the panel never covers what has focus on the ${track} map at ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await expectFocusInView(page, `/${track}/lessons/test-1`, STEPS[track])
+    })
+  }
+}
+
+for (const [width, height] of [
+  [844, 390],
+  [360, 560],
+] as const) {
+  test(`the main button is in view before scrolling at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/write/lessons/test-1')
+    await expect(page.getByRole('button', { name: 'Sjekk' })).toBeInViewport({ ratio: 1 })
+    // The page is higher than the screen, so this is because the panel stays in place.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(height)
   })
 }
 
