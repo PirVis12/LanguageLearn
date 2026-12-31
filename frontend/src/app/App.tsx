@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, Outlet, Route, Routes, useNavigate, useParams } from 'react-router'
 import { AccountPage } from '../features/account/AccountPage'
 import { ClassroomsPage } from '../features/classroom/ClassroomsPage'
+import { ProgressPage } from '../features/classroom/ProgressPage'
 import { CreditsPage } from '../features/credits/CreditsPage'
 import { LandingPage } from '../features/landing/LandingPage'
 import { LessonPage } from '../features/lesson/LessonPage'
@@ -36,6 +37,7 @@ export function App() {
         <Route element={<Page />}>
           <Route path="/account" element={<AccountPage />} />
           <Route path="/classrooms" element={<ClassroomsPage />} />
+          <Route path="/classrooms/:classroom" element={<ProgressPage />} />
           <Route path="/credits" element={<CreditsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>

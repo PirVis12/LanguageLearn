@@ -99,6 +99,7 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 ### F13. The teacher follows the class
 - The teacher sees each pupil in their own classroom with nickname, animal and stars for each level on both maps, and nothing more.
 - When a parent asks, the teacher sees the nickname and the animal, to know who it is. The stars are shown only after the teacher has accepted, and nothing after the child has left.
+- A level is marked as hard for many, in words, when at least two pupils finished it with fewer stars than it takes to go on, and they are at least half of those who finished it.
 
 ### F14. The teacher plays as a child
 - Every level is open for an account with a classroom, on both maps.

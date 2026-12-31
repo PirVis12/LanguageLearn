@@ -50,6 +50,12 @@ public class ClassroomService {
         .toList();
   }
 
+  @Transactional(readOnly = true)
+  public List<PupilResult> findResults(long teacher, long classroom) {
+    require(classrooms.isOwn(teacher, classroom));
+    return classrooms.findResults(teacher, classroom);
+  }
+
   /** For the list of everything that is stored. The pupils are counted, but belong to others. */
   @Transactional(readOnly = true)
   public List<ClassroomData> findData(long teacher) {

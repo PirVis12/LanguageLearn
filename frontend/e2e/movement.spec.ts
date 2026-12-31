@@ -54,6 +54,27 @@ test('a lesson has no movement that goes on and on', async ({ page }) => {
   expect(await endless(page)).toBe(0)
 })
 
+test('a letter on its way to the word does not take the next tap', async ({ page }) => {
+  await page.goto('/write/lessons/test-1')
+  const tile = page.getByRole('button', { name: 't', exact: true }).first()
+  await expect(tile).toBeVisible()
+  // Stopped where it starts, in front of the tile it comes from.
+  const place = await tile.evaluate(async (button: HTMLElement) => {
+    button.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    const [flight] = document.querySelector('[role=status] span')?.getAnimations() ?? []
+    if (!flight) throw new Error('The letter does not move')
+    flight.pause()
+    flight.currentTime = 0
+    const { x, y, width, height } = button.getBoundingClientRect()
+    return { x: x + width / 2, y: y + height / 2 }
+  })
+  await expect(tile).toHaveAttribute('aria-pressed', 'true')
+
+  await page.mouse.click(place.x, place.y)
+  await expect(tile).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('a child can answer a new question at once, while the old one slides out', async ({
   page,
 }) => {

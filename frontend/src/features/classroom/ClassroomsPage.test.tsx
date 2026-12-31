@@ -66,6 +66,26 @@ it('an error in the background does not take an open form away', async () => {
   expect(screen.getByLabelText('Name of the classroom')).toHaveFocus()
 })
 
+it('shows the first answer when a later one in the background fails', async () => {
+  let answerFirst: ((response: Response) => void) | undefined
+  server.mockReturnValueOnce(
+    new Promise((resolve) => {
+      answerFirst = resolve
+    }),
+  )
+  server.mockResolvedValueOnce(answer(500))
+  render(<ClassroomsPage />, { wrapper: MemoryRouter })
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'))
+    await Promise.resolve()
+  })
+
+  act(() => {
+    answerFirst?.(room(sunny))
+  })
+  expect(await screen.findByText('Sunny')).toBeInTheDocument()
+})
+
 it('a classroom is not created twice when only the list fails', async () => {
   answers({
     'GET /api/classrooms': [room(), answer(500), room()],

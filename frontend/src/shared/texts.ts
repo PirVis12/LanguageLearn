@@ -211,6 +211,19 @@ const nb = {
     removePupilText: (nickname: string) =>
       `Du ser ikke lenger noe om ${nickname}. Stjernene blir ikke borte.`,
     removedPupil: (nickname: string) => `${nickname} er fjernet fra klasserommet.`,
+    progress: {
+      title: 'Slik går det',
+      gone: 'Du har ikke dette klasserommet.',
+      nobody: 'Når du har godtatt en elev, ser du stjernene her.',
+      levels: 'Leksjoner',
+      explain: (stars: number) =>
+        `Klart betyr minst ${stars} stjerner. De som trenger øvelse, har gjort leksjonen, men fikk færre.`,
+      hard: 'Vanskelig for mange',
+      summary: (done: number, struggling: number, notDone: number) =>
+        `Klart:\u00a0${done}. Trenger øvelse:\u00a0${struggling}. Ikke gjort:\u00a0${notDone}.`,
+      total: (stars: number, all: number) => `${stars} av ${all} stjerner`,
+      notDone: 'Ikke gjort',
+    },
   },
   credits: 'Bilder og lisenser',
   creditsForAdults: 'For voksne. Lenkene åpner andre nettsider i en ny fane.',
@@ -436,6 +449,19 @@ const en: Texts = {
     removePupilText: (nickname) =>
       `You will not see anything about ${nickname} any more. The stars are kept.`,
     removedPupil: (nickname) => `${nickname} has been removed from the classroom.`,
+    progress: {
+      title: 'How it is going',
+      gone: 'You do not have this classroom.',
+      nobody: 'When you have accepted a pupil, you see the stars here.',
+      levels: 'Lessons',
+      explain: (stars) =>
+        `Done means at least ${stars} stars. Those who need practice have finished the lesson, but got fewer.`,
+      hard: 'Hard for many',
+      summary: (done, struggling, notDone) =>
+        `Done:\u00a0${done}. Need practice:\u00a0${struggling}. Not done:\u00a0${notDone}.`,
+      total: (stars, all) => `${stars} of ${all} stars`,
+      notDone: 'Not done',
+    },
   },
   credits: 'Pictures and licences',
   creditsForAdults: 'For adults. The links open other websites in a new tab.',

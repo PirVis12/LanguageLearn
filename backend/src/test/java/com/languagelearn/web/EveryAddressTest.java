@@ -80,6 +80,7 @@ class EveryAddressTest {
           Map.entry("PUT /api/classrooms/{classroom}", "{\"name\": \"Stolen\"}"),
           Map.entry("DELETE /api/classrooms/{classroom}", ""),
           Map.entry("POST /api/classrooms/{classroom}/code", ""),
+          Map.entry("GET /api/classrooms/{classroom}/results", ""),
           Map.entry("PUT /api/classrooms/{classroom}/pupils/{id}", ""),
           Map.entry("DELETE /api/classrooms/{classroom}/pupils/{id}", ""));
 
