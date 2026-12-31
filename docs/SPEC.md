@@ -1,6 +1,6 @@
 # Tamil learning app: specification
 
-Status: approved 2026-12-29. The app is called தமிழ்லிங்கோ (Tamizhlingo). The repository keeps its first name, LanguageLearn.
+Status: approved 2026-12-29. F12 to F15 were added 2026-12-31, and are being built. The app is called தமிழ்லிங்கோ (Tamizhlingo). The repository keeps its first name, LanguageLearn.
 
 ## Problem
 
@@ -9,14 +9,15 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 ## Users
 
 - **Children aged 6-10** use the app. Some do not read Tamil script yet, so every word also has a simple Latin spelling. A child who cannot read at all needs help.
-- **The content owner** (the project owner) approves every Tamil word and picture.
+- **The content owner** (the project owner) approves every Tamil word and picture that everybody sees.
+- **Teachers** have an account with a classroom. They follow their pupils and make levels for them.
 - Ages 11-16 can use version 1 as beginners, but a look and content made for them come later.
 
 ## Rules that apply to everything
 
-1. **Only approved Tamil reaches a child.** This is the worst thing that can go wrong.
+1. **Only approved Tamil reaches a child.** The opposite is the worst thing that can go wrong. The content owner approves what everybody sees. A teacher approves the levels they make, and only their own class sees those. See [ADR 9](adr/0009-classrooms.md).
 2. **Free, with no risk of a bill.** No paid service, no free trial, and nothing that requires a payment card.
-3. **Nothing about the child leaves the computer that runs the app.** No analytics, adverts or third-party requests. An account is optional, belongs to an adult, and stores as little as possible. Without one, everything stays in the browser. See [ADR 6](adr/0006-accounts.md).
+3. **Nothing about the child leaves the computer that runs the app.** No analytics, adverts or third-party requests. An account is optional, belongs to an adult, and stores as little as possible. A teacher sees the nickname, animal and stars of a child only after the parent has joined the classroom. Without an account, everything stays in the browser. See [ADR 6](adr/0006-accounts.md).
 
 ## Version 1 features
 
@@ -89,6 +90,25 @@ Each theme has two lessons of five words. Children read, write and translate. A 
 ### F11. Backup
 - The owner can save all accounts, children and stars in a file, and bring them back, also when `.env` is lost. Bringing them back replaces everything, asks first, and saves what was there.
 
+### F12. Classrooms
+- An adult with an account can create a classroom, and is then its teacher. It has a name and a code, and the teacher can replace the code or delete the classroom.
+- A parent types the code, sees the name of the classroom and the username of the teacher, and chooses a child. The app first says what the teacher will see.
+- The teacher accepts or refuses each child, and can remove them later. The parent can take the child out at any time. The child keeps their stars.
+- A child is in at most one classroom. Wrong codes have to wait in the same way as wrong passwords.
+
+### F13. The teacher follows the class
+- The teacher sees each pupil in their own classroom with nickname, animal and stars for each level on both maps, and nothing more.
+- When a parent asks, the teacher sees the nickname and the animal, to know who it is. The stars are shown only after the teacher has accepted, and nothing after the child has left.
+
+### F14. The teacher plays as a child
+- Every level is open for an account with a classroom, on both maps.
+- "See it as a child" shows the maps and levels exactly as the pupils see them, with a clear way back. No stars are saved.
+
+### F15. Levels made by the teacher
+- The teacher makes levels for the classroom with Tamil, Latin spelling, both meanings and a picture from the app. The teacher confirms that they know Tamil and have checked each word.
+- A level can be tried as a child before the class sees it, and can be changed, hidden and deleted.
+- Only children in the classroom see it, in its own place on both maps. It uses the same exercises and stars as other levels.
+
 ### Quality
 - The page only loads files from the app itself. The browser enforces it with a content security policy.
 - WCAG 2.2 AA. Everything works with a keyboard, and nothing depends on colour alone.
@@ -122,6 +142,9 @@ On the server:
 - **Account:** username, hashed password, date created
 - **Child:** account, nickname, animal
 - **Result:** child, map, lesson id, best stars, date finished
+- **Classroom**: account of the teacher, name, code, date created
+- **Pupil**: classroom, child, and whether the teacher has accepted
+- **Class level and its words** (not built yet): classroom, name, order, whether the class sees it, and the same about each word as above, without hints
 - **Session:** who is logged in, since when, and when it was last used
 
 On the device only:
@@ -132,7 +155,7 @@ On the device only:
 
 ## Out of scope for version 1
 
-- Parent or teacher views, and progress across devices
+- Progress across devices
 - Sound, listening, recording and speaking. See [ADR 4](adr/0004-audio.md)
 - Teaching the Tamil letters one by one, and writing them by hand
 - A separate mode for ages 11-16, grammar and sentences

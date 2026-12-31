@@ -1,6 +1,10 @@
 package com.languagelearn.account;
 
 import com.languagelearn.child.ChildService;
+import com.languagelearn.classroom.ClassroomService;
+import com.languagelearn.classroom.Membership;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,6 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class AccountControl {
   private final StoredAccounts accounts;
   private final ChildService children;
+  private final ClassroomService classrooms;
   private final ThrottledLogin login;
   private final PasswordEncoder passwords;
   private final TransactionTemplate transaction;
@@ -19,11 +24,13 @@ public class AccountControl {
   public AccountControl(
       StoredAccounts accounts,
       ChildService children,
+      ClassroomService classrooms,
       ThrottledLogin login,
       PasswordEncoder passwords,
       TransactionTemplate transaction) {
     this.accounts = accounts;
     this.children = children;
+    this.classrooms = classrooms;
     this.login = login;
     this.passwords = passwords;
     this.transaction = transaction;
@@ -31,17 +38,29 @@ public class AccountControl {
 
   public AccountData findEverything(AccountUser user) {
     long account = user.getAccountId();
+    var joined =
+        classrooms.findMemberships(account).stream()
+            .collect(Collectors.toMap(Membership::childId, Function.identity()));
     var childData =
         children.findAll(account).stream()
             .map(child ->
                 new AccountData.ChildData(
-                    child.nickname(), child.animal(), children.findResults(account, child.id())))
+                    child.nickname(),
+                    child.animal(),
+                    children.findResults(account, child.id()),
+                    toData(joined.get(child.id()))))
             .toList();
     return new AccountData(
         user.getUsername(),
         accounts.createdAt(account),
         accounts.findLogins(user.getUsername()),
-        childData);
+        childData,
+        classrooms.findData(account));
+  }
+
+  private static AccountData.JoinedClassroom toData(Membership joined) {
+    if (joined == null) return null;
+    return new AccountData.JoinedClassroom(joined.classroom(), joined.teacher(), joined.accepted());
   }
 
   /** Logs out everywhere, also here. */

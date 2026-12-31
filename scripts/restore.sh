@@ -29,7 +29,8 @@ database="${MYSQL_DATABASE:-languagelearn}"
 whole="$(in_database mysql -N -e "select count(*) from information_schema.tables
   where table_schema = '$database' and table_name = 'SPRING_SESSION_ATTRIBUTES'" </dev/null)"
 
-echo "This replaces all accounts, children and stars with those in $file."
+echo "This replaces all accounts, children, stars and classrooms with those in $file."
+echo "Children who have left a classroom since then are in it again, and old codes work again."
 if [ "$whole" = 1 ]; then
   echo "What is there now is saved first."
 else

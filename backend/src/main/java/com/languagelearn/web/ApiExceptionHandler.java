@@ -1,12 +1,15 @@
 package com.languagelearn.web;
 
 import com.languagelearn.account.InvalidAccountException;
-import com.languagelearn.account.TooManyAttemptsException;
 import com.languagelearn.account.UsernameTakenException;
 import com.languagelearn.child.AnimalTakenException;
 import com.languagelearn.child.ChildNotFoundException;
 import com.languagelearn.child.InvalidChildException;
+import com.languagelearn.classroom.ClassroomConflictException;
+import com.languagelearn.classroom.ClassroomNotFoundException;
+import com.languagelearn.classroom.InvalidClassroomException;
 import com.languagelearn.lesson.LessonNotFoundException;
+import com.languagelearn.throttle.TooManyAttemptsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -50,6 +53,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler
   ProblemDetail notFound(ChildNotFoundException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail invalid(InvalidClassroomException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail conflict(ClassroomConflictException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail notFound(ClassroomNotFoundException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
   }
 

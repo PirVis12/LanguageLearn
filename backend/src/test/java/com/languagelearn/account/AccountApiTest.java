@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.languagelearn.TestcontainersConfiguration;
 import com.languagelearn.content.TestContent;
+import com.languagelearn.throttle.AttemptThrottle;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -60,7 +61,7 @@ class AccountApiTest {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired LoginThrottle throttle;
+  @Autowired AttemptThrottle throttle;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {

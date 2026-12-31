@@ -1,0 +1,124 @@
+.page,
+.section,
+.card,
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.page h1 {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.section h2,
+.card h2 {
+  font-size: var(--text-l);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.section h2 {
+  margin-top: var(--space-3);
+}
+
+.section h3,
+.card h3 {
+  margin: 0;
+  font-size: var(--text-m);
+}
+
+.card,
+.form {
+  padding: var(--space-3);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.code strong {
+  font-size: var(--text-xl);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list:empty {
+  display: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row > span {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.row > img {
+  width: 3.5rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.form fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  overflow-wrap: anywhere;
+}
+
+.choice input {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  accent-color: var(--palm);
+}
+
+.choice img {
+  width: 3rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--touch);
+  color: var(--sea);
+  font-weight: 700;
+}

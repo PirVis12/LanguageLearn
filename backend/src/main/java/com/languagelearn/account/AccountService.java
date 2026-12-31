@@ -1,5 +1,6 @@
 package com.languagelearn.account;
 
+import com.languagelearn.throttle.AttemptThrottle;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Instant;
@@ -23,10 +24,10 @@ public class AccountService {
 
   private final AccountRepository accounts;
   private final PasswordEncoder passwords;
-  private final LoginThrottle throttle;
+  private final AttemptThrottle throttle;
 
   public AccountService(
-      AccountRepository accounts, PasswordEncoder passwords, LoginThrottle throttle) {
+      AccountRepository accounts, PasswordEncoder passwords, AttemptThrottle throttle) {
     this.accounts = accounts;
     this.passwords = passwords;
     this.throttle = throttle;

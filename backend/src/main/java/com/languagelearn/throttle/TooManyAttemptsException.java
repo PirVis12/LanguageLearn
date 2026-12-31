@@ -1,4 +1,4 @@
-package com.languagelearn.account;
+package com.languagelearn.throttle;
 
 import java.time.Duration;
 import org.springframework.security.core.AuthenticationException;

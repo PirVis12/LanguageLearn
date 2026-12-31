@@ -70,7 +70,18 @@ class EveryAddressTest {
               "POST /api/children/{id}/results",
               "[{\"track\": \"read\", \"lessonId\": \"food-1\", \"stars\": 3,"
                   + " \"finishedOn\": \"2026-01-09\"}]"),
-          Map.entry("DELETE /api/children/{id}/results", ""));
+          Map.entry("DELETE /api/children/{id}/results", ""),
+          Map.entry("GET /api/children/classrooms", ""),
+          Map.entry("PUT /api/children/{id}/classroom", "{\"code\": \"ABCDEFGH\"}"),
+          Map.entry("DELETE /api/children/{id}/classroom", ""),
+          Map.entry("GET /api/classrooms", ""),
+          Map.entry("POST /api/classrooms", "{\"name\": \"Stolen\"}"),
+          Map.entry("POST /api/classrooms/find", "{\"code\": \"ABCDEFGH\"}"),
+          Map.entry("PUT /api/classrooms/{classroom}", "{\"name\": \"Stolen\"}"),
+          Map.entry("DELETE /api/classrooms/{classroom}", ""),
+          Map.entry("POST /api/classrooms/{classroom}/code", ""),
+          Map.entry("PUT /api/classrooms/{classroom}/pupils/{id}", ""),
+          Map.entry("DELETE /api/classrooms/{classroom}/pupils/{id}", ""));
 
   @TempDir static Path dir;
 
@@ -83,6 +94,7 @@ class EveryAddressTest {
   RequestMappingHandlerMapping mappings;
 
   private long child;
+  private long classroom;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {
@@ -97,7 +109,7 @@ class EveryAddressTest {
   @BeforeEach
   void aChildOfTheParent() {
     jdbc.update("delete from account");
-    for (String username : List.of("parent", "stranger")) {
+    for (String username : List.of("parent", "teacher", "stranger")) {
       jdbc.update(
           "insert into account (username, password_hash, created_at) values (?, 'x', now())",
           username);
@@ -107,6 +119,11 @@ class EveryAddressTest {
             + " select id, 'Sunny', 'owl' from account where username = 'parent'");
     child = jdbc.queryForObject("select id from child", Long.class);
     jdbc.update("insert into lesson_result values (?, 'read', 'food-1', 1, '2026-01-02')", child);
+    jdbc.update(
+        "insert into classroom (account_id, name, code, created_at)"
+            + " select id, 'Class', 'ABCDEFGH', now() from account where username = 'teacher'");
+    classroom = jdbc.queryForObject("select id from classroom", Long.class);
+    jdbc.update("insert into pupil values (?, ?, false)", child, classroom);
   }
 
   @Test
@@ -130,7 +147,7 @@ class EveryAddressTest {
   @Test
   void nothingPrivateWorksWithoutLogin() throws Exception {
     for (String address : PRIVATE.keySet()) {
-      mvc.perform(to(address, child).with(csrf())).andExpect(status().isUnauthorized());
+      mvc.perform(to(address, child, classroom).with(csrf())).andExpect(status().isUnauthorized());
     }
     assertNothingChanged();
   }
@@ -142,7 +159,7 @@ class EveryAddressTest {
     changing.removeIf(address -> address.startsWith("GET"));
     changing.addAll(List.of("POST /api/login", "POST /api/logout"));
     for (String address : changing) {
-      mvc.perform(to(address, child).with(user(accounts.findUser("parent"))))
+      mvc.perform(to(address, child, classroom).with(user(accounts.findUser("parent"))))
           .andExpect(status().isForbidden());
     }
     assertNothingChanged();
@@ -151,16 +168,39 @@ class EveryAddressTest {
   @Test
   void aChildOfAnotherAccountCannotBeReached() throws Exception {
     for (String address : PRIVATE.keySet()) {
-      if (!address.contains("{id}")) continue;
-      for (long id : new long[] {child, child + 1, 0, -1, Long.MAX_VALUE}) {
+      if (!address.contains("{")) continue;
+      long[][] ids = {
+        {child, classroom},
+        {child + 1, classroom + 1},
+        {child, classroom + 1},
+        {0, 0},
+        {-1, -1},
+        {Long.MAX_VALUE, Long.MAX_VALUE}
+      };
+      for (long[] id : ids) {
         String answer =
-            mvc.perform(to(address, id).with(user(accounts.findUser("stranger"))).with(csrf()))
+            mvc.perform(
+                    to(address, id[0], id[1])
+                        .with(user(accounts.findUser("stranger")))
+                        .with(csrf()))
                 .andExpect(status().isNotFound())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        assertThat(answer).doesNotContain("Sunny");
+        assertThat(answer).doesNotContain("Sunny", "Class\"");
       }
+    }
+    assertNothingChanged();
+  }
+
+  /** Being a teacher or a parent gives access to nothing more than the classroom needs. */
+  @Test
+  void aTeacherAndAParentReachOnlyTheirOwn() throws Exception {
+    for (String address : PRIVATE.keySet()) {
+      if (!address.contains("{")) continue;
+      String other = address.contains("{classroom}") ? "parent" : "teacher";
+      mvc.perform(to(address, child, classroom).with(user(accounts.findUser(other))).with(csrf()))
+          .andExpect(status().isNotFound());
     }
     assertNothingChanged();
   }
@@ -173,7 +213,7 @@ class EveryAddressTest {
     jdbc.update("update account set username = 'stranger' where username = 'parent'");
 
     for (String address : PRIVATE.keySet()) {
-      mvc.perform(to(address, child).with(user(before)).with(csrf()))
+      mvc.perform(to(address, child, classroom).with(user(before)).with(csrf()))
           .andExpect(status().isUnauthorized());
     }
     assertNothingChanged();
@@ -251,9 +291,14 @@ class EveryAddressTest {
     }
   }
 
-  private static MockHttpServletRequestBuilder to(String address, long id) {
+  private static MockHttpServletRequestBuilder to(String address, long id, long classroom) {
     String[] parts = address.split(" ");
-    return request(HttpMethod.valueOf(parts[0]), parts[1].replace("{id}", String.valueOf(id)))
+    String path =
+        parts[1]
+            .replace("{id}", String.valueOf(id))
+            .replace("{child}", String.valueOf(id))
+            .replace("{classroom}", String.valueOf(classroom));
+    return request(HttpMethod.valueOf(parts[0]), path)
         .contentType(MediaType.APPLICATION_JSON)
         .content(PRIVATE.getOrDefault(address, "{}"));
   }
@@ -263,5 +308,9 @@ class EveryAddressTest {
         .containsExactly("Sunnyowl");
     assertThat(jdbc.queryForList("select stars from lesson_result", Integer.class))
         .containsExactly(1);
+    assertThat(jdbc.queryForList("select concat(name, code) from classroom", String.class))
+        .containsExactly("ClassABCDEFGH");
+    assertThat(jdbc.queryForList("select accepted from pupil", Boolean.class))
+        .containsExactly(false);
   }
 }

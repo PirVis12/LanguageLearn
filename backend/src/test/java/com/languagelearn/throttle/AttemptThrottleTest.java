@@ -1,4 +1,4 @@
-package com.languagelearn.account;
+package com.languagelearn.throttle;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,9 +6,9 @@ import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
-class LoginThrottleTest {
+class AttemptThrottleTest {
   private Instant now = Instant.parse("2026-01-01T00:00:00Z");
-  private final LoginThrottle throttle = new LoginThrottle(() -> now);
+  private final AttemptThrottle throttle = new AttemptThrottle(() -> now);
 
   @Test
   void theWaitDoublesUpToFifteenMinutes() {
@@ -27,6 +27,29 @@ class LoginThrottleTest {
     now = now.plusSeconds(20);
 
     assertThat(throttle.tryAttempt("a")).isEqualTo(Duration.ofSeconds(10));
+  }
+
+  @Test
+  void anAttemptThatIsTakenBackCountsNeitherForNorAgainst() {
+    for (int i = 0; i < 20; i++) {
+      assertThat(throttle.tryAttempt("a")).isZero();
+      throttle.takeBack("a");
+    }
+    for (int i = 0; i < 4; i++) throttle.tryAttempt("a");
+    throttle.tryAttempt("a");
+    throttle.takeBack("a");
+
+    assertThat(throttle.tryAttempt("a")).isZero();
+    assertThat(throttle.tryAttempt("a")).isEqualTo(Duration.ofSeconds(30));
+  }
+
+  @Test
+  void anAttemptIsAlsoTakenBackWhenItIsCountedTogetherWithOthers() {
+    for (int i = 0; i < 10_000; i++) throttle.tryAttempt("made-up-" + i);
+    for (int i = 0; i < 20; i++) {
+      assertThat(throttle.tryAttempt("new-" + i)).isZero();
+      throttle.takeBack("new-" + i);
+    }
   }
 
   @Test
