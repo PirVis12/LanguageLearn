@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { STEPS, answer, expectAccessible } from './helpers'
+import { LOW_SCREENS, STEPS, answer, expectAccessible, expectFocusInView } from './helpers'
 
 async function createAccount(page: Page) {
   // The browsers share a database.
@@ -243,4 +243,22 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
     return (await fetch(`/api/children/${String(child?.id)}/results`)).json() as Promise<unknown>
   })
   expect(results).toEqual([])
+})
+
+test('the bars never cover what has focus in a lesson that a teacher looks at', async ({
+  page,
+}) => {
+  await createAccount(page)
+  await page.goto('/classrooms')
+  await page.getByRole('button', { name: 'Lag et klasserom' }).click()
+  await page.getByLabel('Navn på klasserommet').fill('Klasse 1')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('link', { name: 'Se som barn' })).toBeVisible()
+  // The lowest ones. The others are tested without the bar.
+  for (const size of LOW_SCREENS.slice(0, 2)) {
+    await page.setViewportSize(size)
+    for (const track of ['read', 'write'] as const) {
+      await expectFocusInView(page, `/preview/${track}/lessons/test-1`, STEPS[track])
+    }
+  }
 })

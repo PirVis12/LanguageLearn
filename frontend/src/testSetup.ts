@@ -18,3 +18,4 @@ window.matchMedia = (query) =>
 
 // Nor can it scroll.
 window.scrollTo = () => undefined
+Element.prototype.scrollIntoView = () => undefined
