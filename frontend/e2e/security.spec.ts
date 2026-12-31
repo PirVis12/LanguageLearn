@@ -23,7 +23,7 @@ test('every page has security headers, and works with them', async ({ page }) =>
     await expect(page.locator('main')).not.toBeEmpty()
   }
   await page.goto('/write/lessons/test-1')
-  for (let step = 0; step < STEPS; step++) {
+  for (let step = 0; step < STEPS.write; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
     await page.getByRole('button', { name: 'Videre' }).click()

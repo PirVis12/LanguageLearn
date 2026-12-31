@@ -24,6 +24,8 @@ export interface Lesson {
   id: string
   themeId: string
   words: Word[]
+  /** The words of each lesson before this one. */
+  earlier: Word[][]
 }
 
 /** Who made a photo. */

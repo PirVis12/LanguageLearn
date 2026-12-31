@@ -90,7 +90,8 @@ public class TestContent {
   }
 
   ThemeFile.WordEntry word(String id) {
-    return files().readThemes().getFirst().lessons().getFirst().words().stream()
+    return files().readThemes().getFirst().lessons().stream()
+        .flatMap(lesson -> lesson.words().stream())
         .filter(word -> word.id().equals(id))
         .findFirst()
         .orElseThrow();

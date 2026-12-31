@@ -2,7 +2,12 @@ package com.languagelearn.lesson;
 
 import java.util.List;
 
-public record LessonResponse(String id, String themeId, List<WordResponse> words) {
+/**
+ * {@code earlier} has the words of each lesson before this one, for repeating some of them. They
+ * are kept apart, because words from different lessons can be too alike to choose between.
+ */
+public record LessonResponse(
+    String id, String themeId, List<WordResponse> words, List<List<WordResponse>> earlier) {
 
   public record WordResponse(
       String id,
@@ -15,11 +20,16 @@ public record LessonResponse(String id, String themeId, List<WordResponse> words
 
   public record HintResponse(String tamil, String latin, boolean approved) {}
 
-  static LessonResponse from(Lesson lesson) {
+  static LessonResponse from(Lesson lesson, List<Lesson> earlier) {
     return new LessonResponse(
         lesson.getId(),
         lesson.getTheme().getId(),
-        lesson.getWords().stream().map(LessonResponse::toWord).toList());
+        toWords(lesson),
+        earlier.stream().map(LessonResponse::toWords).toList());
+  }
+
+  private static List<WordResponse> toWords(Lesson lesson) {
+    return lesson.getWords().stream().map(LessonResponse::toWord).toList();
   }
 
   private static WordResponse toWord(Word word) {

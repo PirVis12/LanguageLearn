@@ -95,25 +95,27 @@ for (const [width, height] of [
   [1280, 720],
   [1920, 950],
 ] as const) {
-  for (const track of ['read', 'write']) {
+  for (const track of ['read', 'write'] as const) {
     test(`all pictures in a lesson on the ${track} map are equally large at ${width} x ${height}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height })
       await page.goto(`/${track}/lessons/test-1`)
       const sizes = new Set<string>()
-      for (let step = 0; step < STEPS; step++) {
+      for (let step = 0; step < STEPS[track]; step++) {
         await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
         const screen = await page.evaluate(() => ({
-          pictures: [...document.querySelectorAll('img[src*="/media/"]')].map((picture) => {
+          pictures: [...document.querySelectorAll('main img[src*="/media/"]')].map((picture) => {
             const { width, height } = picture.getBoundingClientRect()
             return `${Math.round(width)} x ${Math.round(height)}`
           }),
           width: document.documentElement.scrollWidth,
           height: document.documentElement.scrollHeight,
         }))
-        screen.pictures.forEach((size) => sizes.add(size))
         const title = await page.getByRole('heading', { level: 1 }).innerText()
+        // The pairs have all the pictures at once, so they are smaller there, but still alike.
+        if (title === 'Finn parene') expect(new Set(screen.pictures).size).toBe(1)
+        else screen.pictures.forEach((size) => sizes.add(size))
         // Everything is on the screen, without scrolling.
         expect(screen.width, title).toBeLessThanOrEqual(width)
         expect(screen.height, title).toBeLessThanOrEqual(height)
@@ -131,7 +133,7 @@ for (const [width, height] of [
   [700, 900],
   [1280, 720],
 ] as const) {
-  for (const track of ['read', 'write']) {
+  for (const track of ['read', 'write'] as const) {
     test(`the main button never moves in a lesson on the ${track} map at ${width} x ${height}`, async ({
       page,
     }) => {
@@ -143,11 +145,11 @@ for (const [width, height] of [
         const { x, y, width, height } = await button.evaluate((e) => e.getBoundingClientRect())
         places.add([x, y, width, height].map(Math.round).join(' '))
       }
-      for (let step = 0; step < STEPS; step++) {
+      for (let step = 0; step < STEPS[track]; step++) {
         await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
         await expect(button).toBeDisabled()
         await note()
-        const task = page.locator('[data-task] button').first()
+        const task = page.locator('main [data-task] button').first()
         await task.hover()
         const before = await task.evaluate((e) => e.getBoundingClientRect().top)
         await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
@@ -162,9 +164,54 @@ for (const [width, height] of [
   }
 }
 
+for (const [width, height] of [
+  [360, 640],
+  [375, 667],
+  [820, 1180],
+  [1280, 720],
+] as const) {
+  test(`five pairs fit without scrolling at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    // As many words as in a real lesson. The test lessons have three each.
+    await page.route('/api/lessons/test-1', async (route) => {
+      const response = await route.fetch()
+      const lesson = (await response.json()) as { words: unknown[] }
+      const other = await route.fetch({ url: route.request().url().replace('test-1', 'test-2') })
+      const { words } = (await other.json()) as { words: unknown[] }
+      await route.fulfill({
+        response,
+        json: { ...lesson, words: [...lesson.words, ...words.slice(0, 2)] },
+      })
+    })
+    await page.goto('/read/lessons/test-1')
+    const heading = page.getByRole('heading', { level: 1 })
+    for (let step = 0; step < 10; step++) {
+      await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+      const title = await heading.innerText()
+      if (title === 'Finn parene') break
+      await answer(page, title)
+      await page.getByRole('button', { name: 'Videre' }).click()
+    }
+    await expect(heading).toHaveText('Finn parene')
+    await expect(page.locator('main [data-task] button')).toHaveCount(10)
+    const size = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+      smallest: Math.min(
+        ...[...document.querySelectorAll('main [data-task] button')].map(
+          (button) => button.getBoundingClientRect().height,
+        ),
+      ),
+    }))
+    expect(size.width).toBeLessThanOrEqual(width)
+    expect(size.height).toBeLessThanOrEqual(height)
+    expect(size.smallest).toBeGreaterThanOrEqual(56)
+  })
+}
+
 test('a double click on Check does not skip the feedback', async ({ page }) => {
   await page.goto('/write/lessons/test-1')
-  await page.locator('[data-task] button').first().click()
+  await page.locator('main [data-task] button').first().click()
   await page.getByRole('button', { name: 'Sjekk' }).dblclick()
   await expect(page.getByRole('button', { name: 'Videre' })).toBeVisible()
   await expect(page.getByText('Nesten!')).toBeVisible()
@@ -179,12 +226,16 @@ test('a long word stays inside the speech bubble on a phone', async ({ page }) =
     const response = await route.fetch()
     await route.fulfill({
       response,
-      body: (await response.text()).replaceAll('ta-sun', 'sunnywaterfall'),
+      // Any of them can come first.
+      body: (await response.text()).replace(/"ta-(sun|leaf|wave)"/g, '"sunnywaterfall"'),
     })
   })
-  await page.goto('/read/lessons/test-1')
-
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva betyr ordet?')
+  await expect(async () => {
+    await page.goto('/read/lessons/test-1')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva betyr ordet?', {
+      timeout: 2000,
+    })
+  }).toPass()
   const word = page.getByText('sunnywaterfall')
   const space = await word.evaluate((element) => {
     const range = document.createRange()

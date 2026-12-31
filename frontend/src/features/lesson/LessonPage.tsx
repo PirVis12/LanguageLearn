@@ -1,6 +1,6 @@
 import { useReducer, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { ApiError, getLesson, type Word } from '../../shared/api'
+import { ApiError, getLesson, type Lesson } from '../../shared/api'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import type { Track } from '../../shared/track'
@@ -45,37 +45,39 @@ function LoadedLesson({ track, lessonId }: LessonProps) {
   }
   return (
     <WorldContext value={worldFor(lesson.data.themeId)}>
-      <RunningLesson track={track} lessonId={lessonId} words={lesson.data.words} />
+      <RunningLesson track={track} lessonId={lessonId} lesson={lesson.data} />
     </WorldContext>
   )
 }
 
-type Action = { type: 'next'; wasRight: boolean } | { type: 'restart'; words: Word[]; track: Track }
+type Action =
+  { type: 'next'; wasRight: boolean } | { type: 'restart'; lesson: Lesson; track: Track }
 
 function reduce(state: LessonState, action: Action): LessonState {
   return action.type === 'next'
     ? nextStep(state, action.wasRight)
-    : startLesson(action.words, lessonPlans[action.track])
+    : startLesson(action.lesson, lessonPlans[action.track])
 }
 
-function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[] }) {
+function RunningLesson({ track, lessonId, lesson }: LessonProps & { lesson: Lesson }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reduce, words, (initial) =>
+  const [state, dispatch] = useReducer(reduce, lesson, (initial) =>
     startLesson(initial, lessonPlans[track]),
   )
   const step = state.steps[state.index]
-  const stars = starsFor(state.mistakes)
   const [opened, setOpened] = useState(false)
-  const lesson = useRef<HTMLDivElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
 
   function next(wasRight: boolean) {
-    if (state.index === state.steps.length - 1 && wasRight) {
+    const after = nextStep(state, wasRight)
+    if (after.index === after.steps.length) {
+      const stars = starsFor(after.mistakes)
       const before = loadProgress(track)[lessonId]?.stars ?? 0
       if (before < STARS_TO_UNLOCK && stars >= STARS_TO_UNLOCK) setOpened(true)
       saveResult(track, lessonId, stars)
     }
-    slideAway(lesson.current)
+    slideAway(screen.current)
     dispatch({ type: 'next', wasRight })
   }
 
@@ -86,22 +88,20 @@ function RunningLesson({ track, lessonId, words }: LessonProps & { words: Word[]
     return (
       <DoneStep
         canGoOn={(loadProgress(track)[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
-        stars={stars}
-        wordCount={words.length}
+        stars={starsFor(state.mistakes)}
+        wordCount={lesson.words.length}
         onAgain={() => {
-          dispatch({ type: 'restart', words, track })
+          dispatch({ type: 'restart', lesson, track })
         }}
         onLeave={toMap}
       />
     )
   }
   // Here and not in the exercises, so that a new kind of exercise cannot forget it.
-  const unapproved = (step.options.length > 0 ? step.options : [step.word]).filter(
-    (word) => !word.approved,
-  )
+  const unapproved = step.options.filter((word) => !word.approved)
   return (
     <div
-      ref={lesson}
+      ref={screen}
       className={`${styles.sizes} ${styles.lesson}`}
       data-moving={state.index > 0 || undefined}
     >
