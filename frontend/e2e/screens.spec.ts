@@ -126,6 +126,52 @@ for (const [width, height] of [
   }
 }
 
+for (const [width, height] of [
+  [360, 740],
+  [700, 900],
+  [1280, 720],
+] as const) {
+  for (const track of ['read', 'write']) {
+    test(`the main button never moves in a lesson on the ${track} map at ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(`/${track}/lessons/test-1`)
+      const button = page.getByRole('button', { name: /^(Sjekk|Videre)$/ })
+      const places = new Set<string>()
+      const note = async () => {
+        const { x, y, width, height } = await button.evaluate((e) => e.getBoundingClientRect())
+        places.add([x, y, width, height].map(Math.round).join(' '))
+      }
+      for (let step = 0; step < STEPS; step++) {
+        await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+        await expect(button).toBeDisabled()
+        await note()
+        const task = page.locator('[data-task] button').first()
+        await task.hover()
+        const before = await task.evaluate((e) => e.getBoundingClientRect().top)
+        await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
+        await note()
+        // Nor does what the child answered with. A pressed letter sinks a little.
+        const after = await task.evaluate((e) => e.getBoundingClientRect().top)
+        expect(Math.abs(after - before)).toBeLessThan(6)
+        await button.click()
+      }
+      expect([...places]).toHaveLength(1)
+    })
+  }
+}
+
+test('a double click on Check does not skip the feedback', async ({ page }) => {
+  await page.goto('/write/lessons/test-1')
+  await page.locator('[data-task] button').first().click()
+  await page.getByRole('button', { name: 'Sjekk' }).dblclick()
+  await expect(page.getByRole('button', { name: 'Videre' })).toBeVisible()
+  await expect(page.getByText('Nesten!')).toBeVisible()
+  await page.getByRole('button', { name: 'Videre' }).click()
+  await expect(page.getByRole('progressbar')).toHaveJSProperty('value', 1)
+})
+
 test('a long word stays inside the speech bubble on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   // As wide as the longest real words.

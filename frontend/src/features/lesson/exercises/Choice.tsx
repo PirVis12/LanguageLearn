@@ -4,6 +4,7 @@ import { StepLayout } from '../StepLayout'
 import styles from './Choice.module.css'
 import type { ExerciseProps } from './exercise'
 import { Feedback } from './Feedback'
+import { NextButton } from './NextButton'
 
 interface ChoiceProps extends ExerciseProps {
   title: string
@@ -32,8 +33,14 @@ export function Choice(props: ChoiceProps) {
       title={title}
       prompt={prompt}
       answer={answered ? (chosen === word.id ? 'right' : 'wrong') : undefined}
-      footer={
-        answered ? <Feedback word={word} wasRight={chosen === word.id} onNext={onNext} /> : hint
+      message={answered ? <Feedback word={word} wasRight={chosen === word.id} /> : hint}
+      button={
+        <NextButton
+          disabled={!answered}
+          onNext={() => {
+            onNext(chosen === word.id)
+          }}
+        />
       }
     >
       <div className={stacked ? styles.stacked : styles.options}>

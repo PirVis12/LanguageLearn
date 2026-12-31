@@ -84,7 +84,9 @@ it("translating: the options are words in the child's language", async () => {
     'en-leaf',
     'en-sun',
     'en-wave',
+    'Next',
   ])
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   await userEvent.click(screen.getByRole('button', { name: 'en-sun' }))
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
 

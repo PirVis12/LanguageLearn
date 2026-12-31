@@ -1,6 +1,5 @@
 .right,
 .wrong {
-  flex: 1 1 14rem;
   text-align: left;
 }
 
@@ -21,4 +20,11 @@
 
 .wrong .title {
   color: var(--hibiscus);
+}
+
+/* On one line, so that the question above does not move. */
+@media (max-width: 599px) {
+  .title {
+    font-size: var(--text-m);
+  }
 }

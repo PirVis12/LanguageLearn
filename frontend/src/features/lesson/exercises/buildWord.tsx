@@ -8,6 +8,7 @@ import type { Exercise, ExerciseProps } from './exercise'
 import { Feedback } from './Feedback'
 import { StartHint } from './Hint'
 import { extraLetters, lettersOf, startOf } from './letters'
+import { NextButton } from './NextButton'
 import styles from './writing.module.css'
 import { WrittenWord } from './WrittenWord'
 
@@ -35,21 +36,29 @@ function BuildWord({ word, options, onNext }: ExerciseProps) {
         </>
       }
       answer={answered ? (wasRight ? 'right' : 'wrong') : undefined}
-      footer={
+      message={
         answered ? (
-          <Feedback word={word} wasRight={wasRight} onNext={onNext} />
+          <Feedback word={word} wasRight={wasRight} />
         ) : (
-          <>
-            <StartHint start={startOf(word.tamil, [])} />
-            <Button
-              disabled={chosen.length === 0}
-              onClick={() => {
-                setAnswered(true)
-              }}
-            >
-              {t.check}
-            </Button>
-          </>
+          <StartHint start={startOf(word.tamil, [])} />
+        )
+      }
+      button={
+        answered ? (
+          <NextButton
+            onNext={() => {
+              onNext(wasRight)
+            }}
+          />
+        ) : (
+          <Button
+            disabled={chosen.length === 0}
+            onClick={() => {
+              setAnswered(true)
+            }}
+          >
+            {t.check}
+          </Button>
         )
       }
     >

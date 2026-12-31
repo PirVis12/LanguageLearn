@@ -12,13 +12,15 @@ interface StepLayoutProps {
   answer?: 'right' | 'wrong' | undefined
   /** What the child answers with. */
   children?: ReactNode
-  /** Feedback and the main button. */
-  footer: ReactNode
+  /** The hint before the answer, and the feedback after it. */
+  message: ReactNode
+  /** The one main button. It has the same place all the time, so that nobody has to look for it. */
+  button: ReactNode
 }
 
 const moods = { right: 'happy', wrong: 'kind' } as const
 
-export function StepLayout({ title, prompt, answer, children, footer }: StepLayoutProps) {
+export function StepLayout({ title, prompt, answer, children, message, button }: StepLayoutProps) {
   return (
     <section className={styles.step}>
       <div className={styles.task} data-task>
@@ -31,7 +33,8 @@ export function StepLayout({ title, prompt, answer, children, footer }: StepLayo
         {children}
       </div>
       <div className={styles.footer} data-answer={answer}>
-        {footer}
+        <div className={styles.message}>{message}</div>
+        {button}
       </div>
     </section>
   )

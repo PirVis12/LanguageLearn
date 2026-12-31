@@ -19,7 +19,6 @@
 
 .text {
   display: grid;
-  flex: 1 1 14rem;
   text-align: left;
 }
 
