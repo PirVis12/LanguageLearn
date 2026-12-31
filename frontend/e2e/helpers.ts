@@ -26,7 +26,8 @@ export async function answer(
     const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
     await press(page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }))
   } else if (title === 'Finn parene') {
-    for (const tamil of await page.locator('[data-task] [lang=ta]').allInnerTexts()) {
+    // Only in main, because a copy of the question before can still be sliding out.
+    for (const tamil of await page.locator('main [data-task] [lang=ta]').allInnerTexts()) {
       const name = new RegExp(`${tamil.replace('ta-', '(ta|nb)-')}\\b`)
       for (const button of await page.getByRole('button', { name }).all()) await press(button)
     }

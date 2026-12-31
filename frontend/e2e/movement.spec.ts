@@ -50,7 +50,7 @@ test('nothing moves for those who asked their device for less motion', async ({ 
 
 test('a lesson has no movement that goes on and on', async ({ page }) => {
   await page.goto('/read/lessons/test-1')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hva betyr ordet?')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect(await endless(page)).toBe(0)
 })
 

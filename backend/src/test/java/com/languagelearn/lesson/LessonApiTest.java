@@ -91,29 +91,36 @@ class LessonApiTest {
 
   @Test
   void aLessonHasTheApprovedWordsOfTheLessonsBeforeIt(@TempDir Path other) throws Exception {
-    var content = new TestContent(other).theme("one", "two", "three", "four", "five", "six");
+    String[] all = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
+    new TestContent(other)
+        .theme(all)
+        .approve("one", "two", "three", "four", "five", "six", "eight", "nine", "ten");
+    // Three words in the first lesson, four in the second, and the rest in the next theme.
     Path file = other.resolve("themes/food.json");
     String json = Files.readString(file);
-    // Two words in each lesson.
-    for (String first : new String[] {"three", "five"}) {
-      String word = "{\"id\": \"" + first + "\"";
-      int place = json.indexOf(word);
-      json =
-          json.substring(0, json.lastIndexOf(",", place))
-              + "]}, {\"id\": \"food-"
-              + (first.equals("three") ? 2 : 3)
-              + "\", \"words\": ["
-              + json.substring(place);
-    }
-    Files.writeString(file, json);
-    content.approve("one", "three", "four", "five");
+    int second = json.indexOf("{\"id\": \"four\"");
+    int third = json.indexOf("{\"id\": \"eight\"");
+    Files.writeString(
+        file,
+        json.substring(0, json.lastIndexOf(",", second))
+            + "]}, {\"id\": \"food-2\", \"words\": ["
+            + json.substring(second, json.lastIndexOf(",", third))
+            + "]}]}");
+    Files.writeString(
+        other.resolve("themes/animals.json"),
+        """
+        {"id": "animals", "position": 2, "name": {"nb": "Dyr", "en": "Animals"},
+         "picture": "eight.jpg", "lessons": [{"id": "animals-1", "words": [
+        """
+            + json.substring(third));
     importContent(other, false);
 
-    mvc.perform(get("/api/lessons/food-3"))
-        .andExpect(jsonPath("$.words[*].id", contains("five")))
+    mvc.perform(get("/api/lessons/animals-1"))
+        .andExpect(jsonPath("$.words[*].id", contains("eight", "nine", "ten")))
         .andExpect(jsonPath("$.earlier", hasSize(2)))
-        .andExpect(jsonPath("$.earlier[0][*].id", contains("one")))
-        .andExpect(jsonPath("$.earlier[1][*].id", contains("three", "four")));
+        .andExpect(jsonPath("$.earlier[0][*].id", contains("one", "two", "three")))
+        .andExpect(jsonPath("$.earlier[1][*].id", contains("four", "five", "six")));
+    mvc.perform(get("/api/lessons/food-2")).andExpect(jsonPath("$.earlier", hasSize(1)));
     mvc.perform(get("/api/lessons/food-1")).andExpect(jsonPath("$.earlier", hasSize(0)));
   }
 

@@ -42,7 +42,7 @@ Each theme has two lessons of five words. Children read and write. A lesson star
 
 The questions come in a new random order each time, so that a child reads instead of remembering the way through:
 
-- Each word is asked about once before any of them comes again, and the same word never comes twice in a row.
+- Each word is asked about once before any of them comes again, and the same word never comes twice in a row, unless the child misses the very last question.
 - On the reading map, two of the words are asked about again in the other direction, and two words from earlier lessons come back. The first lesson has none, so it asks about four of its own again.
 - The wrong options for a word are always from the same lesson as the word, because words from different lessons can be too alike.
 

@@ -85,7 +85,14 @@ it('pairs: a wrong try can be put right, and is reported', async () => {
 
   await userEvent.click(tamil('sun'))
   await userEvent.click(picture('leaf'))
-  expect(screen.getByRole('status')).toHaveTextContent('Almost! Try another one.')
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Almost! latin-leaf means en-leaf. Try another one.',
+  )
+  expect(picture('leaf')).toHaveTextContent('✗')
+  const said = screen.getByRole('status').firstChild
+  await userEvent.click(picture('leaf'))
+  // The same mistake again is told again.
+  expect(screen.getByRole('status').firstChild).not.toBe(said)
   // The word is still chosen.
   expect(tamil('sun')).toHaveAttribute('aria-pressed', 'true')
   await userEvent.click(picture('sun'))

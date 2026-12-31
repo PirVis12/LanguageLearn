@@ -195,7 +195,7 @@ for (const [track, question] of [
 
       // Every button, in the order they are on the screen. The way out comes before the heading.
       await pressTab(page, true)
-      for (const button of await page.locator('button:enabled').all()) {
+      for (const button of await page.locator('main button:enabled').all()) {
         await expect(button).toBeFocused()
         await expect(button).toHaveCSS('outline-style', 'solid')
         await pressTab(page)

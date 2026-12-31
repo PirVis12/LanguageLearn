@@ -52,7 +52,8 @@ const nb = {
   matchPairs: 'Finn parene',
   matchPairsHow: 'Trykk på et ord og bildet som passer.',
   pairFound: (latin: string, meaning: string) => `Riktig! ${latin} betyr ${meaning}.`,
-  pairWrong: 'Nesten! Prøv en annen.',
+  pairWrong: (latin: string, meaning: string) =>
+    `Nesten! ${latin} betyr ${meaning}. Prøv en annen.`,
   allPairs: 'Du fant alle parene.',
   check: 'Sjekk',
   hint: 'Hint',
@@ -294,7 +295,7 @@ const en: Texts = {
   matchPairs: 'Find the pairs',
   matchPairsHow: 'Press a word and the picture that fits.',
   pairFound: (latin, meaning) => `Right! ${latin} means ${meaning}.`,
-  pairWrong: 'Almost! Try another one.',
+  pairWrong: (latin, meaning) => `Almost! ${latin} means ${meaning}. Try another one.`,
   allPairs: 'You found all the pairs.',
   check: 'Check',
   hint: 'Hint',

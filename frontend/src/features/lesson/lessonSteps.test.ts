@@ -78,6 +78,14 @@ describe('nextStep', () => {
     })
   })
 
+  it('finds an earlier place when the other question about the word is the last one', () => {
+    const [a, b, c] = start().steps
+    if (!a || !b || !c) throw new Error('missing steps')
+    const next = nextStep({ steps: [a, b, c, a], index: 0, mistakes: 0 }, false)
+
+    expect(next.steps.map((step) => step.word)).toEqual([a, b, a, c, a].map((step) => step.word))
+  })
+
   it('counts one mistake for an exercise about all the words, which does not come back', () => {
     const lesson = start({ ...once, together: [all] })
     const next = nextStep({ ...lesson, index: 5 }, false)

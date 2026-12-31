@@ -95,6 +95,15 @@ export function startLesson(
   return { steps, index: 0, mistakes: 0 }
 }
 
+/** After a few other steps if possible, and not next to another question about the same word. */
+function placeForRetry(steps: Step[], next: number, word: Word) {
+  const best = Math.min(next + RETRY_AFTER, steps.length)
+  const isFree = (place: number) => !isAbout(steps[place - 1], word) && !isAbout(steps[place], word)
+  for (let place = best; place <= steps.length; place++) if (isFree(place)) return place
+  for (let place = best - 1; place > next; place--) if (isFree(place)) return place
+  return steps.length
+}
+
 /**
  * Goes to the next step. A wrong answer brings the question back later, in a new order. The first
  * question about a word also teaches it, so a wrong answer there does not count as a mistake.
@@ -107,12 +116,10 @@ export function nextStep(state: LessonState, wasRight: boolean): LessonState {
 
   const { word } = step
   const steps = [...state.steps]
-  // Not next to another question about the same word.
-  let place = next.index + RETRY_AFTER
-  while (place < steps.length && (isAbout(steps[place - 1], word) || isAbout(steps[place], word))) {
-    place++
-  }
-  steps.splice(place, 0, { ...step, options: shuffle(step.options) })
+  steps.splice(placeForRetry(steps, next.index, word), 0, {
+    ...step,
+    options: shuffle(step.options),
+  })
   const seenBefore = state.steps.slice(0, state.index).some((before) => isAbout(before, word))
   return { ...next, steps, mistakes: state.mistakes + (seenBefore ? 1 : 0) }
 }

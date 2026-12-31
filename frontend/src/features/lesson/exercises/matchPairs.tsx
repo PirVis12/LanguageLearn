@@ -17,15 +17,18 @@ function MatchPairs({ options, onNext }: ExerciseProps) {
   const [chosen, setChosen] = useState<{ side: Side; id: string }>()
   const [found, setFound] = useState<string[]>([])
   const [missed, setMissed] = useState(false)
-  const [notice, setNotice] = useState<string>()
+  const [notice, setNotice] = useState('')
+  /** The last wrong try. The number makes the same one again look and sound new. */
+  const [wrong, setWrong] = useState<{ side: Side; id: string; tries: number }>()
   const done = found.length === options.length
 
   function press(side: Side, { id, latin, meaning }: Word) {
     if (found.includes(id)) return
+    setWrong(undefined)
     if (chosen?.side !== side) {
       if (!chosen) {
         setChosen({ side, id })
-        setNotice(undefined)
+        setNotice('')
       } else if (chosen.id === id) {
         setFound([...found, id])
         setChosen(undefined)
@@ -33,21 +36,23 @@ function MatchPairs({ options, onNext }: ExerciseProps) {
       } else {
         // The first choice stays, so the child only has to find another one for it.
         setMissed(true)
-        setNotice(t.pairWrong)
+        setWrong({ side, id, tries: (wrong?.tries ?? 0) + 1 })
+        setNotice(t.pairWrong(latin, meaning[language]))
       }
       return
     }
     setChosen(chosen.id === id ? undefined : { side, id })
-    setNotice(undefined)
+    setNotice('')
   }
 
   function button(side: Side, option: Word) {
     const isFound = found.includes(option.id)
+    const isWrong = wrong?.side === side && wrong.id === option.id
     return (
       <button
         key={option.id}
         type="button"
-        className={isFound ? styles.found : styles.option}
+        className={isFound ? styles.found : isWrong ? styles.mistake : styles.option}
         aria-pressed={chosen?.side === side && chosen.id === option.id}
         // Not disabled, because then somebody who uses a keyboard would lose their place.
         aria-disabled={isFound}
@@ -65,6 +70,11 @@ function MatchPairs({ options, onNext }: ExerciseProps) {
             ✓
           </span>
         )}
+        {isWrong && (
+          <span className={styles.wrongMark} aria-hidden="true">
+            ✗
+          </span>
+        )}
       </button>
     )
   }
@@ -72,14 +82,14 @@ function MatchPairs({ options, onNext }: ExerciseProps) {
   return (
     <StepLayout
       title={t.matchPairs}
-      prompt={<p>{t.matchPairsHow}</p>}
+      prompt={<p className={styles.how}>{t.matchPairsHow}</p>}
       answer={done ? 'right' : undefined}
       message={
         done ? (
           <Feedback word={t.allPairs} wasRight />
         ) : (
           <p role="status" className={styles.notice}>
-            {notice}
+            <span key={wrong?.tries}>{notice}</span>
           </p>
         )
       }
