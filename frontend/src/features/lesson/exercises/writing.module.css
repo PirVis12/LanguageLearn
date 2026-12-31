@@ -16,8 +16,9 @@
 
 .written span {
   position: relative;
-  /* A letter on its way passes in front of the tiles. */
+  /* A letter on its way passes in front of the tiles, but must not take a tap that is meant for them. */
   z-index: 1;
+  pointer-events: none;
 }
 
 .tiles {
