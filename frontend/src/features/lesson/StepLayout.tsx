@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { StepTitle } from './StepTitle'
 import styles from './StepLayout.module.css'
 import { Friend } from './world/Friend'
@@ -21,6 +21,14 @@ interface StepLayoutProps {
 const moods = { right: 'happy', wrong: 'kind' } as const
 
 export function StepLayout({ title, prompt, answer, children, message, button }: StepLayoutProps) {
+  const footer = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    // With large text the footer can be below the screen. Firefox does not scroll to the feedback
+    // that gets focus if a part of it is in view, and the main button is needed too.
+    if (answer) footer.current?.scrollIntoView({ block: 'nearest' })
+  }, [answer])
+
   return (
     <section className={styles.step}>
       <div className={styles.task} data-task>
@@ -32,7 +40,7 @@ export function StepLayout({ title, prompt, answer, children, message, button }:
         </div>
         {children}
       </div>
-      <div className={styles.footer} data-answer={answer}>
+      <div ref={footer} className={styles.footer} data-answer={answer}>
         <div className={styles.message}>{message}</div>
         {button}
       </div>

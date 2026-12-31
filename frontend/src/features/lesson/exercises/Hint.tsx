@@ -37,8 +37,11 @@ function Hint({ children }: { children: ReactNode }) {
   const text = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
+    if (!open) return
     // The button that had focus is gone.
-    if (open) text.current?.focus()
+    text.current?.focus()
+    // Firefox does not scroll to it if a part of it is in view.
+    text.current?.scrollIntoView({ block: 'nearest' })
   }, [open])
 
   if (open) {

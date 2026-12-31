@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { LOW_SCREENS, STEPS, answer, expectFocusInView } from './helpers'
 
 // These tests choose their own screen size, so they run once in each browser.
@@ -230,6 +230,69 @@ for (const [width, height] of [
     await expect(page.getByRole('button', { name: 'Sjekk' })).toBeInViewport({ ratio: 1 })
     // The page is higher than the screen, so this is because the panel stays in place.
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(height)
+  })
+}
+
+/** The buttons in the bottom panel of a lesson that lie on top of each other. */
+function overlappingButtons(page: Page) {
+  return page.locator('main [data-task] + div').evaluate((panel) => {
+    const buttons = [...panel.querySelectorAll('button')]
+    return buttons.flatMap((one, i) =>
+      buttons.slice(i + 1).flatMap((other) => {
+        const a = one.getBoundingClientRect()
+        const b = other.getBoundingClientRect()
+        const apart =
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+        return apart ? [] : [`${one.innerText} and ${other.innerText}`]
+      }),
+    )
+  })
+}
+
+for (const percent of [150, 200]) {
+  test(`the panel has room for text at ${percent}%`, async ({
+    playwright,
+    browserName,
+    baseURL,
+  }) => {
+    test.skip(browserName === 'webkit', 'Its text size can not be set from a test')
+    test.slow()
+    const size = (16 * percent) / 100
+    // The setting in the browser. A font size on the page would not change the media queries.
+    const browser = await playwright[browserName].launch(
+      browserName === 'firefox'
+        ? { firefoxUserPrefs: { 'font.size.variable.x-western': size } }
+        : { args: [`--blink-settings=defaultFontSize=${size}`] },
+    )
+    try {
+      const page = await browser.newPage({ baseURL: baseURL ?? '', locale: 'nb-NO' })
+      for (const track of ['read', 'write'] as const) {
+        await page.goto(`/${track}/lessons/test-1`)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const fontSize = await page.evaluate(
+          () => getComputedStyle(document.documentElement).fontSize,
+        )
+        expect(fontSize).toBe(`${size}px`)
+        for (const width of [600, 640, 768, 844, 1024]) {
+          await page.setViewportSize({ width, height: 768 })
+          expect.soft(await overlappingButtons(page), `${track}, ${width}`).toEqual([])
+        }
+      }
+      // Whole lessons take time, so only on the map with the long hints.
+      for (const [width, height] of [
+        // At 200%, just high enough for the panel to stay in place, and the hint takes the most lines.
+        [600, 970],
+        [844, 700],
+        [1024, 768],
+      ] as const) {
+        await test.step(`${width} x ${height}`, async () => {
+          await page.setViewportSize({ width, height })
+          await expectFocusInView(page, '/read/lessons/test-1', STEPS.read)
+        })
+      }
+    } finally {
+      await browser.close()
+    }
   })
 }
 

@@ -22,8 +22,8 @@
   color: var(--hibiscus);
 }
 
-/* On one line, so that the question above does not move. */
-@media (max-width: 599px) {
+/* On one line, so that the question above does not move. The same width as in StepLayout. */
+@media (max-width: 37.4375em) {
   .title {
     font-size: var(--text-m);
   }
