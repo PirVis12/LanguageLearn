@@ -52,10 +52,17 @@ it('letters that are alike keep the rest of the letter', () => {
 it('the harder exercise has four letters that do not belong, and never one that does', () => {
   const word = (tamil: string) => ({ tamil }) as Word
   for (let i = 0; i < 50; i++) {
-    const extra = manyExtraLetters(word('பால்'), [word('பால்'), word('abcdef')])
+    const extra = manyExtraLetters(word('பால்'), [word('பால்'), word('abcdef')], true)
     expect(new Set(extra).size).toBe(4)
     expect(extra).not.toContain('பா')
     expect(extra).not.toContain('ல்')
     expect(extra.filter((letter) => /[a-f]/.test(letter)).length).toBeGreaterThanOrEqual(1)
   }
+})
+
+it('letters that are alike are not used before they are approved', () => {
+  const word = (tamil: string) => ({ tamil }) as Word
+  const extra = manyExtraLetters(word('பால்'), [word('பால்'), word('abcdef')], false)
+  expect(extra).toHaveLength(4)
+  expect(extra.join('')).toMatch(/^[a-f]{4}$/)
 })

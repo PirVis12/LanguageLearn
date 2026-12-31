@@ -1,6 +1,6 @@
 import type { Word } from '../../../shared/api'
 import { shuffle } from '../lessonSteps'
-import { alikeTo } from './alike'
+import { ALIKE_APPROVED, alikeTo } from './alike'
 
 const segmenter = new Intl.Segmenter('ta', { granularity: 'grapheme' })
 
@@ -37,10 +37,15 @@ export function extraLetters(word: Word, options: Word[], count = EXTRA): string
   return shuffle([...others].filter((letter) => !own.includes(letter))).slice(0, count)
 }
 
-/** More letters, and some that are easy to mix up with those in the word. */
-export function manyExtraLetters(word: Word, options: Word[]): string[] {
+/** More letters, and when they are approved, some that are easy to mix up with those in the word. */
+export function manyExtraLetters(
+  word: Word,
+  options: Word[],
+  withAlike = ALIKE_APPROVED,
+): string[] {
   const own = lettersOf(word.tamil)
-  const alike = shuffle([...new Set(own.flatMap(alikeTo))].filter((one) => !own.includes(one)))
+  const similar = withAlike ? own.flatMap(alikeTo) : []
+  const alike = shuffle([...new Set(similar)].filter((one) => !own.includes(one)))
   const others = extraLetters(word, options, Infinity)
   const count = Math.max(EXTRA + 1, Math.min(MANY_EXTRA, MOST_LETTERS - own.length))
   return [...new Set([...alike.slice(0, MAX_ALIKE), ...others])].slice(0, count)

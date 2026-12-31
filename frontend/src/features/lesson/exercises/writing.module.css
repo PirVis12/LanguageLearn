@@ -34,8 +34,11 @@
 
 /* Room for the marks below the letters, also before they are there. */
 .withRemove .written {
+  min-width: 0;
   min-height: 4.75rem;
-  padding-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  line-height: 3.85rem;
+  overflow-wrap: anywhere;
 }
 
 /* A mark and a line as well as the colour. */
@@ -49,8 +52,8 @@
   left: 50%;
   color: var(--palm);
   content: '✓';
-  font-size: 1rem;
-  line-height: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1rem;
   transform: translateX(-50%);
 }
 
@@ -122,6 +125,7 @@
 
   .withRemove .written {
     min-height: 4rem;
+    line-height: 3.1rem;
   }
 
   .tiles {

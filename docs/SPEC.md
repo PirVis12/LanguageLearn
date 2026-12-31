@@ -39,7 +39,7 @@ Each theme has two lessons of five words. Children read and write. A lesson star
 2. **See the picture, choose the word:** one picture, three words.
 3. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
 4. **Find the pairs:** all the words of the lesson and their pictures on one screen. The child tries until every pair is found. Trying wrong counts as one wrong answer, however many times.
-5. **Write the word from memory:** as kind 3, but without the Latin spelling, and with four letters that do not belong, or three for the longest words. Some of them are easy to mix up with those in the word. The child can remove the last letter. After the answer, each letter is marked as right or wrong, with a sign as well as a colour.
+5. **Write the word from memory:** as kind 3, but without the Latin spelling, and with four letters that do not belong, or three for the longest words. Some of them can be easy to mix up with those in the word, but only after somebody who knows Tamil has approved that list. The child can remove the last letter. After the answer, each letter is marked as right or wrong, with a sign as well as a colour.
 
 The questions come in a new random order each time, so that a child reads instead of remembering the way through:
 
