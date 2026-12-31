@@ -6,6 +6,8 @@ export function StepTitle({ text }: { text: string }) {
 
   useEffect(() => {
     heading.current?.focus()
+    // Safari does not always scroll up to it from the bottom of the last question.
+    heading.current?.scrollIntoView({ block: 'nearest' })
   }, [])
 
   return (

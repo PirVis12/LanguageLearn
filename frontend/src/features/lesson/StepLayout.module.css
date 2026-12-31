@@ -15,6 +15,19 @@
   padding: var(--space-2) clamp(var(--space-3), 4vw, 4rem);
 }
 
+/*
+ * The room the footer takes, so that it does not cover the answer that gets focus. Not as
+ * scroll-padding on the page, which would also scroll when something in the footer gets focus.
+ */
+.task button {
+  scroll-margin-bottom: 8rem;
+}
+
+/* A long hint takes several lines. */
+.step:has([data-hint]) .task button {
+  scroll-margin-bottom: 13rem;
+}
+
 .leaving h1,
 .step h1 {
   padding: 0 var(--space-4);
@@ -141,6 +154,22 @@
 
   .message > button {
     width: 100%;
+  }
+
+  .task button {
+    scroll-margin-bottom: 11rem;
+  }
+}
+
+/* A very low screen, or a small one with large text. The footer would leave too little room. */
+@media (max-height: 20em), (max-width: 599px) and (max-height: 30em) {
+  .footer {
+    position: relative;
+  }
+
+  .task button,
+  .step:has([data-hint]) .task button {
+    scroll-margin-bottom: var(--space-3);
   }
 }
 
