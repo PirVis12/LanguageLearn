@@ -100,7 +100,7 @@ test('a child can answer a new question at once, while the old one slides out', 
   await expect(page.locator('body > [inert]')).toHaveCount(0)
 })
 
-for (const track of ['read', 'write']) {
+for (const track of ['read', 'write'] as const) {
   test(`nothing moves in a lesson on the ${track} map with less motion`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`/${track}/lessons/test-1`)
@@ -108,7 +108,7 @@ for (const track of ['read', 'write']) {
       expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
       await expect(page.locator('body > [inert]')).toHaveCount(0)
     }
-    for (let step = 0; step < STEPS; step++) {
+    for (let step = 0; step < STEPS[track]; step++) {
       await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
       await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
       await still()
@@ -149,7 +149,7 @@ test('a place on the map reacts, and can do it again', async ({ page }) => {
 
 test('the next lesson opens in front of the child, but only once', async ({ page }) => {
   await page.goto('/read/lessons/test-1')
-  for (let step = 0; step < STEPS; step++) {
+  for (let step = 0; step < STEPS.read; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
     await page.getByRole('button', { name: 'Videre' }).click()

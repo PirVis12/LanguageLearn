@@ -33,12 +33,18 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. Children read, write and translate. A lesson starts with a question at once, and asks about each word twice, so it has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, and only use kind 3. The kinds are:
+Each theme has two lessons of five words. Children read and write. A lesson starts with a question at once, and has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, and only use kind 3, twice for each word. The kinds are:
 
 1. **Read the word, choose the picture:** one word, three pictures.
 2. **See the picture, choose the word:** one picture, three words.
 3. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
-4. **Translate from Tamil:** one Tamil word, three meanings in Norwegian or English. The child chooses instead of typing, so spelling mistakes do not count as wrong.
+4. **Find the pairs:** all the words of the lesson and their pictures on one screen. The child tries until every pair is found. Trying wrong counts as one wrong answer, however many times.
+
+The questions come in a new random order each time, so that a child reads instead of remembering the way through:
+
+- Each word is asked about once before any of them comes again, and the same word never comes twice in a row.
+- On the reading map, two of the words are asked about again in the other direction, and two words from earlier lessons come back. The first lesson has none, so it asks about four of its own again.
+- The wrong options for a word are always from the same lesson as the word, because words from different lessons can be too alike.
 
 - A wrong answer shows the right one kindly, and the word returns later in the lesson. There are no lives and no timers.
 - Questions have a hint button. When the child has to know the meaning, the hint describes the word in Tamil. When the child has to find or write the word, it shows how the word starts, unless that would be the whole word. Hints cost no stars.

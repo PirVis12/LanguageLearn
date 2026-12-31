@@ -2,18 +2,25 @@ import type { Track } from '../../shared/track'
 import type { Exercise } from './exercises/exercise'
 import { buildWord } from './exercises/buildWord'
 import { chooseWord } from './exercises/chooseWord'
+import { matchPairs } from './exercises/matchPairs'
 import { readWord } from './exercises/readWord'
-import { translate } from './exercises/translate'
+
+export interface LessonPlan {
+  /** The words take turns between these. A word that is asked about again gets the next one. */
+  exercises: Exercise[]
+  /** How many of the words are asked about a second time. */
+  again: number
+  /** About all the words at once, after each of them has been asked about. */
+  together: Exercise[]
+  /** How many words from earlier lessons come back. If there are fewer, `again` is higher. */
+  earlier: number
+}
 
 /**
  * What a lesson consists of on each map. The reading map never asks the child to write, and the
- * writing map asks for nothing else.
- *
- * Each round asks about every word once, and the words take turns between the exercises in that
- * round. So a lesson has one question per word in each round, and another exercise in a round does
- * not make it longer. The first round keeps the order of the words, and later ones mix it.
+ * writing map asks for nothing else. With five words, both have ten questions.
  */
-export const lessonPlans: Record<Track, Exercise[][]> = {
-  read: [[readWord], [chooseWord, translate]],
-  write: [[buildWord], [buildWord]],
+export const lessonPlans: Record<Track, LessonPlan> = {
+  read: { exercises: [readWord, chooseWord], again: 2, together: [matchPairs], earlier: 2 },
+  write: { exercises: [buildWord], again: 5, together: [], earlier: 0 },
 }

@@ -6,8 +6,11 @@ export async function expectAccessible(page: Page) {
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
 }
 
-/** The test lessons have three words, and ask about each of them twice. */
-export const STEPS = 6
+/**
+ * The questions in lesson test-1, which has three words. Each is asked about twice, and the reading
+ * map also has the pairs.
+ */
+export const STEPS = { read: 7, write: 6 }
 
 /** Does one step of a lesson right. */
 export async function answer(
@@ -16,12 +19,18 @@ export async function answer(
   press: (button: Locator) => Promise<void> = (button) => button.click(),
 ) {
   const word = page.locator('main [lang=ta]').first()
-  if (title === 'Hva betyr ordet?' || title === 'Oversett til norsk') {
+  if (title === 'Hva betyr ordet?') {
     const tamil = await word.innerText()
     await press(page.getByRole('button', { name: tamil.replace('ta-', 'nb-') }))
   } else if (title === 'Hvilket ord passer?') {
     const meaning = (await page.getByRole('img', { name: /^nb-/ }).getAttribute('alt')) ?? ''
     await press(page.getByRole('button', { name: meaning.replace('nb-', 'ta-') }))
+  } else if (title === 'Finn parene') {
+    for (const tamil of await page.locator('[data-task] [lang=ta]').allInnerTexts()) {
+      const name = new RegExp(`${tamil.replace('ta-', '(ta|nb)-')}\\b`)
+      for (const button of await page.getByRole('button', { name }).all()) await press(button)
+    }
+    await expect(page.getByText('Du fant alle parene.')).toBeVisible()
   } else {
     expect(title).toBe('Skriv ordet på tamil')
     const id = /nb-(\w+)/.exec(await page.locator('section').innerText())?.[1] ?? ''

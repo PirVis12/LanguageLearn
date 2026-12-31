@@ -35,7 +35,7 @@ it('an unapproved word is marked in every exercise', async () => {
     hint: null,
     approved: id !== 'leaf',
   }))
-  const lesson = { id: 'food-1', themeId: 'food', words }
+  const lesson = { id: 'food-1', themeId: 'food', words, earlier: [] }
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(lesson)))
   render(
     <MemoryRouter initialEntries={['/write/lessons/food-1']}>

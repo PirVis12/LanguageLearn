@@ -5,8 +5,8 @@ import type { Word } from '../../../shared/api'
 import { texts } from '../../../shared/texts'
 import { buildWord } from './buildWord'
 import { chooseWord } from './chooseWord'
+import { matchPairs } from './matchPairs'
 import { readWord } from './readWord'
-import { translate } from './translate'
 
 function word(id: string): Word {
   return {
@@ -76,26 +76,38 @@ it('building: extra letters come from the other words', () => {
   expect(screen.getAllByRole('button', { pressed: false })).toHaveLength('ta-sun'.length + 2)
 })
 
-it("translating: the options are words in the child's language", async () => {
+it('pairs: a wrong try can be put right, and is reported', async () => {
   const onNext = vi.fn()
-  render(<translate.View word={sun} options={options} onNext={onNext} />)
+  render(<matchPairs.View word={sun} options={options} onNext={onNext} />)
+  const tamil = (id: string) => screen.getByRole('button', { name: new RegExp(`ta-${id}`) })
+  const picture = (id: string) => screen.getByRole('button', { name: new RegExp(`en-${id}`) })
+  const next = screen.getByRole('button', { name: 'Next' })
 
-  expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-    'en-leaf',
-    'en-sun',
-    'en-wave',
-    'Next',
-  ])
-  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-  await userEvent.click(screen.getByRole('button', { name: 'en-sun' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await userEvent.click(tamil('sun'))
+  await userEvent.click(picture('leaf'))
+  expect(screen.getByRole('status')).toHaveTextContent('Almost! Try another one.')
+  // The word is still chosen.
+  expect(tamil('sun')).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(picture('sun'))
+  expect(screen.getByRole('status')).toHaveTextContent('Right! latin-sun means en-sun.')
+  expect(tamil('sun')).toHaveAttribute('aria-disabled', 'true')
 
-  expect(onNext).toHaveBeenCalledExactlyOnceWith(true)
+  // Also from the picture to the word, and after changing one's mind.
+  await userEvent.click(picture('leaf'))
+  await userEvent.click(picture('wave'))
+  await userEvent.click(tamil('wave'))
+  expect(next).toBeDisabled()
+  await userEvent.click(tamil('leaf'))
+  await userEvent.click(picture('leaf'))
+
+  expect(screen.getByText('You found all the pairs.')).toBeInTheDocument()
+  await userEvent.click(next)
+  expect(onNext).toHaveBeenCalledExactlyOnceWith(false)
 })
 
 it('a hint opens on request, and an unapproved one says so', async () => {
   const hinted = { ...sun, hint: { tamil: 'clue', latin: 'latin-clue', approved: false } }
-  render(<translate.View word={hinted} options={options} onNext={vi.fn()} />)
+  render(<readWord.View word={hinted} options={options} onNext={vi.fn()} />)
 
   expect(screen.queryByText('clue')).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Hint' }))

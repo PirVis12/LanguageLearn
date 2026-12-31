@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Word } from '../../shared/api'
 import type { Exercise } from './exercises/exercise'
+import type { LessonPlan } from './lessonPlan'
 import { nextStep, starsFor, startLesson } from './lessonSteps'
 
 function word(id: string): Word {
@@ -16,32 +17,16 @@ function word(id: string): Word {
 }
 
 const View = () => null
-const show: Exercise = { id: 'show', optionCount: 0, View }
 const ask: Exercise = { id: 'ask', optionCount: 3, View }
+const all: Exercise = { id: 'all', optionCount: 'all', View }
 
 const words = ['a', 'b', 'c', 'd', 'e'].map((id) => word(id))
+const once: LessonPlan = { exercises: [ask], again: 0, together: [], earlier: 0 }
+const start = (plan = once, own = words) => startLesson({ words: own, earlier: [] }, plan)
 
 describe('startLesson', () => {
-  it('gives each word one exercise in every round, and takes turns between the exercises', () => {
-    const { steps } = startLesson(words, [[show, ask], [show]])
-
-    expect(steps.slice(0, 5).map((step) => `${step.word.id} ${step.exercise.id}`)).toEqual([
-      'a show',
-      'b ask',
-      'c show',
-      'd ask',
-      'e show',
-    ])
-    expect(
-      steps
-        .slice(5)
-        .map((step) => step.word.id)
-        .sort(),
-    ).toEqual(['a', 'b', 'c', 'd', 'e'])
-  })
-
   it('offers different options that include the answer', () => {
-    const { steps } = startLesson(words, [[ask]])
+    const { steps } = start()
 
     expect(steps).toHaveLength(5)
     for (const step of steps) {
@@ -51,40 +36,57 @@ describe('startLesson', () => {
   })
 
   it('leaves out an exercise when there are too few words', () => {
-    const { steps } = startLesson(words.slice(0, 2), [[show], [ask]])
-
-    expect(steps.map((step) => step.exercise)).toEqual([show, show])
+    expect(start({ ...once, together: [all] }, words.slice(0, 2)).steps).toEqual([])
   })
 })
 
 describe('nextStep', () => {
   it('goes on after a right answer', () => {
-    const start = startLesson(words, [[ask]])
+    const lesson = start()
 
-    expect(nextStep(start, true)).toEqual({ ...start, index: 1 })
+    expect(nextStep(lesson, true)).toEqual({ ...lesson, index: 1 })
   })
 
   it('brings a missed question back after two other steps', () => {
-    const start = startLesson(words, [[ask]])
-    const next = nextStep(start, false)
+    const lesson = start()
+    const next = nextStep(lesson, false)
 
     expect(next.steps).toHaveLength(6)
-    expect(next.steps[3]?.word).toBe(start.steps[0]?.word)
-    expect(new Set(next.steps[3]?.options)).toEqual(new Set(start.steps[0]?.options))
+    expect(next.steps[3]?.word).toBe(lesson.steps[0]?.word)
+    expect(new Set(next.steps[3]?.options)).toEqual(new Set(lesson.steps[0]?.options))
   })
 
   it('counts a mistake only when the word has been in the lesson before', () => {
-    const start = startLesson(words, [[ask]])
-    const guessed = nextStep(start, false)
+    const lesson = start()
+    const guessed = nextStep(lesson, false)
     expect(guessed.mistakes).toBe(0)
 
     const again = nextStep(nextStep(guessed, true), true)
-    expect(again.steps[again.index]?.word).toBe(start.steps[0]?.word)
+    expect(again.steps[again.index]?.word).toBe(lesson.steps[0]?.word)
     expect(nextStep(again, false).mistakes).toBe(1)
   })
 
+  it('does not bring it back next to another question about the same word', () => {
+    const [a, b, c, d] = start().steps
+    if (!a || !b || !c || !d) throw new Error('missing steps')
+    const next = nextStep({ steps: [a, b, c, a, d, b, c], index: 0, mistakes: 0 }, false)
+
+    const order = next.steps.map((step) => step.word)
+    expect(order).toHaveLength(8)
+    order.forEach((one, index) => {
+      expect(one).not.toBe(order[index + 1])
+    })
+  })
+
+  it('counts one mistake for an exercise about all the words, which does not come back', () => {
+    const lesson = start({ ...once, together: [all] })
+    const next = nextStep({ ...lesson, index: 5 }, false)
+
+    expect(next).toEqual({ ...lesson, index: 6, mistakes: 1 })
+  })
+
   it('brings a missed question back even when it was the last step', () => {
-    const last = { ...startLesson(words, [[ask]]), index: 4 }
+    const last = { ...start(), index: 4 }
     const next = nextStep(last, false)
 
     expect(next.steps[next.index]?.word).toBe(last.steps[4]?.word)

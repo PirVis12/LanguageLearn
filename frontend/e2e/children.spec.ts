@@ -26,7 +26,7 @@ async function addChild(page: Page, nickname: string, animal: string) {
 
 async function takeLesson(page: Page) {
   await page.goto('/read/lessons/test-1')
-  for (let step = 0; step < STEPS; step++) {
+  for (let step = 0; step < STEPS.read; step++) {
     await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
     await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
     await page.getByRole('button', { name: 'Videre' }).click()

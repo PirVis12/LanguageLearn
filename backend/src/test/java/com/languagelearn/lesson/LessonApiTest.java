@@ -16,6 +16,7 @@ import com.languagelearn.content.ContentImporter;
 import com.languagelearn.content.ContentProperties;
 import com.languagelearn.content.TestContent;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +87,34 @@ class LessonApiTest {
         .andExpect(jsonPath("$.words[0].tamil").value("tamil-one"))
         .andExpect(jsonPath("$.words[0].meaning.en").value("en-one"))
         .andExpect(jsonPath("$.words[0].approved").value(true));
+  }
+
+  @Test
+  void aLessonHasTheApprovedWordsOfTheLessonsBeforeIt(@TempDir Path other) throws Exception {
+    var content = new TestContent(other).theme("one", "two", "three", "four", "five", "six");
+    Path file = other.resolve("themes/food.json");
+    String json = Files.readString(file);
+    // Two words in each lesson.
+    for (String first : new String[] {"three", "five"}) {
+      String word = "{\"id\": \"" + first + "\"";
+      int place = json.indexOf(word);
+      json =
+          json.substring(0, json.lastIndexOf(",", place))
+              + "]}, {\"id\": \"food-"
+              + (first.equals("three") ? 2 : 3)
+              + "\", \"words\": ["
+              + json.substring(place);
+    }
+    Files.writeString(file, json);
+    content.approve("one", "three", "four", "five");
+    importContent(other, false);
+
+    mvc.perform(get("/api/lessons/food-3"))
+        .andExpect(jsonPath("$.words[*].id", contains("five")))
+        .andExpect(jsonPath("$.earlier", hasSize(2)))
+        .andExpect(jsonPath("$.earlier[0][*].id", contains("one")))
+        .andExpect(jsonPath("$.earlier[1][*].id", contains("three", "four")));
+    mvc.perform(get("/api/lessons/food-1")).andExpect(jsonPath("$.earlier", hasSize(0)));
   }
 
   @Test

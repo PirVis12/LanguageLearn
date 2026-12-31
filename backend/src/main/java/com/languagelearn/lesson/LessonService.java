@@ -31,7 +31,7 @@ public class LessonService {
   public LessonResponse findLesson(String id) {
     return lessons
         .findWithWordsById(id)
-        .map(LessonResponse::from)
+        .map(lesson -> LessonResponse.from(lesson, lessons.findAllBefore(id)))
         .orElseThrow(() -> new LessonNotFoundException(id));
   }
 }
