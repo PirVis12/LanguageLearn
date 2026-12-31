@@ -15,6 +15,7 @@
 }
 
 .bar a {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: var(--touch);
@@ -30,4 +31,17 @@
 /* What fills the screen, or stays at the top of it, makes room for the bar. */
 :global(:root):has(.bar) {
   --preview-bar: 3.75rem;
+}
+
+/* With large text on a small screen the bar needs more lines, so it scrolls away with the page. */
+@media (max-width: 21em) {
+  .bar {
+    position: static;
+    height: auto;
+    padding-block: var(--space-2);
+  }
+
+  :global(:root):has(.bar) {
+    --preview-bar: 0rem;
+  }
 }

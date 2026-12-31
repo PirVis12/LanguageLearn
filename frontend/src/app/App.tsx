@@ -9,6 +9,7 @@ import { LandingPage } from '../features/landing/LandingPage'
 import { LessonPage } from '../features/lesson/LessonPage'
 import { PlayerGate } from '../features/players/PlayerGate'
 import { ThemesPage } from '../features/themes/ThemesPage'
+import { usePlay } from '../features/progress/play'
 import { APP_NAME } from '../shared/appName'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
 import { Message } from '../shared/Message'
@@ -74,11 +75,13 @@ function NotFound() {
 }
 
 function WithHeader() {
-  const onMap = toTrack(useParams().track) !== undefined
+  const track = toTrack(useParams().track)
+  const { looking, mapPath } = usePlay()
   return (
     <>
       <header className={styles.header}>
-        <Link to="/" className={styles.home}>
+        {/* The front page leads to the real map, where stars are saved. */}
+        <Link to={looking && track ? mapPath(track) : '/'} className={styles.home}>
           <img src="/elephant.svg" alt="" width="62" height="56" />
           <span>
             <span lang="ta" className={styles.name}>
@@ -87,7 +90,7 @@ function WithHeader() {
             <span className={styles.latin}>{APP_NAME.latin}</span>
           </span>
         </Link>
-        {onMap && <MapSwitch />}
+        {track && <MapSwitch />}
         <LanguageSwitch />
       </header>
       <main>

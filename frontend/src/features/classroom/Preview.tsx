@@ -17,12 +17,7 @@ export function Preview() {
       <PlayContext value={lookingOnly}>
         <aside className={styles.bar} aria-label={t.classroom.preview.title}>
           <p>{t.classroom.preview.looking}</p>
-          <Link
-            to="/classrooms"
-            aria-label={`${t.classroom.preview.back}: ${t.classroom.toClassrooms}`}
-          >
-            {t.classroom.preview.back}
-          </Link>
+          <Link to="/classrooms">{t.classroom.preview.back}</Link>
         </aside>
         <Outlet />
       </PlayContext>

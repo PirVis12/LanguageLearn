@@ -54,7 +54,7 @@ function open(address: string) {
   )
 }
 
-const looking = 'You see it as a child. No stars are saved.'
+const looking = 'Preview. No stars are saved.'
 
 it('a teacher gets from the classrooms to both maps with every level open, and back', async () => {
   open('/classrooms')
@@ -66,6 +66,14 @@ it('a teacher gets from the classrooms to both maps with every level open, and b
   expect(screen.getByText(looking)).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
 
+  // Nothing here leads to the real map, where stars would be saved without the teacher knowing.
+  expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+    '/classrooms',
+    '/preview/read',
+    '/preview/read',
+    '/preview/write',
+  ])
+
   await userEvent.click(screen.getByRole('link', { name: 'Write' }))
   expect(
     await screen.findByRole('heading', { name: 'What do you want to write?' }),
@@ -73,7 +81,7 @@ it('a teacher gets from the classrooms to both maps with every level open, and b
   expect(screen.getByRole('button', { name: 'Food, Lesson 3' })).toBeInTheDocument()
   expect(screen.getByText(looking)).toBeInTheDocument()
 
-  await userEvent.click(screen.getByRole('link', { name: 'Back: My classrooms' }))
+  await userEvent.click(screen.getByRole('link', { name: 'To classrooms' }))
   expect(await screen.findByRole('heading', { name: 'My classrooms' })).toBeInTheDocument()
   expect(screen.queryByText(looking)).not.toBeInTheDocument()
 })

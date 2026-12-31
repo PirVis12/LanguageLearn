@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* The bar in the preview stays at the top, and must not hide what gets focus. */
+html {
+  scroll-padding-top: var(--preview-bar);
+}
+
 body {
   margin: 0;
   background: var(--sand);

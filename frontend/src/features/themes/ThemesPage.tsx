@@ -202,17 +202,18 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         )}
       </div>
       <SavingLater className={styles.saving} />
-      <div className={styles.footer}>
-        <Link to="/credits" className={styles.credits}>
-          {t.credits}
-        </Link>
-        <Link to="/account" className={styles.credits}>
-          {t.account.title}
-        </Link>
-        {!looking && hasProgress() && (
-          <DeleteProgress nickname={player?.nickname} onDeleted={showDeleted} />
-        )}
-      </div>
+      {/* A teacher who looks has only one way out, in the bar at the top. */}
+      {!looking && (
+        <div className={styles.footer}>
+          <Link to="/credits" className={styles.credits}>
+            {t.credits}
+          </Link>
+          <Link to="/account" className={styles.credits}>
+            {t.account.title}
+          </Link>
+          {hasProgress() && <DeleteProgress nickname={player?.nickname} onDeleted={showDeleted} />}
+        </div>
+      )}
     </>
   )
 }

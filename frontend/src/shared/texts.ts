@@ -222,8 +222,8 @@ const nb = {
     preview: {
       title: 'Se som barn',
       about: 'Prøv alle leksjonene slik elevene ser dem. Alt er åpent, og ingen stjerner lagres.',
-      looking: 'Du ser det som et barn. Ingen stjerner lagres.',
-      back: 'Tilbake',
+      looking: 'Forhåndsvisning. Ingen stjerner lagres.',
+      back: 'Til klasserom',
     },
     progress: {
       title: 'Slik går det',
@@ -474,8 +474,8 @@ const en: Texts = {
       title: 'See it as a child',
       about:
         'Try all the lessons as your pupils see them. Everything is open, and no stars are saved.',
-      looking: 'You see it as a child. No stars are saved.',
-      back: 'Back',
+      looking: 'Preview. No stars are saved.',
+      back: 'To classrooms',
     },
     progress: {
       title: 'How it is going',

@@ -171,7 +171,7 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
   await page.keyboard.press('Enter')
   await page.getByRole('link', { name: 'Se som barn' }).click()
 
-  const bar = page.getByText('Du ser det som et barn. Ingen stjerner lagres.')
+  const bar = page.getByText('Forhåndsvisning. Ingen stjerner lagres.')
   const open = page.getByRole('button', { name: 'Prøve, Leksjon 2', exact: true })
   const original = page.viewportSize()
   for (const [width, height] of [
@@ -186,6 +186,19 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
     await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThan(width + 1)
   }
+  // The bar must not hide what gets focus after the page has been scrolled.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.evaluate(() => {
+    window.scrollTo(0, 400)
+  })
+  const reading = page.getByRole('link', { name: 'Lese' })
+  await reading.focus()
+  await expect
+    .poll(async () => {
+      const [link, above] = [await reading.boundingBox(), await bar.boundingBox()]
+      return link && above ? link.y - (above.y + above.height) : -1
+    })
+    .toBeGreaterThanOrEqual(0)
   if (original) await page.setViewportSize(original)
   await expectAccessible(page)
   await page.getByRole('link', { name: 'Skrive' }).click()
@@ -193,6 +206,8 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
   await expect(open).toBeVisible()
   await page.getByRole('link', { name: 'Lese' }).click()
 
+  // A phone where the browser takes some of the height.
+  if (original?.width === 360) await page.setViewportSize({ width: 390, height: 664 })
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL('/preview/read/lessons/test-1')
   for (let step = 0; step < STEPS.read; step++) {
@@ -214,7 +229,7 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
   await expect(page.getByRole('status')).toContainText('Leksjon 2')
   await expect(page.getByRole('status')).not.toContainText('Ny leksjon')
 
-  await page.getByRole('link', { name: 'Tilbake: Mine klasserom' }).click()
+  await page.getByRole('link', { name: 'Til klasserom' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Mine klasserom' })).toBeFocused()
   await expect(bar).toHaveCount(0)
 
