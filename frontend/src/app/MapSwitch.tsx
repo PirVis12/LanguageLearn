@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
+import { usePlay } from '../features/progress/play'
 import { useLanguage } from '../shared/language'
 import { tracks, type Track } from '../shared/track'
 import styles from './MapSwitch.module.css'
@@ -15,10 +16,11 @@ const icons: Record<Track, ReactNode> = {
 
 export function MapSwitch() {
   const { t } = useLanguage()
+  const { mapPath } = usePlay()
   return (
     <nav aria-label={t.chooseMap} className={styles.maps}>
       {tracks.map((track) => (
-        <NavLink key={track} to={`/${track}`}>
+        <NavLink key={track} to={mapPath(track)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             {icons[track]}
           </svg>

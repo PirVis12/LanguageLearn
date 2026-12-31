@@ -1,19 +1,19 @@
 .sizes {
   /* The size of every picture in a lesson. Large, but everything fits without scrolling. */
-  --pic: min(26vw, 32vh, 26rem);
+  --pic: min(26vw, 32vh - var(--preview-bar), 26rem);
 }
 
 .lesson {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--preview-bar));
+  min-height: calc(100dvh - var(--preview-bar));
   overflow-x: clip;
 }
 
 @media (max-width: 799px) {
   .sizes {
-    --pic: min(40vw, 18.5vh);
+    --pic: min(40vw, 18.5vh - 0.5 * var(--preview-bar));
   }
 }
 

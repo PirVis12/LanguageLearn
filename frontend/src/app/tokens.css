@@ -64,4 +64,6 @@
   /* Also in map/layout.ts, which gives the map the rest of the screen. */
   --header: 5rem;
   --start-bar: 6rem;
+  /* Above the page when a teacher sees it as a child, and then 3.75rem. See Preview.module.css. */
+  --preview-bar: 0rem;
 }

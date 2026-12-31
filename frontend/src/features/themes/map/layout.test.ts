@@ -44,3 +44,9 @@ it('an upright window gets the tall map, because its header has two rows', () =>
   expect(wideMapHeight(900, 1000)).toBeNull()
   expect(wideMapHeight(1000, 900)).toBe(724)
 })
+
+it('a bar above the page makes the map lower, but never changes which map it is', () => {
+  expect(wideMapHeight(1000, 900, 60)).toBe(664)
+  expect(wideMapHeight(900, 890, 60)).toBe(654)
+  expect(wideMapHeight(360, 740, 60)).toBeNull()
+})

@@ -5,7 +5,7 @@ import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import type { Track } from '../../shared/track'
 import { useLoad } from '../../shared/useLoad'
-import { loadProgress, saveResult } from '../progress/progress'
+import { usePlay } from '../progress/play'
 import { STARS_TO_UNLOCK } from '../progress/unlock'
 import { DoneStep } from './DoneStep'
 import styles from './LessonPage.module.css'
@@ -28,7 +28,8 @@ interface LessonProps {
 function LoadedLesson({ track, lessonId }: LessonProps) {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const toMap = () => void navigate(`/${track}`)
+  const { mapPath } = usePlay()
+  const toMap = () => void navigate(mapPath(track))
   const lesson = useLoad((signal) => getLesson(lessonId, signal))
 
   if (lesson.status === 'loading') return <Message text={t.loading} />
@@ -62,6 +63,7 @@ function reduce(state: LessonState, action: Action): LessonState {
 function RunningLesson({ track, lessonId, lesson }: LessonProps & { lesson: Lesson }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const { mapPath, load, save } = usePlay()
   const [state, dispatch] = useReducer(reduce, lesson, (initial) =>
     startLesson(initial, lessonPlans[track]),
   )
@@ -73,22 +75,23 @@ function RunningLesson({ track, lessonId, lesson }: LessonProps & { lesson: Less
     const after = nextStep(state, wasRight)
     if (after.index === after.steps.length) {
       const stars = starsFor(after.mistakes)
-      const before = loadProgress(track)[lessonId]?.stars ?? 0
+      const before = load(track)[lessonId]?.stars ?? 0
       if (before < STARS_TO_UNLOCK && stars >= STARS_TO_UNLOCK) setOpened(true)
-      saveResult(track, lessonId, stars)
+      save(track, lessonId, stars)
     }
     slideAway(screen.current)
     dispatch({ type: 'next', wasRight })
   }
 
   // The map starts from here. The elephant walks on, and opens the next lesson if this was enough.
-  const toMap = () => void navigate(`/${track}`, { state: { from: lessonId, opened } })
+  const toMap = () => void navigate(mapPath(track), { state: { from: lessonId, opened } })
 
   if (!step) {
+    const stars = starsFor(state.mistakes)
     return (
       <DoneStep
-        canGoOn={(loadProgress(track)[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
-        stars={starsFor(state.mistakes)}
+        canGoOn={Math.max(stars, load(track)[lessonId]?.stars ?? 0) >= STARS_TO_UNLOCK}
+        stars={stars}
         wordCount={lesson.words.length}
         onAgain={() => {
           dispatch({ type: 'restart', lesson, track })

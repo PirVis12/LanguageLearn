@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
+import { usePlay } from '../progress/play'
 import { hasCopy, sync } from '../progress/childCopy'
 import { usePlayers } from './players'
 import { WhoPlays } from './WhoPlays'
@@ -9,7 +10,9 @@ import { WhoPlays } from './WhoPlays'
 export function PlayerGate({ children }: { children: ReactNode }) {
   const { t } = useLanguage()
   const { status, list, player } = usePlayers()
+  const { looking } = usePlay()
 
+  if (looking) return children
   if (status === 'loading') return <Message text={t.loading} />
   if (list.length > 0 && !player) return <WhoPlays />
   if (player) {

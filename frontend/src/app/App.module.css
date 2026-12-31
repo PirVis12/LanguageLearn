@@ -50,17 +50,17 @@
 @media (max-width: 799px) and (min-height: 536px), (orientation: portrait) and (min-height: 536px) {
   .header:has(nav) {
     position: sticky;
-    top: calc(-1 * (var(--touch) + var(--space-2)));
+    top: calc(var(--preview-bar) - var(--touch) - var(--space-2));
     z-index: 3;
   }
 
   .header:has(nav):has(:focus-visible) {
-    top: 0;
+    top: var(--preview-bar);
   }
 
   /* So that the header and the start bar do not cover what gets focus. */
   :global(html):has(.header nav) {
-    scroll-padding-block: 6rem 7rem;
+    scroll-padding-block: calc(6rem + var(--preview-bar)) 7rem;
   }
 }
 
