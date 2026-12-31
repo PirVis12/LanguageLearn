@@ -84,6 +84,9 @@ function canSeeFocus() {
   return seen ? 'seen' : `covered: ${element.textContent || element.outerHTML}`
 }
 
+/** All of it, except for a part of a pixel that is lost when the page scrolls. */
+const WHOLE = { ratio: 0.99 }
+
 /** Takes a whole lesson, and goes through every answer of each step with the keyboard, both ways. */
 export async function expectFocusInView(page: Page, path: string, steps: number) {
   // Otherwise the answers may still be on their way in from the side.
@@ -119,6 +122,7 @@ export async function expectFocusInView(page: Page, path: string, steps: number)
     if (hasHint) {
       await pressWithKeyboard(page, hint)
       await expect(page.locator('[data-hint]')).toBeFocused()
+      await expect(page.locator('[data-hint]')).toBeInViewport(WHOLE)
     }
     // Without a hint, the last answer still has focus.
     for (const button of answers.reverse().slice(hasHint ? 0 : 1)) {
@@ -127,6 +131,10 @@ export async function expectFocusInView(page: Page, path: string, steps: number)
       await expectSeen(hasHint ? 'backwards with a hint' : 'backwards')
     }
     await answer(page, title)
-    await page.getByRole('button', { name: 'Videre' }).click()
+    // Before the click, which would scroll to the button.
+    const next = page.getByRole('button', { name: 'Videre' })
+    await expect(page.locator('[data-answer] [tabindex="-1"]')).toBeInViewport(WHOLE)
+    await expect(next).toBeInViewport(WHOLE)
+    await next.click()
   }
 }
