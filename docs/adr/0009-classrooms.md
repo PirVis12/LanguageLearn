@@ -1,6 +1,6 @@
 # 9. Classrooms, where a parent lets a teacher follow a child
 
-**Status:** Draft, waiting for the owner's approval.
+**Status:** Approved by the owner 2026-12-31.
 
 **Context:** A teacher who tried the app wants to follow the progress of the class and give it tasks of their own. Until now, only the adult who owns an account can see anything about its children, and all content comes from files that the owner approves.
 

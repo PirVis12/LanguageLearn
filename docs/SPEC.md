@@ -1,6 +1,6 @@
 # Tamil learning app: specification
 
-Status: approved 2026-12-29. F12 to F15, and what the rules say about teachers, are a draft. The app is called தமிழ்லிங்கோ (Tamizhlingo). The repository keeps its first name, LanguageLearn.
+Status: approved 2026-12-29. F12 to F15 were added 2026-12-31, and are being built. The app is called தமிழ்லிங்கோ (Tamizhlingo). The repository keeps its first name, LanguageLearn.
 
 ## Problem
 
@@ -142,9 +142,9 @@ On the server:
 - **Account:** username, hashed password, date created
 - **Child:** account, nickname, animal
 - **Result:** child, map, lesson id, best stars, date finished
-- **Classroom** (draft): account of the teacher, name, code, date created
-- **Pupil** (draft): classroom, child, and whether the teacher has accepted
-- **Class level and its words** (draft): classroom, name, order, whether the class sees it, and the same about each word as above, without hints
+- **Classroom**: account of the teacher, name, code, date created
+- **Pupil**: classroom, child, and whether the teacher has accepted
+- **Class level and its words** (not built yet): classroom, name, order, whether the class sees it, and the same about each word as above, without hints
 - **Session:** who is logged in, since when, and when it was last used
 
 On the device only:
