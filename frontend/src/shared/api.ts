@@ -108,7 +108,13 @@ export interface AccountData {
   username: string
   createdAt: string
   logins: { since: string; lastUsed: string }[]
-  children: { nickname: string; animal: string; results: StoredResult[] }[]
+  children: {
+    nickname: string
+    animal: string
+    results: StoredResult[]
+    classroom: { name: string; teacher: string; accepted: boolean } | null
+  }[]
+  classrooms: { name: string; code: string; createdAt: string; pupils: number }[]
 }
 
 export function getAccountData(signal?: AbortSignal) {
@@ -166,6 +172,78 @@ export function sendResults(child: number, results: StoredResult[]) {
 
 export function removeResults(child: number) {
   return send('DELETE', `/api/children/${String(child)}/results`)
+}
+
+/** A classroom as its teacher sees it. */
+export interface Classroom {
+  id: number
+  name: string
+  code: string
+  pupils: Pupil[]
+}
+
+export interface Pupil {
+  childId: number
+  nickname: string
+  animal: string
+  /** Whether the teacher has said yes. */
+  accepted: boolean
+}
+
+/** The classroom of a child as the parent sees it. */
+export interface Membership {
+  childId: number
+  classroom: string
+  teacher: string
+  accepted: boolean
+}
+
+export function getClassrooms(signal?: AbortSignal) {
+  return getJson('/api/classrooms', signal) as Promise<Classroom[]>
+}
+
+export function addClassroom(name: string) {
+  return send('POST', '/api/classrooms', { name })
+}
+
+export function renameClassroom(id: number, name: string) {
+  return send('PUT', `/api/classrooms/${String(id)}`, { name })
+}
+
+export function removeClassroom(id: number) {
+  return send('DELETE', `/api/classrooms/${String(id)}`)
+}
+
+/** The old code stops working. */
+export function changeCode(id: number) {
+  return send('POST', `/api/classrooms/${String(id)}/code`)
+}
+
+export function acceptPupil(classroom: number, child: number) {
+  return send('PUT', `/api/classrooms/${String(classroom)}/pupils/${String(child)}`)
+}
+
+/** Also to say no. */
+export function removePupil(classroom: number, child: number) {
+  return send('DELETE', `/api/classrooms/${String(classroom)}/pupils/${String(child)}`)
+}
+
+export function getMemberships(signal?: AbortSignal) {
+  return getJson('/api/children/classrooms', signal) as Promise<Membership[]>
+}
+
+/** What a code belongs to. The status is 404 when no classroom has it. */
+export async function findClassroom(code: string) {
+  const response = await send('POST', '/api/classrooms/find', { code })
+  return response.json() as Promise<{ classroom: string; teacher: string }>
+}
+
+export function askToJoin(child: number, code: string) {
+  return send('PUT', `/api/children/${String(child)}/classroom`, { code })
+}
+
+export function leaveClassroom(child: number) {
+  return send('DELETE', `/api/children/${String(child)}/classroom`)
 }
 
 /** Everything that changes something needs the token from the cookie. Other sites cannot read it. */

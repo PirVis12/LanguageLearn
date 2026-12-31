@@ -11,7 +11,7 @@ test('every page has security headers, and works with them', async ({ page }) =>
     })
   })
 
-  for (const path of ['/', '/read', '/write', '/account', '/credits', '/nope']) {
+  for (const path of ['/', '/read', '/write', '/account', '/classrooms', '/credits', '/nope']) {
     const headers = (await page.goto(path))?.headers() ?? {}
     expect(headers['content-security-policy'], path).toContain("default-src 'none'")
     expect(headers['content-security-policy'], path).not.toContain('unsafe')

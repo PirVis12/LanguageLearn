@@ -14,6 +14,7 @@ import { Message } from '../../shared/Message'
 import form from '../../shared/form.module.css'
 import { Problem } from '../../shared/Problem'
 import { useLoad } from '../../shared/useLoad'
+import { JoinClassroom } from '../classroom/JoinClassroom'
 import { Children } from '../players/Children'
 import { usePlayers } from '../players/players'
 import { forgetChild, sendEverything } from '../progress/childCopy'
@@ -95,7 +96,8 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
   const [logoutProblem, setLogoutProblem] = useState<string>()
   const [unsent, setUnsent] = useState(false)
   const [changing, setChanging] = useState(false)
-  const [passwordChanges, setPasswordChanges] = useState(0)
+  /** Counts what has changed in the list of everything that is stored. */
+  const [changes, setChanges] = useState(0)
   const [notice, setNotice] = useState('')
   const control = useRef<HTMLHeadingElement>(null)
   const { forget } = usePlayers()
@@ -163,6 +165,11 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
       </div>
       <Problem text={logoutProblem} />
       <Children />
+      <JoinClassroom
+        onChange={() => {
+          setChanges(changes + 1)
+        }}
+      />
       <section className={styles.section}>
         <h2 ref={control} tabIndex={-1}>
           {t.account.control}
@@ -173,7 +180,7 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
             username={username}
             onLoggedOut={onLoggedOut}
             onDone={() => {
-              setPasswordChanges(passwordChanges + 1)
+              setChanges(changes + 1)
               closeForm(t.account.passwordChanged)
             }}
             onCancel={() => {
@@ -200,7 +207,7 @@ function LoggedIn({ username, onLogOut, onDeleted, onLoggedOut }: LoggedInProps)
           <DeleteAccount onDeleted={onDeleted} onLoggedOut={onLoggedOut} />
         </div>
       </section>
-      <StoredData passwordChanges={passwordChanges} />
+      <StoredData changes={changes} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { AccountPage } from './AccountPage'
 
@@ -28,12 +29,15 @@ const stored = Response.json({
         { track: 'read', lessonId: 'food-1', stars: 3, finishedOn: '2026-01-02' },
         { track: 'write', lessonId: 'food-1', stars: 2, finishedOn: '2026-01-02' },
       ],
+      classroom: null,
     },
   ],
+  classrooms: [],
 })
 const loggedIn = {
   'GET /api/account': [account('parent')],
   'GET /api/account/data': [stored],
+  'GET /api/children/classrooms': [Response.json([])],
   'GET /api/children': [Response.json([{ id: 1, nickname: 'Sunny', animal: 'owl' }])],
 }
 const status = (code: number, headers = {}) =>
@@ -64,10 +68,11 @@ it('logs in, sends the token, and logs out again', async () => {
     'GET /api/account': [account(null), account('parent')],
     'POST /api/login': [status(204)],
     'GET /api/account/data': [stored],
+    'GET /api/children/classrooms': [Response.json([])],
     'GET /api/children': [Response.json([])],
     'POST /api/logout': [status(204)],
   })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await fillIn('Parent', PASSWORD, 'Log in')
 
   expect(await screen.findByText('parent')).toBeInTheDocument()
@@ -84,12 +89,13 @@ it('warns about stars that are not sent, also before the children are on the scr
   answers({
     'GET /api/account': [account('parent')],
     'GET /api/account/data': [stored],
+    'GET /api/children/classrooms': [Response.json([])],
     'GET /api/children': [Response.json([{ id: 1, nickname: 'Sunny', animal: 'owl' }])],
     'POST /api/children/1/results': [status(500)],
     'POST /api/logout': [status(204)],
   })
   // Without the provider, the list of children stays empty, as before it has loaded.
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
 
   expect(await screen.findByText(/not saved on the account yet/)).toBeInTheDocument()
@@ -101,7 +107,7 @@ it('warns about stars that are not sent, also before the children are on the scr
 
 it('explains the rules for a new account before anything is sent', async () => {
   answers({ 'GET /api/account': [account(null)] })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Create an account' }))
   await fillIn('parent', 'too short', 'Create an account')
 
@@ -118,7 +124,7 @@ it.each([
     'GET /api/account': [account(null)],
     'POST /api/login': [status(code, headers)],
   })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await fillIn('parent', PASSWORD, 'Log in')
 
   expect(await screen.findByText(new RegExp(text))).toBeInTheDocument()
@@ -131,7 +137,7 @@ it('a new account that cannot log in yet goes on to the login, and is not create
     'POST /api/account': [status(201)],
     'POST /api/login': [status(500)],
   })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Create an account' }))
   await fillIn('parent', PASSWORD, 'Create an account')
 
@@ -147,7 +153,7 @@ it('a new account that cannot log in yet goes on to the login, and is not create
 
 it('says so when the username is taken', async () => {
   answers({ 'GET /api/account': [account(null)], 'POST /api/account': [status(409)] })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Create an account' }))
   await fillIn('parent', PASSWORD, 'Create an account')
 
@@ -156,7 +162,7 @@ it('says so when the username is taken', async () => {
 
 it('shows what is stored in simple words', async () => {
   answers(loggedIn)
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
 
   expect(await screen.findByText(/created on 2 January 2026/)).toBeInTheDocument()
   expect(screen.getByText(/^Sunny: .*\(owl\).* 5 stars in all/)).toBeInTheDocument()
@@ -164,7 +170,7 @@ it('shows what is stored in simple words', async () => {
 
 it('changes the password, and explains a wrong one', async () => {
   answers({ ...loggedIn, 'PUT /api/account/password': [status(422), status(204)] })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Change the password' }))
   await userEvent.type(screen.getByLabelText('Old password'), 'wrong')
   await userEvent.type(screen.getByLabelText('New password'), 'too short')
@@ -188,7 +194,7 @@ it('deletes the account only with the password, and leaves nothing in the browse
     ...loggedIn,
     'POST /api/account/delete': [status(422), status(429, { 'Retry-After': '60' }), status(204)],
   })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await userEvent.click(await screen.findByRole('button', { name: 'Delete the account' }))
   await userEvent.type(screen.getByLabelText('Password'), 'wrong')
   await userEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
@@ -205,7 +211,7 @@ it('deletes the account only with the password, and leaves nothing in the browse
 
 it('loads what is stored again after a new password, since the other logins are gone', async () => {
   answers({ ...loggedIn, 'PUT /api/account/password': [status(204)] })
-  render(<AccountPage />)
+  render(<AccountPage />, { wrapper: MemoryRouter })
   await screen.findByText(/^Sunny: /)
   const loads = () => server.mock.calls.filter(([path]) => path === '/api/account/data').length
   const before = loads()
@@ -222,9 +228,10 @@ it.each(['Delete the account', 'Change the password', 'Download everything'])(
   'goes to the login when it was ended from another place: %s',
   async (action) => {
     answers(loggedIn)
-    render(<AccountPage />)
+    render(<AccountPage />, { wrapper: MemoryRouter })
     await screen.findByText(/^Sunny: /)
     answers({
+      'GET /api/children/classrooms': [Response.json([])],
       'GET /api/children': [status(401)],
       'GET /api/account/data': [status(401)],
       'PUT /api/account/password': [status(401)],
