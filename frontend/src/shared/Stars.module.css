@@ -9,8 +9,14 @@
   width: 1.75rem;
 }
 
+/* The stars shrink when there is no room, as with large text on a small screen. */
+.large {
+  max-width: 100%;
+}
+
 .large svg {
   width: 4.5rem;
+  min-width: 0;
 }
 
 .earned {
