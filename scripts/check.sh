@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # The one command that says whether this repo is healthy.
-# Used by you, by Claude's Stop hook and by CI. Needs Docker. Keep it under about two minutes.
+# Used by you and by Claude's Stop hook. Needs Docker. Keep it under about two minutes.
+# CI uses --skip-browsers, and runs the browser tests at the same time in other jobs.
 set -uo pipefail
+case "$*" in
+  "" | --skip-browsers) ;;
+  *) echo "Usage: check.sh [--skip-browsers]"; exit 2 ;;
+esac
 cd "$(dirname "$0")/.." || exit 1
 
 logs="$(mktemp -d)" || exit 1
@@ -42,7 +47,7 @@ run build frontend npm run --silent build
 finish
 
 # Drives the whole app in a browser, using the backend that was built above.
-if [ "${#failed[@]}" -eq 0 ]; then
+if [ "${#failed[@]}" -eq 0 ] && [ "$*" != --skip-browsers ]; then
   run e2e . ./scripts/e2e.sh
   finish
 fi
@@ -51,4 +56,8 @@ if [ "${#failed[@]}" -gt 0 ]; then
   echo "FAILED: ${failed[*]}"
   exit 1
 fi
-echo "All checks passed"
+if [ "$*" = --skip-browsers ]; then
+  echo "All checks passed, without the browser tests"
+else
+  echo "All checks passed"
+fi

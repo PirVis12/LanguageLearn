@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the browser tests against a real backend and its own temporary MySQL.
 # Uses its own ports, so the app can stay open meanwhile. Build the backend first.
+# Passes what comes after it on to Playwright, such as: ./scripts/e2e.sh --project='firefox *'
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,4 +29,4 @@ for _ in $(seq 1 60); do
   sleep 0.5
 done
 cd frontend
-npx playwright test
+npx playwright test "$@"
