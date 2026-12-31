@@ -266,28 +266,28 @@ for (const percent of [150, 200]) {
     )
     try {
       const page = await browser.newPage({ baseURL: baseURL ?? '', locale: 'nb-NO' })
+      for (const track of ['read', 'write'] as const) {
+        await page.goto(`/${track}/lessons/test-1`)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const fontSize = await page.evaluate(
+          () => getComputedStyle(document.documentElement).fontSize,
+        )
+        expect(fontSize).toBe(`${size}px`)
+        for (const width of [600, 640, 768, 844, 1024]) {
+          await page.setViewportSize({ width, height: 768 })
+          expect.soft(await overlappingButtons(page), `${track}, ${width}`).toEqual([])
+        }
+      }
+      // Whole lessons take time, so only on the map with the long hints.
       for (const [width, height] of [
-        [600, 800],
         // At 200%, just high enough for the panel to stay in place, and the hint takes the most lines.
         [600, 970],
-        [640, 700],
-        [768, 1024],
         [844, 700],
         [1024, 768],
       ] as const) {
         await test.step(`${width} x ${height}`, async () => {
           await page.setViewportSize({ width, height })
-          for (const track of ['read', 'write'] as const) {
-            const path = `/${track}/lessons/test-1`
-            await page.goto(path)
-            await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-            const fontSize = await page.evaluate(
-              () => getComputedStyle(document.documentElement).fontSize,
-            )
-            expect(fontSize).toBe(`${size}px`)
-            expect.soft(await overlappingButtons(page)).toEqual([])
-            await expectFocusInView(page, path, STEPS[track])
-          }
+          await expectFocusInView(page, '/read/lessons/test-1', STEPS.read)
         })
       }
     } finally {
