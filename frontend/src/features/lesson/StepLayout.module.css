@@ -141,8 +141,11 @@
   }
 }
 
-/* The button is always at the bottom, and the text above it has its room before it is needed. */
-@media (max-width: 599px) {
+/*
+ * The button is always at the bottom, and the text above it has its room before it is needed.
+ * In em (599px at normal text size), so that larger text in the browser settings also gets it.
+ */
+@media (max-width: 37.4375em) {
   .footer {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -161,8 +164,15 @@
   }
 }
 
+/* A long hint takes even more lines when a small screen has very large text. */
+@media (max-width: 19.9375em) {
+  .step:has([data-hint]) .task button {
+    scroll-margin-bottom: 16rem;
+  }
+}
+
 /* A very low screen, or a small one with large text. The footer would leave too little room. */
-@media (max-height: 20em), (max-width: 599px) and (max-height: 30em) {
+@media (max-height: 20em), (max-width: 37.4375em) and (max-height: 30em) {
   .footer {
     position: relative;
   }
