@@ -32,6 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -126,6 +127,36 @@ class ClassroomApiTest {
 
     as("parent", "GET", "/api/children/" + sunny + "/results", null)
         .andExpect(jsonPath("$[0].stars").value(2));
+  }
+
+  @Test
+  void theTeacherSeesTheStarsOnlyWhileThePupilIsAccepted() throws Exception {
+    String room = create("Class 1");
+    String results = "/api/classrooms/" + idOf(room) + "/results";
+    long leaf = child("parent", "Leaf", "cat");
+    jdbc.update("insert into lesson_result values (?, 'write', 'food-1', 3, '2026-01-02')", leaf);
+    ask("parent", sunny, codeOf(room));
+    ask("parent", leaf, codeOf(room));
+    as("teacher", "GET", results, null).andExpect(content().json("[]", JsonCompareMode.STRICT));
+
+    as("teacher", "PUT", pupil(room, sunny), null);
+    // Strict, so that nothing more is ever sent, such as the date.
+    String stars =
+        "[{\"childId\": %d, \"track\": \"read\", \"lessonId\": \"food-1\", \"stars\": 2}]";
+    as("teacher", "GET", results, null)
+        .andExpect(content().json(stars.formatted(sunny), JsonCompareMode.STRICT));
+
+    // Another classroom of the same teacher does not have them, and a colleague reaches nothing.
+    String second = create("Class 2");
+    as("teacher", "GET", "/api/classrooms/" + idOf(second) + "/results", null)
+        .andExpect(content().json("[]", JsonCompareMode.STRICT));
+    as("colleague", "GET", results, null).andExpect(status().isNotFound());
+
+    as("parent", "DELETE", "/api/children/" + sunny + "/classroom", null);
+    as("teacher", "GET", results, null).andExpect(content().json("[]", JsonCompareMode.STRICT));
+    // Asking again does not bring the stars back before the teacher has accepted again.
+    ask("parent", sunny, codeOf(room));
+    as("teacher", "GET", results, null).andExpect(content().json("[]", JsonCompareMode.STRICT));
   }
 
   @Test

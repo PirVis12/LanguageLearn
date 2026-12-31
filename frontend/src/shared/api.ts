@@ -74,7 +74,7 @@ async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
   return response.json()
 }
 
-export function getThemes(signal: AbortSignal) {
+export function getThemes(signal?: AbortSignal) {
   return getJson('/api/themes', signal) as Promise<Theme[]>
 }
 
@@ -200,6 +200,18 @@ export interface Membership {
 
 export function getClassrooms(signal?: AbortSignal) {
   return getJson('/api/classrooms', signal) as Promise<Classroom[]>
+}
+
+/** Only for pupils who are accepted, and only lessons they have finished. */
+export interface PupilResult {
+  childId: number
+  track: string
+  lessonId: string
+  stars: number
+}
+
+export function getPupilResults(classroom: number) {
+  return getJson(`/api/classrooms/${String(classroom)}/results`) as Promise<PupilResult[]>
 }
 
 export function addClassroom(name: string) {

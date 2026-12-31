@@ -86,6 +86,38 @@ test('a parent joins with a code, the teacher accepts, and both can end it', asy
   await teacher.getByRole('button', { name: 'Godta: Sunny' }).click()
   await expect(status(teacher, 'Sunny er med i klasserommet.')).toBeVisible()
 
+  // The stars of the child, sent in the same way as after a lesson.
+  await parent.evaluate(async () => {
+    const children = (await (await fetch('/api/children')).json()) as Record<string, unknown>[]
+    const id = String(children.find((child) => child.nickname === 'Sunny')?.id)
+    const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
+    const answer = await fetch(`/api/children/${id}/results`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+      body: JSON.stringify([
+        { track: 'write', lessonId: 'test-1', stars: 2, finishedOn: '2026-01-02' },
+      ]),
+    })
+    if (!answer.ok) throw new Error(String(answer.status))
+  })
+  await teacher.getByRole('link', { name: 'Slik går det: Klasse 1' }).click()
+  await expect(teacher.getByRole('heading', { level: 1, name: 'Slik går det' })).toBeFocused()
+  await expect(teacher.getByText('0 av 6 stjerner')).toBeVisible()
+  await teacher.getByRole('button', { name: 'Skrive' }).press('Enter')
+  await expect(teacher.getByText('2 av 6 stjerner')).toBeVisible()
+  await expect(teacher.getByText('Klart: 1. Trenger øvelse: 0. Ikke gjort: 0.')).toBeVisible()
+  await teacher.locator('summary').focus()
+  await teacher.keyboard.press('Enter')
+  await expect(teacher.getByRole('img', { name: '2 av 3 stjerner' })).toBeVisible()
+  await expectAccessible(teacher)
+  expect(
+    await teacher.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0)
+  await teacher.getByRole('link', { name: 'Mine klasserom' }).click()
+  await expect(teacher.getByRole('button', { name: 'Fjern: Sunny' })).toBeVisible()
+
   await parent.reload()
   await expect(
     parent.getByText(new RegExp(`^Sunny er med i Klasse 1. Læreren er ${username}`)),

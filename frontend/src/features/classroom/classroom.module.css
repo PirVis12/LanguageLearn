@@ -66,7 +66,7 @@
   gap: var(--space-2);
 }
 
-.row > span {
+.row > span:not([role]) {
   flex: 1 1 10rem;
   overflow-wrap: anywhere;
 }
@@ -121,4 +121,65 @@
   min-height: var(--touch);
   color: var(--sea);
   font-weight: 700;
+}
+
+.name {
+  font-size: var(--text-l);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.maps {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.maps button {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+}
+
+.maps button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--white);
+  font-weight: 700;
+}
+
+.level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.level > span {
+  flex: 1 0 100%;
+}
+
+/* Words and a border, so that it does not depend on colour. */
+.hard {
+  padding: 0 var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--mango);
+}
+
+.pupil summary {
+  min-height: var(--touch);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.pupil summary img {
+  display: inline-block;
+  width: 3rem;
+  margin: 0 var(--space-2);
+  vertical-align: middle;
+}
+
+.pupil ul {
+  padding: var(--space-2) 0 var(--space-3);
 }

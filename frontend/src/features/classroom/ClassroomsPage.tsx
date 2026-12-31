@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   acceptPupil,
@@ -22,13 +22,11 @@ import { isLoggedOut } from '../account/password'
 import { AnimalPicture } from '../players/AnimalPicture'
 import styles from './classroom.module.css'
 import { showCode } from './code'
+import { useClassroomData } from './useClassroomData'
 
 const MAX_NAME = 40
 /** The same as in ClassroomService. */
 const MAX_CLASSROOMS = 10
-
-type State =
-  { status: 'loading' | 'failed' | 'loggedOut' } | { status: 'ready'; classrooms: Classroom[] }
 
 /** Shows a text, moves focus because what had it can be gone, and gets the list again. */
 type Finish = (text: string) => void
@@ -37,35 +35,14 @@ type Finish = (text: string) => void
 export function ClassroomsPage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const { state, refresh } = useClassroomData(getClassrooms)
   const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
-  const latest = useRef(0)
-
-  const refresh = useCallback(async (inBackground = false) => {
-    const request = ++latest.current
-    const next = await getClassrooms().then(
-      (classrooms): State => ({ status: 'ready', classrooms }),
-      (error: unknown): State => ({ status: isLoggedOut(error) ? 'loggedOut' : 'failed' }),
-    )
-    if (request !== latest.current) return
-    // Nobody asked for this, so a form that is open is not taken away.
-    if (inBackground && next.status === 'failed') return
-    setState(next)
-  }, [])
 
   useEffect(() => {
     title.current?.focus()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- it is set when the answer comes
-    void refresh()
-    // Somebody can have logged out in another tab. Then the nicknames must not stay on the screen.
-    const onFocus = () => void refresh(true)
-    window.addEventListener('focus', onFocus)
-    return () => {
-      window.removeEventListener('focus', onFocus)
-    }
-  }, [refresh])
+  }, [])
 
   function finish(text: string) {
     setNotice(text)
@@ -94,8 +71,8 @@ export function ClassroomsPage() {
       )}
       {state.status === 'ready' && (
         <>
-          {state.classrooms.length === 0 && <p>{t.classroom.none}</p>}
-          {state.classrooms.map((classroom) => (
+          {state.data.length === 0 && <p>{t.classroom.none}</p>}
+          {state.data.map((classroom) => (
             <OneClassroom key={classroom.id} classroom={classroom} finish={finish} />
           ))}
           {creating && (
@@ -112,9 +89,9 @@ export function ClassroomsPage() {
               }}
             />
           )}
-          {!creating && state.classrooms.length < MAX_CLASSROOMS && (
+          {!creating && state.data.length < MAX_CLASSROOMS && (
             <Button
-              look={state.classrooms.length === 0 ? 'main' : 'quiet'}
+              look={state.data.length === 0 ? 'main' : 'quiet'}
               onClick={() => {
                 setNotice('')
                 setCreating(true)
@@ -243,6 +220,15 @@ function OneClassroom({ classroom, finish }: { classroom: Classroom; finish: Fin
           <PupilRow key={pupil.childId} classroom={id} pupil={pupil} finish={finish} />
         ))}
       </ul>
+      {pupils.some((pupil) => pupil.accepted) && (
+        <Link
+          to={`/classrooms/${String(id)}`}
+          aria-label={`${t.classroom.progress.title}: ${name}`}
+          className={styles.link}
+        >
+          {t.classroom.progress.title}
+        </Link>
+      )}
     </section>
   )
 }

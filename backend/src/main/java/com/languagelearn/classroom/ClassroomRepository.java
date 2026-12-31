@@ -57,6 +57,29 @@ public class ClassroomRepository {
         .list();
   }
 
+  public boolean isOwn(long teacher, long classroom) {
+    return jdbc.sql("select id from classroom" + OWN_CLASSROOM)
+        .param("classroom", classroom)
+        .param("teacher", teacher)
+        .query(Long.class)
+        .optional()
+        .isPresent();
+  }
+
+  /** Only of those who are accepted. */
+  public List<PupilResult> findResults(long teacher, long classroom) {
+    return jdbc.sql(
+            "select pupil.child_id, track, lesson_id, stars from pupil"
+                + " join lesson_result on lesson_result.child_id = pupil.child_id"
+                + " where accepted and classroom_id in (select id from classroom"
+                + OWN_CLASSROOM
+                + ") order by pupil.child_id, track, lesson_id")
+        .param("classroom", classroom)
+        .param("teacher", teacher)
+        .query(PupilResult.class)
+        .list();
+  }
+
   /** Locks the account, so that two requests at the same time cannot both be the last allowed. */
   public int countForUpdate(long teacher) {
     jdbc.sql("select id from account where id = :teacher for update")

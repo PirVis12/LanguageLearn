@@ -54,6 +54,11 @@ public class ClassroomController {
     return service.changeCode(teacher, classroom);
   }
 
+  @GetMapping("/{classroom}/results")
+  public List<PupilResult> results(@AccountId long teacher, @PathVariable long classroom) {
+    return service.findResults(teacher, classroom);
+  }
+
   @PutMapping("/{classroom}/pupils/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void accept(@AccountId long teacher, @PathVariable long classroom, @PathVariable long id) {
