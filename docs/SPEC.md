@@ -109,8 +109,9 @@ The questions come in a new random order each time, so that a child reads instea
 - A level is marked as hard for many, in words, when at least two pupils finished it with fewer stars than it takes to go on, and they are at least half of those who finished it.
 
 ### F14. The teacher plays as a child
-- Every level is open for an account with a classroom, on both maps.
-- "See it as a child" shows the maps and levels exactly as the pupils see them, with a clear way back. No stars are saved.
+- "See it as a child" is for an account with a classroom. It shows the maps and levels as the pupils see them, but with every level open on both maps.
+- A bar at the top always says that the teacher is only looking, and has a way back. No stars are saved, and the stars of the teacher's own children are neither shown nor changed.
+- Everywhere else the levels are locked as usual, because the teacher's own children play with the same login.
 
 ### F15. Levels made by the teacher
 - The teacher makes levels for the classroom with Tamil, Latin spelling, both meanings and a picture from the app. The teacher confirms that they know Tamil and have checked each word.

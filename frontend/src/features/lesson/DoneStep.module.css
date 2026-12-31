@@ -1,8 +1,8 @@
 .done {
   display: grid;
   place-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--preview-bar));
+  min-height: calc(100dvh - var(--preview-bar));
   padding: var(--space-3);
 }
 

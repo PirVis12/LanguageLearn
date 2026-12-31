@@ -6,8 +6,8 @@
 .lesson {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--preview-bar));
+  min-height: calc(100dvh - var(--preview-bar));
   overflow-x: clip;
 }
 

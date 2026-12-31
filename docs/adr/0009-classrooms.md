@@ -13,7 +13,7 @@
 - The code can be replaced. It has 8 random letters and digits, because parents type it from a note. Wrong codes have to wait like wrong passwords, so that nobody can guess their way in. Knowing a code is not enough to see anything about a child.
 - A teacher can make levels for their own classroom, with pictures that are already in the app. The teacher confirms that they know Tamil and have checked each word. These levels are stored in MySQL, are never shown outside the classroom, and do not count as approved for the rest of the app.
 - The levels of the app itself stay in files, as in [ADR 2](0002-content-and-database.md). A teacher cannot change them, because everybody shares them.
-- For a teacher every level is open, and they can play as a child does. Nothing is saved then.
+- For a teacher every level is open, and they can play as a child does. Nothing is saved then. This has its own address, `/preview`, and is not a setting on the account, because the teacher's own children play with the same login.
 
 **Consequence:** For the first time, somebody other than the parent can see something about a child, so every address for classrooms is tested with a teacher, a parent and a stranger. The owner no longer checks all Tamil: a mistake by a teacher reaches that class. Deleting an account also deletes its classrooms and their levels. The classrooms, and the one a child is in, are shown among the stored data and are in the download and the backup.
 

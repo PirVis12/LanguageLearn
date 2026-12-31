@@ -219,6 +219,12 @@ const nb = {
     removePupilText: (nickname: string) =>
       `Du ser ikke lenger noe om ${nickname}. Stjernene blir ikke borte.`,
     removedPupil: (nickname: string) => `${nickname} er fjernet fra klasserommet.`,
+    preview: {
+      title: 'Se som barn',
+      about: 'Prøv alle leksjonene slik elevene ser dem. Alt er åpent, og ingen stjerner lagres.',
+      looking: 'Du ser det som et barn. Ingen stjerner lagres.',
+      back: 'Tilbake',
+    },
     progress: {
       title: 'Slik går det',
       gone: 'Du har ikke dette klasserommet.',
@@ -464,6 +470,13 @@ const en: Texts = {
     removePupilText: (nickname) =>
       `You will not see anything about ${nickname} any more. The stars are kept.`,
     removedPupil: (nickname) => `${nickname} has been removed from the classroom.`,
+    preview: {
+      title: 'See it as a child',
+      about:
+        'Try all the lessons as your pupils see them. Everything is open, and no stars are saved.',
+      looking: 'You see it as a child. No stars are saved.',
+      back: 'Back',
+    },
     progress: {
       title: 'How it is going',
       gone: 'You do not have this classroom.',

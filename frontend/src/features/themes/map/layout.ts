@@ -34,6 +34,8 @@ export const STOP_LIFT = 178
 
 /** The height of the header and the start bar, from tokens.css. */
 const AROUND_MAP = 176
+/** The bar above the page when a teacher sees it as a child, from Preview.module.css. */
+export const PREVIEW_BAR = 60
 const WIDE_FROM = 800
 /** On a lower map, the lessons would be too small to tap. */
 const WIDE_MIN_HEIGHT = 360
@@ -42,11 +44,14 @@ const WIDE_HEIGHT = 800
 const WIDE_MIN_WIDTH = 1560
 const SAMPLES = 40
 
-/** How high a wide map can be on this screen, or null when the screen needs the tall map. */
-export function wideMapHeight(screenWidth: number, screenHeight: number) {
+/**
+ * How high a wide map can be on this screen, or null when the screen needs the tall map. A bar above
+ * the page does not change which map it is, because the styles of the header follow the screen.
+ */
+export function wideMapHeight(screenWidth: number, screenHeight: number, bar = 0) {
   const height = screenHeight - AROUND_MAP
   const wide = screenWidth >= WIDE_FROM && height >= WIDE_MIN_HEIGHT && screenWidth > screenHeight
-  return wide ? height : null
+  return wide ? height - bar : null
 }
 
 export function createLayout(

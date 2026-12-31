@@ -1,0 +1,33 @@
+/* Always on the screen, so that nobody thinks a child is playing. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: var(--preview-bar);
+  padding: 0 var(--space-3);
+  background: var(--ink);
+  color: var(--white);
+  line-height: 1.15;
+}
+
+.bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--mango);
+  font-weight: 700;
+}
+
+.bar a:focus-visible {
+  outline-color: var(--mango);
+  outline-offset: -4px;
+}
+
+/* What fills the screen, or stays at the top of it, makes room for the bar. */
+:global(:root):has(.bar) {
+  --preview-bar: 3.75rem;
+}

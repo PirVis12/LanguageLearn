@@ -19,6 +19,7 @@ import { useLanguage } from '../../shared/language'
 import { Message } from '../../shared/Message'
 import { Problem } from '../../shared/Problem'
 import { isLoggedOut } from '../account/password'
+import { lookingOnly } from '../progress/play'
 import { AnimalPicture } from '../players/AnimalPicture'
 import styles from './classroom.module.css'
 import { showCode } from './code'
@@ -72,6 +73,14 @@ export function ClassroomsPage() {
       {state.status === 'ready' && (
         <>
           {state.data.length === 0 && <p>{t.classroom.none}</p>}
+          {state.data.length > 0 && (
+            <section>
+              <p>{t.classroom.preview.about}</p>
+              <Link to={lookingOnly.mapPath('read')} className={styles.link}>
+                {t.classroom.preview.title}
+              </Link>
+            </section>
+          )}
           {state.data.map((classroom) => (
             <OneClassroom key={classroom.id} classroom={classroom} finish={finish} />
           ))}

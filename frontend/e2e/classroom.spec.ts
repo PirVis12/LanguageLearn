@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { expectAccessible } from './helpers'
+import { STEPS, answer, expectAccessible } from './helpers'
 
 async function createAccount(page: Page) {
   // The browsers share a database.
@@ -153,4 +153,74 @@ test('the classrooms need login', async ({ page }) => {
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Logg inn' }).click()
   await expect(page).toHaveURL('/account')
+})
+
+test('a teacher sees every level as a child, and nothing is saved', async ({ page }) => {
+  await createAccount(page)
+  await addChild(page, 'Sunny', 'Ugle')
+  await page.goto('/read')
+  await page.getByRole('button', { name: 'Sunny' }).click()
+  const locked = page.getByRole('button', { name: 'Prøve, Leksjon 2, låst' })
+  await expect(locked).toBeVisible()
+
+  await page.goto('/preview/read')
+  await expect(page.getByText('Du har ingen klasserom ennå.')).toBeVisible()
+  await page.getByRole('button', { name: 'Mine klasserom' }).click()
+  await page.getByRole('button', { name: 'Lag et klasserom' }).click()
+  await page.getByLabel('Navn på klasserommet').fill('Klasse 1')
+  await page.keyboard.press('Enter')
+  await page.getByRole('link', { name: 'Se som barn' }).click()
+
+  const bar = page.getByText('Du ser det som et barn. Ingen stjerner lagres.')
+  const open = page.getByRole('button', { name: 'Prøve, Leksjon 2', exact: true })
+  const original = page.viewportSize()
+  for (const [width, height] of [
+    [360, 740],
+    [844, 390],
+    [820, 1180],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await open.scrollIntoViewIfNeeded()
+    await expect(bar).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThan(width + 1)
+  }
+  if (original) await page.setViewportSize(original)
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Skrive' }).click()
+  await expect(page).toHaveURL('/preview/write')
+  await expect(open).toBeVisible()
+  await page.getByRole('link', { name: 'Lese' }).click()
+
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page).toHaveURL('/preview/read/lessons/test-1')
+  for (let step = 0; step < STEPS.read; step++) {
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
+    await expect(bar).toBeInViewport({ ratio: 1 })
+    if (step === 0) await expectAccessible(page)
+    await answer(page, await page.getByRole('heading', { level: 1 }).innerText())
+    await page.getByRole('button', { name: 'Videre' }).click()
+  }
+  // The end of the lesson is the same as for a child, although there is nothing to look up.
+  await expect(page.getByRole('img', { name: '3 av 3 stjerner' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Hurra!' })).toBeVisible()
+  await expect(bar).toBeVisible()
+  await page.getByRole('button', { name: 'Gå videre' }).click()
+  await expect(page.getByRole('status')).toContainText('Leksjon 2')
+  await expect(page.getByRole('status')).not.toContainText('Ny leksjon')
+
+  await page.getByRole('link', { name: 'Tilbake: Mine klasserom' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mine klasserom' })).toBeFocused()
+  await expect(bar).toHaveCount(0)
+
+  // The child still has no stars, neither here nor on the server.
+  await page.goto('/read')
+  await expect(locked).toBeVisible()
+  await expect(page.getByRole('img', { name: '0 av 3 stjerner' })).toBeVisible()
+  const results = await page.evaluate(async () => {
+    const [child] = (await (await fetch('/api/children')).json()) as { id: number }[]
+    return (await fetch(`/api/children/${String(child?.id)}/results`)).json() as Promise<unknown>
+  })
+  expect(results).toEqual([])
 })

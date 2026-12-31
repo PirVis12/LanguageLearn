@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, Outlet, Route, Routes, useNavigate, useParams } from 'react-router'
 import { AccountPage } from '../features/account/AccountPage'
 import { ClassroomsPage } from '../features/classroom/ClassroomsPage'
+import { Preview } from '../features/classroom/Preview'
 import { ProgressPage } from '../features/classroom/ProgressPage'
 import { CreditsPage } from '../features/credits/CreditsPage'
 import { LandingPage } from '../features/landing/LandingPage'
@@ -16,24 +17,33 @@ import { loadTrack, toTrack, type Track } from '../shared/track'
 import styles from './App.module.css'
 import { MapSwitch } from './MapSwitch'
 
+/** The same for a child who plays and a teacher who only looks. */
+const maps = (
+  <>
+    {/* A lesson fills the screen and has its own way out. */}
+    <Route
+      path=":track/lessons/:lessonId"
+      element={
+        <main>
+          <OnTrack show={(track) => <LessonPage track={track} />} />
+        </main>
+      }
+    />
+    <Route element={<WithHeader />}>
+      <Route path=":track" element={<OnTrack show={(track) => <ThemesPage track={track} />} />} />
+    </Route>
+  </>
+)
+
 export function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      {/* A lesson fills the screen and has its own way out. */}
-      <Route
-        path="/:track/lessons/:lessonId"
-        element={
-          <main>
-            <OnTrack show={(track) => <LessonPage track={track} />} />
-          </main>
-        }
-      />
+      {maps}
+      <Route path="/preview" element={<Preview />}>
+        {maps}
+      </Route>
       <Route element={<WithHeader />}>
-        <Route
-          path="/:track"
-          element={<OnTrack show={(track) => <ThemesPage track={track} />} />}
-        />
         <Route element={<Page />}>
           <Route path="/account" element={<AccountPage />} />
           <Route path="/classrooms" element={<ClassroomsPage />} />

@@ -13,11 +13,12 @@ import { DeleteProgress } from '../progress/DeleteProgress'
 import { PlayerButton } from '../players/PlayerButton'
 import { usePlayers } from '../players/players'
 import { onSync } from '../progress/childCopy'
-import { hasProgress, loadProgress } from '../progress/progress'
+import { usePlay } from '../progress/play'
+import { hasProgress } from '../progress/progress'
 import type { Progress } from '../progress/results'
 import { SavingLater } from '../progress/SavingLater'
 import { isOpen, nextLesson, STARS_TO_UNLOCK } from '../progress/unlock'
-import { createLayout, wideMapHeight } from './map/layout'
+import { createLayout, PREVIEW_BAR, wideMapHeight } from './map/layout'
 import { LessonMap, type Stop } from './map/LessonMap'
 import styles from './ThemesPage.module.css'
 import { wantsLessMotion } from '../../shared/motion'
@@ -25,10 +26,12 @@ import { wantsLessMotion } from '../../shared/motion'
 export function ThemesPage({ track }: { track: Track }) {
   const { t } = useLanguage()
   const themes = useLoad(getThemes)
+  const { looking } = usePlay()
 
   useEffect(() => {
-    saveTrack(track)
-  }, [track])
+    // The map a teacher looked at is not the one a child used last.
+    if (!looking) saveTrack(track)
+  }, [track, looking])
 
   if (themes.status === 'loading') return <Message text={t.loading} />
   if (themes.status === 'failed') {
@@ -44,10 +47,11 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { language, t } = useLanguage()
   const navigate = useNavigate()
   const { player } = usePlayers()
+  const { looking, mapPath, load } = usePlay()
   const title = useRef<HTMLHeadingElement>(null)
   const screen = useScreenSize()
-  const mapHeight = wideMapHeight(screen.width, screen.height)
-  const [progress, setProgress] = useState(() => loadProgress(track))
+  const mapHeight = wideMapHeight(screen.width, screen.height, looking ? PREVIEW_BAR : 0)
+  const [progress, setProgress] = useState(() => load(track))
   const [notice, setNotice] = useState<Notice>()
 
   const lessonIds = themes.flatMap((theme) => theme.lessons.map((lesson) => lesson.id))
@@ -56,9 +60,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   const { pathname } = location
   const state: unknown = location.state
   // Only the first time, so that a lesson does not open again when the page is loaded again.
-  const [{ from, opened }] = useState(() => arrival(state, lessonIds, progress))
+  const [{ from, opened, onward }] = useState(() => arrival(state, lessonIds, progress, looking))
   const [opening, setOpening] = useState(opened)
-  const target = opened ?? next
+  const target = opened ?? onward ?? next
   const [selected, setSelected] = useState(from ?? next)
   const [moving, toggleMovement] = useMovement()
 
@@ -77,7 +81,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
       theme,
       number: index + 1,
       stars: progress[lesson.id]?.stars ?? 0,
-      open: isOpen(lessonIds, lesson.id, progress),
+      open: looking || isOpen(lessonIds, lesson.id, progress),
     })),
   )
   // The new lesson can be started at once, although the elephant waits until the padlock has opened.
@@ -88,9 +92,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   useEffect(
     () =>
       onSync(() => {
-        setProgress(loadProgress(track))
+        setProgress(load(track))
       }),
-    [track],
+    [track, load],
   )
 
   // After "Who is playing?" the button that had focus is gone.
@@ -121,7 +125,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   }, [from, opened, target])
 
   function start(id: string) {
-    void navigate(`/${track}/lessons/${id}`)
+    void navigate(`${mapPath(track)}/lessons/${id}`)
   }
 
   function pick(stop: Stop) {
@@ -138,7 +142,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
   }
 
   function showDeleted() {
-    setProgress(loadProgress(track))
+    setProgress(load(track))
     setSelected(lessonIds[0] ?? '')
     setOpening(undefined)
     setNotice({ type: 'deleted' })
@@ -162,9 +166,7 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         onPick={pick}
       />
       <div className={styles.startBar}>
-        <div className={styles.player}>
-          <PlayerButton />
-        </div>
+        <div className={styles.player}>{!looking && <PlayerButton />}</div>
         <p role="status">
           {notice?.type === 'deleted' && t.progressDeleted}
           {notice?.type === 'locked' &&
@@ -207,7 +209,9 @@ function Home({ track, themes }: { track: Track; themes: Theme[] }) {
         <Link to="/account" className={styles.credits}>
           {t.account.title}
         </Link>
-        {hasProgress() && <DeleteProgress nickname={player?.nickname} onDeleted={showDeleted} />}
+        {!looking && hasProgress() && (
+          <DeleteProgress nickname={player?.nickname} onDeleted={showDeleted} />
+        )}
       </div>
     </>
   )
@@ -218,11 +222,20 @@ function arrival(
   state: unknown,
   lessonIds: string[],
   progress: Progress,
-): { from?: string | undefined; opened?: string | undefined } {
+  looking: boolean,
+): {
+  from?: string | undefined
+  opened?: string | undefined
+  /** Where the elephant goes for a teacher, who has no stars that say it. */
+  onward?: string | undefined
+} {
   if (typeof state !== 'object' || state === null || !('from' in state)) return {}
   const from = lessonIds.find((id) => id === state.from)
-  if (from === undefined || !('opened' in state) || state.opened !== true) return { from }
+  if (from === undefined) return {}
   const after = lessonIds[lessonIds.indexOf(from) + 1]
+  const enough = 'opened' in state && state.opened === true
+  if (looking) return { from, onward: enough ? (after ?? from) : from }
+  if (!enough) return { from }
   // A lesson that already has stars was open before.
   const isNew = after !== undefined && !progress[after] && isOpen(lessonIds, after, progress)
   return { from, opened: isNew ? after : undefined }
