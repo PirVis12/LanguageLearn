@@ -135,7 +135,7 @@ test('the next lesson opens with two stars', async ({ page }) => {
 
 for (const [track, titles] of [
   ['read', ['Hva betyr ordet?', 'Hvilket ord passer?']],
-  ['write', ['Skriv ordet på tamil']],
+  ['write', ['Skriv ordet på tamil', 'Husker du ordet?']],
 ] as const) {
   test(`hints on the ${track} map help without giving the answer, and only approved ones are shown`, async ({
     page,
@@ -148,7 +148,7 @@ for (const [track, titles] of [
     for (let step = 0; step < STEPS[track]; step++) {
       await expect(page.getByRole('progressbar')).toHaveJSProperty('value', step)
       const title = await heading.innerText()
-      if (title === 'Hvilket ord passer?' || title === 'Skriv ordet på tamil') {
+      if (track === 'write' || title === 'Hvilket ord passer?') {
         await hint.click()
         await expect(page.locator('[data-hint]')).toHaveText(/^Starter med: t/)
         await expect(page.locator('[data-hint]')).toBeFocused()
@@ -243,7 +243,11 @@ test('the writing map has its own lessons and stars, and is remembered', async (
     await answer(page, title)
     await page.getByRole('button', { name: 'Videre' }).click()
   }
-  expect(titles).toEqual(Array(STEPS.write).fill('Skriv ordet på tamil'))
+  // First with help, and then from memory.
+  expect(titles).toEqual([
+    ...Array<string>(3).fill('Skriv ordet på tamil'),
+    ...Array<string>(3).fill('Husker du ordet?'),
+  ])
   await page.getByRole('button', { name: 'Gå videre' }).click()
   await expect(page).toHaveURL('/write')
   await expect(page.getByRole('status')).toContainText('Leksjon 2')

@@ -33,12 +33,13 @@ Children who grow up outside Sri Lanka often hear Tamil at home but get little p
 - If the content cannot be loaded, the child sees a friendly message and a button to try again.
 
 ### F2. Take a lesson
-Each theme has two lessons of five words. Children read and write. A lesson starts with a question at once, and has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, and only use kind 3, twice for each word. The kinds are:
+Each theme has two lessons of five words. Children read and write. A lesson starts with a question at once, and has ten questions. Lessons on the reading map use kinds 1, 2 and 4, and never ask the child to write. Lessons on the writing map have the same words, and use kind 3 and then kind 5 for each word. The kinds are:
 
 1. **Read the word, choose the picture:** one word, three pictures.
 2. **See the picture, choose the word:** one picture, three words.
 3. **Write the word in Tamil:** the child taps letters in the right order, so no Tamil keyboard is needed. Two letters do not belong.
 4. **Find the pairs:** all the words of the lesson and their pictures on one screen. The child tries until every pair is found. Trying wrong counts as one wrong answer, however many times.
+5. **Write the word from memory:** as kind 3, but without the Latin spelling, and with four letters that do not belong, or three for the longest words. Some of them are easy to mix up with those in the word. The child can remove the last letter. After the answer, each letter is marked as right or wrong, with a sign as well as a colour.
 
 The questions come in a new random order each time, so that a child reads instead of remembering the way through:
 

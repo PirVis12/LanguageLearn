@@ -26,7 +26,11 @@ const lessons = (track: keyof typeof lessonPlans, before = earlier) =>
 
 it('different exercises have different ids', () => {
   const exercises = new Set(
-    Object.values(lessonPlans).flatMap((plan) => [...plan.exercises, ...plan.together]),
+    Object.values(lessonPlans).flatMap((plan) => [
+      ...plan.exercises,
+      ...plan.together,
+      ...(plan.againWith ? [plan.againWith] : []),
+    ]),
   )
 
   expect(new Set([...exercises].map((exercise) => exercise.id)).size).toBe(exercises.size)
@@ -87,5 +91,16 @@ it('only the writing map asks the child to write, and it asks for nothing else',
     new Set(lessons(track).flatMap(({ steps }) => steps.map((step) => step.exercise.id)))
 
   expect(kinds('read')).toEqual(new Set(['read-word', 'choose-word', 'match-pairs']))
-  expect(kinds('write')).toEqual(new Set(['build-word']))
+  expect(kinds('write')).toEqual(new Set(['build-word', 'remember-word']))
+})
+
+it('a word is written from memory only after it has been written with help', () => {
+  for (const lesson of lessons('write')) {
+    for (const one of words) {
+      expect(about(lesson, one).map((step) => step.exercise.id)).toEqual([
+        'build-word',
+        'remember-word',
+      ])
+    }
+  }
 })

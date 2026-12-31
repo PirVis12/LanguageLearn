@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { lettersOf, startOf } from './letters'
+import type { Word } from '../../../shared/api'
+import { alikeTo } from './alike'
+import { lettersOf, manyExtraLetters, rightLetters, startOf } from './letters'
 
 // Checks how the script is divided, not whether the words are right.
 it.each([
@@ -20,4 +22,40 @@ it('the start of a word is never the whole word', () => {
   expect(startOf('பா', [])).toBeNull()
   expect(startOf('abc', ['abd'])).toBeNull()
   expect(startOf('ab', ['abc'])).toBeNull()
+})
+
+it.each([
+  ['all right', 'abc', 'abc', '✓✓✓'],
+  ['one is wrong', 'axc', 'abc', '✓✗✓'],
+  ['one is missing', 'ac', 'abc', '✓✓'],
+  ['one too many', 'xabc', 'abc', '✗✓✓✓'],
+  ['the same letter twice', 'aab', 'ab', '✓✗✓'],
+  ['two have changed places', 'ba', 'ab', '✓✗'],
+  ['nothing is right', 'xy', 'abc', '✗✗'],
+])('shows which letters are right: %s', (_, written, word, marks) => {
+  const right = rightLetters(Array.from(written), Array.from(word))
+  // When several answers are as good, only the number matters.
+  expect(right.filter(Boolean)).toHaveLength(Array.from(marks).filter((m) => m === '✓').length)
+  if (!['aab', 'ba'].includes(written)) {
+    expect(right.map((one) => (one ? '✓' : '✗')).join('')).toBe(marks)
+  }
+})
+
+// Checks how the letters are put together, not whether they are easy to mix up.
+it('letters that are alike keep the rest of the letter', () => {
+  expect(alikeTo('லை')).toEqual(['ளை', 'ழை'])
+  expect(alikeTo('பா')).toEqual(['ப'])
+  expect(alikeTo('ல்')).toEqual(['ள்', 'ழ்'])
+  expect(alikeTo('x')).toEqual([])
+})
+
+it('the harder exercise has four letters that do not belong, and never one that does', () => {
+  const word = (tamil: string) => ({ tamil }) as Word
+  for (let i = 0; i < 50; i++) {
+    const extra = manyExtraLetters(word('பால்'), [word('பால்'), word('abcdef')])
+    expect(new Set(extra).size).toBe(4)
+    expect(extra).not.toContain('பா')
+    expect(extra).not.toContain('ல்')
+    expect(extra.filter((letter) => /[a-f]/.test(letter)).length).toBeGreaterThanOrEqual(1)
+  }
 })
