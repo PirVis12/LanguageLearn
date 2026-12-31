@@ -46,7 +46,8 @@ A backup is not encrypted. It has nicknames, stars, usernames and password hashe
 - About a child, the app stores a nickname, an animal and stars. About an adult, it stores a username and a password hash. It also stores where the account is logged in, and when that was last used. The account page shows this in simple words, and the download has every detail.
 - Passwords are stored as bcrypt hashes. After five wrong ones, each new attempt has to wait. A restart of the app starts the count again.
 - The login is a random cookie that the code on the page cannot read. It ends after 30 days without use, and when the password is changed.
-- Every address needs login unless it is listed as public, and an account only reaches its own children. A test finds every address and checks this.
+- Every address needs login unless it is listed as public, and an account only reaches its own children and classrooms. A test finds every address and checks this.
+- A teacher sees a child only after a parent has used the code of the classroom. Then the teacher sees the nickname and the animal, and has to accept before the stars can be shown. Both can end it at any time.
 - The browser refuses to load anything that does not come from the app, and other sites cannot show the app inside theirs.
 - GitHub warns about known security holes in the libraries, and stops known kinds of keys from being pushed. Git ignores `.env` and the backups.
 

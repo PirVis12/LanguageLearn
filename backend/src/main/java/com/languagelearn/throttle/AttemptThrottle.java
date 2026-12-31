@@ -1,4 +1,4 @@
-package com.languagelearn.account;
+package com.languagelearn.throttle;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -9,12 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Slows down guessing. After five attempts for a username, each new one has to wait, twice as long
- * as the last. Usernames that do not exist are treated the same, so that nobody learns which do. It
- * is kept in memory, so a restart of the app starts again.
+ * Slows down guessing of passwords and classroom codes. After five attempts for a username, or for
+ * another key that cannot be one, each new attempt has to wait, twice as long as the last.
+ * Usernames that do not exist are treated the same, so that nobody learns which do. It is kept in
+ * memory, so a restart of the app starts again.
  */
 @Component
-public class LoginThrottle {
+public class AttemptThrottle {
   private static final int FREE_ATTEMPTS = 5;
   private static final Duration FIRST_WAIT = Duration.ofSeconds(30);
   private static final Duration LONGEST_WAIT = Duration.ofMinutes(15);
@@ -34,11 +35,11 @@ public class LoginThrottle {
   private final Map<String, Attempts> attempts = new HashMap<>();
 
   @Autowired
-  public LoginThrottle() {
+  public AttemptThrottle() {
     this(InstantSource.system());
   }
 
-  LoginThrottle(InstantSource clock) {
+  AttemptThrottle(InstantSource clock) {
     this.clock = clock;
   }
 
@@ -63,6 +64,17 @@ public class LoginThrottle {
 
   public synchronized void succeeded(String username) {
     attempts.remove(username);
+  }
+
+  /**
+   * This attempt was right, but it says nothing about the earlier ones. For what somebody can get
+   * right on purpose between two guesses.
+   */
+  public synchronized void takeBack(String key) {
+    attempts.computeIfPresent(
+        key,
+        (same, now) ->
+            now.count() == 1 ? null : new Attempts(now.count() - 1, now.last(), now.last()));
   }
 
   private static Duration waitAfter(int count) {
