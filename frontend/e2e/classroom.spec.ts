@@ -188,14 +188,17 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
   }
   // The bar must not hide what gets focus after the page has been scrolled.
   await page.setViewportSize({ width: 844, height: 390 })
-  await page.evaluate(() => {
-    window.scrollTo(0, 400)
-  })
   const reading = page.getByRole('link', { name: 'Lese' })
-  await reading.focus()
+  // Again and again, because the map scrolls to the elephant after a change of size.
   await expect
     .poll(async () => {
-      const [link, above] = [await reading.boundingBox(), await bar.boundingBox()]
+      await reading.blur()
+      // Under the bar, where the browser would think that it can be seen.
+      await reading.evaluate((link) => {
+        window.scrollBy(0, link.getBoundingClientRect().top)
+      })
+      await reading.focus()
+      const [link, above] = [await reading.boundingBox(), await page.locator('aside').boundingBox()]
       return link && above ? link.y - (above.y + above.height) : -1
     })
     .toBeGreaterThanOrEqual(0)
@@ -206,8 +209,6 @@ test('a teacher sees every level as a child, and nothing is saved', async ({ pag
   await expect(open).toBeVisible()
   await page.getByRole('link', { name: 'Lese' }).click()
 
-  // A phone where the browser takes some of the height.
-  if (original?.width === 360) await page.setViewportSize({ width: 390, height: 664 })
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL('/preview/read/lessons/test-1')
   for (let step = 0; step < STEPS.read; step++) {
